@@ -378,6 +378,21 @@ function renderDimensionnement() {
       <td class="col-detail">${detailHtml(p.methode)}</td></tr>`).join('')}
     </tbody></table></div></div>`;
 
+  const carteIpe = `<div class="card"><div class="card-head"><h3>⌁ Poutres en acier IPE — alternative EC3</h3><span class="badge">EN 10034 · S355 · f<sub>y</sub> = 355 MPa</span></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>File</th><th class="num">Portée</th><th class="num">M / M<sub>Rd</sub></th><th class="num">V / V<sub>Rd</sub></th><th>Section IPE</th><th class="num">M<sub>Rd</sub></th><th class="num">V<sub>Rd</sub></th><th class="num">Flèche δ / L/250</th><th class="num">Masse</th></tr></thead><tbody>
+    ${r.poutres.map((p) => p.ipe ? `<tr>
+      <td><span class="tag">${esc(p.direction)}</span></td><td class="num">${f2(p.portee)} m</td>
+      <td class="num"><span class="tag ${p.ipe.tauxM > 0.8 ? 'warn' : 'ok'}">${nf(p.ipe.tauxM * 100, 0)} %</span></td>
+      <td class="num"><span class="tag ${p.ipe.tauxV > 0.8 ? 'warn' : 'ok'}">${nf(p.ipe.tauxV * 100, 0)} %</span></td>
+      <td><strong>${esc(p.ipe.section)}</strong></td>
+      <td class="num">${f1(p.ipe.mrd)} kNm</td><td class="num">${nf(p.ipe.vrd, 0)} kN</td>
+      <td class="num"><span class="tag ${p.ipe.tauxFleche > 1 ? 'warn' : 'ok'}">${f1(p.ipe.fleche)} mm</span> <small>/ ${f1(p.ipe.flecheLim)}</small></td>
+      <td class="num">${f1(p.ipe.kg)} kg/m</td></tr>` : `<tr>
+      <td><span class="tag">${esc(p.direction)}</span></td><td class="num">${f2(p.portee)} m</td>
+      <td colspan="7"><span class="tag warn">✗ efforts hors catalogue — section &gt; IPE 600 nécessaire</span></td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="hint">Alternative à la poutre en béton : <strong>plus petite section IPE</strong> satisfaisant la flexion ELU (classe 1, W<sub>pl</sub> ≈ 1,13 W<sub>el</sub>, γ<sub>M0</sub> = 1), le cisaillement de l'âme (V<sub>Rd</sub> = h<sub>v</sub>·t<sub>w</sub>·f<sub>y</sub>/√3) et la flèche ELS ≤ L/250 (E = 210 GPa, q<sub>SLS</sub> = G + Q). <strong>Mêmes efforts M et V</strong> que la poutre béton du tableau — comparaison directe, pas un remplacement automatique.</p></div>`;
+
   const diagrammes = `<div class="card"><div class="card-head"><h3>📈 Diagrammes M / T &amp; réactions d'appui</h3><span class="badge">schéma isostatique équivalent · R = qL/2</span></div>
     <div class="diagrammes">${r.poutres.map((p) => `<figure class="diagramme">
       <figcaption>File ${esc(p.direction)} · ${f2(p.portee)} m · ${esc(p.texteSection)} ×${p.nombre} / niv.</figcaption>
@@ -435,7 +450,7 @@ function renderDimensionnement() {
     </tbody></table></div>
     <p class="hint">Poids permanent estimé W = <strong>${nf(hor.poids, 0)} kN</strong> (G · SHON + façades). Vent : H_v/W ≤ 10 % = OK, ≤ 15 % = limite. Séisme : V_Ed/W ≤ 10 % = OK, ≤ 20 % = limite. Méthode statique équivalente — au-delà de 3 niveaux ou en zone à forte sismicité (ex. Rift kivu : faire valider a_g localement), étude dynamique complète obligatoire.</p></div>`;
 
-  $('#detail-dim').innerHTML = dalleCard + tableauPoutres + diagrammes + tableauPoteaux + tableauSemelles + carteHoriz;
+  $('#detail-dim').innerHTML = dalleCard + tableauPoutres + carteIpe + diagrammes + tableauPoteaux + tableauSemelles + carteHoriz;
   $('#badge-verif').textContent = `✓ ${r.poutres.length + r.poteaux.length + r.semelles.length + 1} familles calculées`;
   const bael = state.norme === 'BAEL';
   const coefPot = bael ? '1,00' : '0,80';
@@ -693,12 +708,15 @@ function construireFeuilles() {
 
   const poutres = {
     nom: 'Poutres',
-    entetes: ['Sens', 'Portée (m)', 'Nb / niv.', 'q (kN/ml)', 'M (kNm)', 'V (kN)', 'Section', 'Armature', 'Aₛ (mm²)', 'Cadres', 'V/V_Rd,s', 'Flèche δ (mm)', 'Limite L/250 (mm)', 'Taux flèche'],
+    entetes: ['Sens', 'Portée (m)', 'Nb / niv.', 'q (kN/ml)', 'M (kNm)', 'V (kN)', 'Section', 'Armature', 'Aₛ (mm²)', 'Cadres', 'V/V_Rd,s', 'Flèche δ (mm)', 'Limite L/250 (mm)', 'Taux flèche', 'IPE (alt. EC3)', 'η M IPE', 'IPE (kg/m)'],
     lignes: r.poutres.map((p) => [
       p.direction, p.portee, p.nombre, p.q, p.M, p.V, p.texteSection,
       p.section.barres.texte, Math.round(p.section.as), p.section.cadre.texte,
       Math.round(p.section.utilisation * 100) / 100, Math.round(p.fleche * 10) / 10,
       Math.round(p.flecheLimite * 10) / 10, Math.round(p.flecheTaux * 100) / 100,
+      p.ipe ? p.ipe.section : '> IPE 600',
+      p.ipe ? Math.round(p.ipe.tauxM * 100) / 100 : 'n/a',
+      p.ipe ? p.ipe.kg : 'n/a',
     ]),
   };
 
@@ -1099,6 +1117,8 @@ function genererNote() {
       [tr([f2(p.q), f1(p.M), f1(p.V), `<strong>${esc(p.texteSection)}</strong>`, `${esc(p.section.barres.texte)} (${nf(p.section.as, 0)} mm²)`,
         esc(p.section.cadre.texte), `${nf(p.section.utilisation * 100, 0)} %`, `${f1(p.fleche)} / ${f1(p.flecheLimite)} mm`],
       [0, 1, 2, 7])], [0, 1, 2, 7]) + ol(p.methode)).join('');
+  const hPoutresIpe = `<p class="note-small"><strong>Alternative acier — profilés IPE (EN 10034, S355, f<sub>y</sub> = 355 MPa, E = 210 GPa ; flexion classe 1, W<sub>pl</sub> ≈ 1,13 W<sub>el</sub> ; cisaillement de l'âme ; flèche ELS ≤ L/250) :</strong> ` +
+    r.poutres.map((p) => `File ${esc(p.direction)} ${f2(p.portee)} m → ${p.ipe ? `<strong>${esc(p.ipe.section)}</strong> (${nf(p.ipe.tauxM * 100, 0)} % flexion, ${nf(p.ipe.tauxV * 100, 0)} % cisaillement, flèche ${f1(p.ipe.fleche)} / ${f1(p.ipe.flecheLim)} mm)` : '✗ hors catalogue (&gt; IPE 600)'}`).join(' · ') + '.</p>';
 
   // ---- 4. poteaux ---------------------------------------------------------
   const hPoteaux = r.poteaux.map((p) => `<h3>${esc(p.type)} · ${p.nombre} poteaux (${esc(p.sectionTexte)}) — repères ${esc(p.positions.slice(0, 8).join(', '))}${p.positions.length > 8 ? '…' : ''}</h3>` +
@@ -1162,7 +1182,7 @@ function genererNote() {
     Dimensionnement béton armé, fondations & devis — généré par <strong>Structo v${VERSION}</strong></div>
     ${sec(1, 'Hypothèses de calcul', hGeo + hCharges + hComb + hMat)}
     ${sec(2, 'Dalle pleine', hDalle + ol(r.dalle.methode))}
-    ${sec(3, 'Poutres — par famille de portée', hPoutres)}
+    ${sec(3, 'Poutres — par famille de portée', hPoutres + hPoutresIpe)}
     ${sec(4, 'Poteaux — descente de charges', hPoteaux)}
     ${sec(5, 'Fondations — semelles isolées', hSemelles)}
     ${sec(6, 'Charges horizontales — vent & séisme', hHoriz)}
