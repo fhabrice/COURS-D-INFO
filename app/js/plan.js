@@ -25,7 +25,7 @@ function couleurUtilisation(u) {
  * @returns {string}        balise <svg> complète
  */
 export function renduPlanSVG(d, r, options = {}) {
-  const { niveau = 1, colorer = false, etiquettes = true, planMeta = null } = options;
+  const { niveau = 1, colorer = false, etiquettes = true, planMeta = null, semelles = false } = options;
   const geo = geometrie(d.geometrie);
   const L = geo.longueur, H = geo.largeur;
   const W = M + L * S + DROITE;
@@ -53,6 +53,21 @@ export function renduPlanSVG(d, r, options = {}) {
       const x = X(geo.x[i]), y = Y(geo.y[j + 1]);
       const w = d.geometrie.traveesX[i] * S, h = d.geometrie.porteesY[j] * S;
       o.push(`<g><title>Panneau ${i + 1}${String.fromCharCode(65 + j)} · ${fmt(w / S)} × ${fmt(h / S)} m · dalle ${fmt(r.dalle.h * 100, 0)} cm</title><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${corridor ? '#fff7e8' : '#f4f8fd'}" stroke="#dde7f1" stroke-width="1"/></g>`);
+    }
+  }
+
+  // ---- semelles (plan de fondations) ---------------------------------------
+  if (semelles) {
+    const parRepereSem = new Map();
+    for (const s of r.semelles) for (const rep of s.positions) parRepereSem.set(rep, s);
+    for (let i = 0; i < geo.x.length; i++) {
+      for (let j = 0; j < geo.y.length; j++) {
+        const rep = `${d.geometrie.axesX?.[i] ?? i + 1}${d.geometrie.axesY?.[j] ?? String.fromCharCode(65 + j)}`;
+        const s = parRepereSem.get(rep) || r.semelles[0];
+        const c = s.B * S;
+        o.push(`<g><title>Semelle ${esc(rep)} · ${fmt(s.B)}×${fmt(s.B)}×${fmt(s.h)} m · σ = ${Math.round(s.contrainte)} kPa · ${esc(s.treillis.texte)}</title>
+          <rect x="${X(geo.x[i]) - c / 2}" y="${Y(geo.y[j]) - c / 2}" width="${c}" height="${c}" fill="#f6c453" fill-opacity="0.4" stroke="#b7791f" stroke-width="1.6" stroke-dasharray="5 3"/></g>`);
+      }
     }
   }
 
@@ -138,6 +153,7 @@ export function renduPlanSVG(d, r, options = {}) {
     ['#3f7cc0', 'Poutres files A–D'],
     ['#fff7e8', 'Coursive 1,40 m'],
   ];
+  if (semelles) legendes.push(['#f6c453', `Semelles ${fmt(r.semelles[0].B)}×${fmt(r.semelles[0].B)} m`]);
   let lx = M + 300;
   for (const [c, t] of legendes) {
     o.push(`<rect x="${lx}" y="${ly - 9}" width="11" height="11" rx="2" fill="${c}" stroke="#c3d0de"/>`);

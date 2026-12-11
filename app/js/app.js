@@ -208,7 +208,8 @@ function majGrilleResult() {
 function renderPlan() {
   if (vue !== 'structure') return;
   $('#plan-cadre').innerHTML = renduPlanSVG(state, resultats, {
-    niveau, colorer: $('#chk-colorer').checked, etiquettes: $('#chk-pieces').checked, planMeta,
+    niveau, colorer: $('#chk-colorer').checked, etiquettes: $('#chk-pieces').checked,
+    semelles: $('#chk-semelles').checked, planMeta,
   });
 }
 
@@ -266,18 +267,19 @@ function renderDimensionnement() {
   const cMax = r.poteaux[0], sMax = r.semelles[0];
   $('#resume-dim').innerHTML = [
     carte('▤', 'Dalle pleine', `${nf(dalle.h * 100, 0)} cm`, `qᵤ = ${f2(dalle.qu)} kN/m² · ${esc(dalle.treillis.texte)} · 2 nappes croisées`, 'vert'),
-    carte('━', 'Poutre la + chargée', esc(pMax.texteSection), `Portée ${f2(pMax.portee)} m · M = ${f1(pMax.M)} kNm · ${esc(pMax.section.barres.texte)} · cadres ${esc(pMax.section.cadre.texte)}`, '', pMax.section.utilisation),
+    carte('━', 'Poutre la + chargée', esc(pMax.texteSection), `Portée ${f2(pMax.portee)} m · M = ${f1(pMax.M)} kNm · ${esc(pMax.section.barres.texte)} · cadres ${esc(pMax.section.cadre.texte)} · flèche ${f1(pMax.fleche)} / ${f1(pMax.flecheLimite)} mm`, pMax.flecheTaux > 1 ? 'orange' : '', pMax.section.utilisation),
     carte('▮', 'Poteau le + chargé', esc(cMax.sectionTexte), `N_Ed = ${nf(cMax.nEd, 0)} kN · ${esc(cMax.barres.texte)} · taux ${nf(cMax.utilisation * 100, 0)} %`, 'vert', cMax.utilisation),
     carte('▣', 'Semelle la + grande', esc(sMax.sectionTexte), `N_ser = ${nf(sMax.nSer, 0)} kN · ${f1(sMax.contrainte)} / ${state.sol.portance} kPa · ${esc(sMax.treillis.texte)}`, sMax.risqueChevauchement ? 'orange' : 'vert'),
   ].join('');
 
   const tableauPoutres = `<div class="card"><div class="card-head"><h3>Poutres — par famille de portée</h3><span class="badge">${r.poutres.length} familles · ${r.geo.nPoutresNiveau} travées / niveau</span></div>
-    <div class="table-wrap"><table class="table"><thead><tr><th>Repère</th><th class="num">Portée</th><th class="num">Nb / niv.</th><th class="num">q (kN/ml)</th><th class="num">M (kNm)</th><th class="num">V (kN)</th><th>Section</th><th>Armature</th><th>Cadres</th><th class="num">V/V<sub>Rd,s</sub></th><th class="col-detail">Détail</th></tr></thead><tbody>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Repère</th><th class="num">Portée</th><th class="num">Nb / niv.</th><th class="num">q (kN/ml)</th><th class="num">M (kNm)</th><th class="num">V (kN)</th><th>Section</th><th>Armature</th><th>Cadres</th><th class="num">V/V<sub>Rd,s</sub></th><th class="num">Flèche δ / L/250</th><th class="col-detail">Détail</th></tr></thead><tbody>
     ${r.poutres.map((p) => `<tr>
       <td><span class="tag">File ${esc(p.direction)}</span></td><td class="num">${f2(p.portee)} m</td><td class="num">${p.nombre}</td>
       <td class="num">${f1(p.q)}</td><td class="num">${f1(p.M)}</td><td class="num">${f1(p.V)}</td>
       <td><strong>${esc(p.texteSection)}</strong></td><td>${esc(p.section.barres.texte)} <small>(${nf(p.section.as, 0)} mm²)</small></td>
       <td>${esc(p.section.cadre.texte)}</td><td class="num"><span class="tag ${p.section.utilisation > 0.8 ? 'warn' : 'ok'}">${nf(p.section.utilisation * 100, 0)} %</span></td>
+      <td class="num"><span class="tag ${p.flecheTaux > 1 ? 'warn' : 'ok'}">${f1(p.fleche)} mm</span> <small>/ ${f1(p.flecheLimite)}</small></td>
       <td class="col-detail">${detailHtml(p.methode)}</td></tr>`).join('')}
     </tbody></table></div></div>`;
 
@@ -322,11 +324,12 @@ function renderDimensionnement() {
     <li><strong>Descente de charges</strong> : chaque panneau de dalle transmet <code>50 %</code> de sa charge à chaque direction (dalle bidirectionnelle) ; les poteaux reprennent les quarts de panneaux adjacents par aire d'influence.</li>
     <li><strong>Combinaison ELU</strong> : <code>qᵤ = ${state.charges.gammaG} G + ${state.charges.gammaQ} Q</code> (identique des deux normes) ; ELS : <code>qₛ = G + Q</code> (fondations).</li>
     <li><strong>Dalle & poutres</strong> : <code>h ≥ Lx/30</code> (flèche), <code>h ≥ L/15</code> (poutres), <code>M = q L²/${state.materiaux.coefContinuite}</code>, résolution <code>M = η fcd b d² u (1 − u/2)</code>, <code>Aₛ = M/(z·fyd)</code>, <code>Aₛ,min = max(0,26 fctm/fyk · b · d ; 0,0013 b d)</code>, cadres calculés avec <code>cot θ = 2,5</code>.</li>
+    <li><strong>Flèche des poutres (ELS)</strong> : <code>δ = 5 qₛ L⁴/(384 Ecm I_eff)</code> en poutre isostatique, inertie fissurée simplifiée <code>I_eff = 0,35 I</code>, <code>Ecm = 22000 (fck/10)^0,3</code> — contrôle <code>δ ≤ L/250</code> colonne par colonne du tableau.</li>
     <li><strong>Poteaux</strong> : <code>A_c ≥ N_Ed/(${coefPot} fcd + 1 % fyd)</code>, élancement <code>h/25</code> sans effets du second ordre, <code>N_Rd = ${coefPot} A_c fcd + Aₛ fyd</code>.</li>
     <li><strong>Semelles</strong> : <code>A ≥ N_ser/q_adm</code>, flexion de console <code>M = qᵤ c²/2</code>, ferraillage en nappe basse 2 sens.</li>
     <li><strong>Matériaux</strong> : <code>fcd = ${bael ? 'fck/1,5' : '0,85 fck/1,5'}</code>, <code>fyd = fyk/1,15</code>, densité béton ${state.materiaux.densiteBeton} kN/m³.</li>
     ${bael ? '<li><strong>Note BAEL</strong> : l’effort tranchant (cadres) reste calculé selon l’EC2 — hypothèse conservatrice — et les minimums d’armature suivent la règle EC2.</li>' : ''}
-    <li><strong>Non traité</strong> : vent, séisme, contreventement, stabilité d'ensemble, flèches détaillées, poinçonnement, tassements, enrobage au feu, jonctions et détails d'exécution. Ces résultats sont indicatifs et doivent être repris et validés par un bureau d'études structure.</li>
+    <li><strong>Non traité</strong> : vent, séisme, contreventement, stabilité d'ensemble, flèche de dalle, poinçonnement, tassements, enrobage au feu, jonctions et détails d'exécution. Ces résultats sont indicatifs et doivent être repris et validés par un bureau d'études structure.</li>
   </ul>`;
 }
 
@@ -526,6 +529,7 @@ $$('#vue-switch button').forEach((b) => b.addEventListener('click', () => {
 $('#select-niveau').addEventListener('change', (e) => { niveau = Number(e.target.value); renderPlan(); });
 $('#chk-colorer').addEventListener('change', renderPlan);
 $('#chk-pieces').addEventListener('change', renderPlan);
+$('#chk-semelles').addEventListener('change', renderPlan);
 
 // Saisie générique (chemins, prix, lots, grille)
 function lireValeur(input) {
