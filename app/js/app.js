@@ -1,7 +1,7 @@
 /* ============================================================================
    STRUCTO — Interface utilisateur
    ========================================================================== */
-import { DEFAULTS, VERSION, calculer, geometrie, arrondi } from './calculs.js';
+import { DEFAULTS, VERSION, calculer, geometrie, arrondi, CLASSES, ACIERS, valeurProche } from './calculs.js';
 import { lireDXF } from './dxf.js';
 import { renduPlanSVG } from './plan.js';
 
@@ -67,6 +67,8 @@ const AIDE = {
   dalleMin: 'Épaisseur minimale pratique : acoustique, Enrobage des gaines, tenue au feu.',
   poteauMin: 'Section minimale conservée même si le calcul donnerait moins (plan : 25×25 cm).',
   densiteBeton: 'Poids volumique du béton armé : 25 kN/m³.',
+  etaBAEL: 'Intensité η du bloc de compression du BAEL (0,75 → coefficient net 0,6 ; hauteur λ = 0,8 x).',
+  norme: 'Basculer entre Eurocode 2 et BAEL 91 : classes de matériaux et formules adaptées automatiquement.',
   pctPoteau: 'Fraction de la section de béton en acier (0,01 = 1 %, usage courant).',
   coefContinuite: 'M = qL²/10 pour une travée continue ; qL²/8 pour une travée simple.',
   portance: 'Contrainte admissible du sol en service, à confirmer par étude géotechnique.',
@@ -101,24 +103,10 @@ const SCHEMAS = {
     C('charges.toitureQ', 'Toiture : entretien Q', 'kN/m²', 0, 5, 0.1, AIDE.toitureQ),
     C('charges.facade', 'Façade (périphérie)', 'kN/ml', 0, 30, 0.5, AIDE.facade),
   ],
-  '#champs-materiaux': [
-    { p: 'materiaux.fck', l: 'Classe de béton fck', u: 'MPa', t: 'select', o: [20, 25, 30, 35, 40], aide: AIDE.fck },
-    { p: 'materiaux.fyk', l: 'Acier fyk', u: 'MPa', t: 'select', o: [400, 500], aide: AIDE.fyk },
-    C('materiaux.enrobage', 'Enrobage', 'mm', 15, 60, 5, AIDE.enrobage),
-    C('materiaux.dalleMin', 'Épaisseur min. dalle', 'm', 0.10, 0.35, 0.01, AIDE.dalleMin),
-    C('materiaux.poteauMin', 'Section min. poteau', 'm', 0.20, 0.60, 0.05, AIDE.poteauMin),
-    C('materiaux.densiteBeton', 'Densité béton', 'kN/m³', 20, 27, 0.5, AIDE.densiteBeton),
-  ],
   '#champs-sol': [
     C('sol.portance', 'Contrainte admissible', 'kPa', 50, 600, 10, AIDE.portance),
     C('sol.profondeur', "Profondeur d'assise", 'm', 0.5, 4, 0.1, AIDE.profondeur),
     C('sol.proprete', 'Béton de propreté', 'm', 0.03, 0.20, 0.01, AIDE.proprete),
-  ],
-  '#champs-avances': [
-    C('charges.gammaG', 'Coefficient γG (ELU)', '×', 1, 1.6, 0.05, AIDE.gammaG),
-    C('charges.gammaQ', 'Coefficient γQ (ELU)', '×', 1, 2, 0.05, AIDE.gammaQ),
-    C('materiaux.coefContinuite', 'Coefficient de continuité', 'qL²/', 8, 14, 1, AIDE.coefContinuite),
-    C('materiaux.pctPoteau', "Taux d'armature poteau", '× Ac', 0.002, 0.04, 0.002, AIDE.pctPoteau),
   ],
   '#champs-options': [
     C('options.aleas', 'Aléas & imprévus', '%', 0, 30, 1, AIDE.aleas),
@@ -127,17 +115,60 @@ const SCHEMAS = {
   ],
 };
 
+const NOTES_NORME = {
+  EC2: `<strong>Eurocode 2 (EN 1992)</strong> — fcd = 0,85 fck/1,5 (αcc = 0,85) · fyd = fyk/1,15 ·
+        bloc de compression η = 1 et λ = 0,8 · classes <strong>C20/25 → C45/55</strong> · aciers B400 / B500.
+        Combinaison ELU : 1,35 G + 1,5 Q.`,
+  BAEL: `<strong>BAEL 91</strong> — fcd = fck/1,5 (γc = 1,5, sans αcc) · fyd = fyk/1,15 (γs = 1,15) ·
+        bloc de compression η = 0,75 (coefficient net 0,6), λ = 0,8 · classes <strong>B20 → B45</strong> avec
+        fck = 0,85 × fc28 (B30 ≈ C25/30) · aciers Fe E24 / E38 / E50.
+        Combinaison ELU identique (1,35 G + 1,5 Q) ; l'effort tranchant reste traité à l'EC2 (conservateur).`,
+};
+
+const MAT_COMMUNS = [
+  C('materiaux.enrobage', 'Enrobage', 'mm', 15, 60, 5, AIDE.enrobage),
+  C('materiaux.dalleMin', 'Épaisseur min. dalle', 'm', 0.10, 0.35, 0.01, AIDE.dalleMin),
+  C('materiaux.poteauMin', 'Section min. poteau', 'm', 0.20, 0.60, 0.05, AIDE.poteauMin),
+  C('materiaux.densiteBeton', 'Densité béton', 'kN/m³', 20, 27, 0.5, AIDE.densiteBeton),
+];
+const AVANCES_COMMUNS = [
+  C('charges.gammaG', 'Coefficient γG (ELU)', '×', 1, 1.6, 0.05, AIDE.gammaG),
+  C('charges.gammaQ', 'Coefficient γQ (ELU)', '×', 1, 2, 0.05, AIDE.gammaQ),
+  C('materiaux.coefContinuite', 'Coefficient de continuité', 'qL²/', 8, 14, 1, AIDE.coefContinuite),
+  C('materiaux.pctPoteau', "Taux d'armature poteau", '× Ac', 0.002, 0.04, 0.002, AIDE.pctPoteau),
+];
+
+/** Schémas de saisie adaptables à la norme active (EC2 / BAEL). */
+function schemasCourants() {
+  const classes = CLASSES[state.norme] || CLASSES.EC2;
+  const aciers = ACIERS[state.norme] || ACIERS.EC2;
+  return {
+    ...SCHEMAS,
+    '#champs-materiaux': [
+      { p: 'materiaux.fck', l: state.norme === 'BAEL' ? 'Classe de béton (BAEL)' : 'Classe de béton fck', u: 'MPa', t: 'select',
+        o: classes.map((c) => c.fck), labels: classes.map((c) => c.label), aide: AIDE.fck },
+      { p: 'materiaux.fyk', l: 'Classe d’acier', u: 'MPa', t: 'select',
+        o: aciers.map((a) => a.fyk), labels: aciers.map((a) => a.label), aide: AIDE.fyk },
+      ...MAT_COMMUNS,
+    ],
+    '#champs-avances': [
+      ...AVANCES_COMMUNS,
+      ...(state.norme === 'BAEL' ? [C('materiaux.etaBAEL', 'Bloc BAEL : intensité η', '×', 0.5, 1, 0.05, AIDE.etaBAEL)] : []),
+    ],
+  };
+}
+
 function champHtml(c) {
   const v = getPath(state, c.p);
   const info = c.aide ? `<i class="info" title="${esc(c.aide)}">ⓘ</i>` : '';
   if (c.t === 'check') return `<div class="champ" style="grid-column:1/-1"><span class="champ-label">${esc(c.l)} ${info}</span><label class="check"><input type="checkbox" data-path="${c.p}" ${v ? 'checked' : ''}> Oui</label></div>`;
-  if (c.t === 'select') return `<div class="champ"><span class="champ-label">${esc(c.l)} ${info}</span><span class="champ-input"><select data-path="${c.p}">${c.o.map((o) => `<option value="${o}" ${String(o) === String(v) ? 'selected' : ''}>${o}</option>`).join('')}</select>${c.u ? `<em>${c.u}</em>` : ''}</span></div>`;
+  if (c.t === 'select') return `<div class="champ"><span class="champ-label">${esc(c.l)} ${info}</span><span class="champ-input"><select data-path="${c.p}">${c.o.map((o, i) => `<option value="${o}" ${String(o) === String(v) ? 'selected' : ''}>${esc(c.labels?.[i] ?? o)}</option>`).join('')}</select>${c.u ? `<em>${c.u}</em>` : ''}</span></div>`;
   if (c.t === 'text') return `<div class="champ"><span class="champ-label">${esc(c.l)} ${info}</span><span class="champ-input"><input type="text" data-path="${c.p}" value="${esc(v)}"></span></div>`;
   return `<div class="champ"><span class="champ-label" title="${esc(c.aide || '')}">${esc(c.l)} ${info}</span><span class="champ-input"><input type="number" data-path="${c.p}" value="${v}" step="${c.step}" min="${c.min}" max="${c.max}"><em>${esc(c.u)}</em></span></div>`;
 }
 
 function renderStatique() {
-  for (const [sel, champs] of Object.entries(SCHEMAS)) $(sel).innerHTML = champs.map(champHtml).join('');
+  for (const [sel, champs] of Object.entries(schemasCourants())) $(sel).innerHTML = champs.map(champHtml).join('');
   renderGrille();
   renderLots();
   construireTableDevis();
@@ -196,7 +227,15 @@ function renderEntete() {
   $('#side-ref').textContent = `Réf. ${state.projet.reference}`;
   $('#side-niveaux').textContent = `${state.geometrie.niveaux} niveau(x)`;
   $('#side-surface').textContent = `${f1(q.surfaceTotale)} m²`;
-  $('#titre-projet').textContent = state.projet.nom;
+  const libNorme = state.norme === 'BAEL' ? 'BAEL 91' : 'Eurocode 2';
+  for (const id of ['badge-norme', 'badge-norme2']) {
+    const el = document.getElementById(id); if (el) el.textContent = libNorme;
+  }
+  const notesNorme = $('#norme-notes'); if (notesNorme) notesNorme.innerHTML = NOTES_NORME[state.norme] || NOTES_NORME.EC2;
+  const inpNom = $('#titre-projet-input');
+  if (inpNom && document.activeElement !== inpNom) inpNom.value = state.projet.nom;
+  const inpNom2 = $('[data-path="projet.nom"]');
+  if (inpNom2 && document.activeElement !== inpNom2) inpNom2.value = state.projet.nom;
   $('#sous-titre').textContent = `${state.projet.lieu} · ${state.geometrie.source}`;
   $('#devis-devise').textContent = state.projet.devise;
   const thPu = $('#th-pu'); if (thPu) thPu.textContent = `P.U. (${state.projet.devise})`;
@@ -204,7 +243,7 @@ function renderEntete() {
   $('#source-resume').textContent = sourceResume || (planMeta
     ? `${planMeta.axesXmm.length} axes X × ${planMeta.axesYmm.length} axes Y · ${f2(planMeta.longueur)} × ${f2(planMeta.largeur)} m · ${planMeta.nbPoteaux} poteaux · ${planMeta.nbPieces} pièces`
     : 'Grille saisie manuellement.');
-  $('#print-meta').textContent = `${state.projet.nom} · réf. ${state.projet.reference} · ${state.projet.lieu} · ${f1(q.surfaceTotale)} m² · ${state.geometrie.niveaux} niveaux · édité le ${new Date().toLocaleDateString('fr-FR')} · devise : ${state.projet.devise}`;
+  $('#print-meta').textContent = `${state.projet.nom} · réf. ${state.projet.reference} · ${state.projet.lieu} · ${f1(q.surfaceTotale)} m² · ${state.geometrie.niveaux} niveaux · norme : ${libNorme} · édité le ${new Date().toLocaleDateString('fr-FR')} · devise : ${state.projet.devise}`;
   $('#alertes').innerHTML = resultats.alertes.map((a, i) => `<div class="alerte${i === resultats.alertes.length - 1 ? ' info' : ''}">${a.startsWith('⚠') || a.includes('obligatoire') ? '⚠️' : 'ℹ️'} ${esc(a)}</div>`).join('');
 }
 
@@ -274,14 +313,19 @@ function renderDimensionnement() {
 
   $('#detail-dim').innerHTML = dalleCard + tableauPoutres + tableauPoteaux + tableauSemelles;
   $('#badge-verif').textContent = `✓ ${r.poutres.length + r.poteaux.length + r.semelles.length + 1} familles calculées`;
+  const bael = state.norme === 'BAEL';
+  const coefPot = bael ? '1,00' : '0,80';
   $('#methode-generale').innerHTML = `<ul>
+    <li><strong>Norme appliquée : ${bael ? 'BAEL 91' : 'Eurocode 2'}</strong> — ${bael
+      ? '<code>fcd = fck/1,5</code> (γc = 1,5, sans αcc), <code>fyd = fyk/1,15</code>, bloc de compression <code>η = 0,75</code> (coefficient net 0,6) et <code>λ = 0,8</code>, classes <strong>B20 → B45</strong> avec <code>fck = 0,85 × fc28</code>.'
+      : '<code>fcd = 0,85 fck/1,5</code> (αcc = 0,85), <code>fyd = fyk/1,15</code>, bloc de compression <code>η = 1</code> et <code>λ = 0,8</code>, classes <strong>C20/25 → C45/55</strong>.'}</li>
     <li><strong>Descente de charges</strong> : chaque panneau de dalle transmet <code>50 %</code> de sa charge à chaque direction (dalle bidirectionnelle) ; les poteaux reprennent les quarts de panneaux adjacents par aire d'influence.</li>
-    <li><strong>Combinaison ELU</strong> : <code>qᵤ = ${state.charges.gammaG} G + ${state.charges.gammaQ} Q</code> ; ELS : <code>qₛ = G + Q</code> (fondations).</li>
-    <li><strong>Dalle</strong> : <code>h ≥ Lx/30</code> (flèche), <code>M = qᵤLx²/10</code>, <code>Aₛ = M/(0,9 d fyd)</code>, <code>Aₛ,min = 0,26 fctm/fyk · b · d</code>.</li>
-    <li><strong>Poutres</strong> : <code>h ≥ L/15</code>, <code>K = M/(b d² fck) ≤ 0,167</code>, <code>z = d(0,5+√(0,25−K/1,134))</code>, cadres calculés avec <code>cot θ = 2,5</code>.</li>
-    <li><strong>Poteaux</strong> : <code>A_c ≥ N_Ed/(0,8 fcd + 1 % fyd)</code>, élancement <code>h/25</code> sans effets du second ordre, <code>N_Rd = 0,8 A_c fcd + Aₛ fyd</code>.</li>
+    <li><strong>Combinaison ELU</strong> : <code>qᵤ = ${state.charges.gammaG} G + ${state.charges.gammaQ} Q</code> (identique des deux normes) ; ELS : <code>qₛ = G + Q</code> (fondations).</li>
+    <li><strong>Dalle & poutres</strong> : <code>h ≥ Lx/30</code> (flèche), <code>h ≥ L/15</code> (poutres), <code>M = q L²/${state.materiaux.coefContinuite}</code>, résolution <code>M = η fcd b d² u (1 − u/2)</code>, <code>Aₛ = M/(z·fyd)</code>, <code>Aₛ,min = max(0,26 fctm/fyk · b · d ; 0,0013 b d)</code>, cadres calculés avec <code>cot θ = 2,5</code>.</li>
+    <li><strong>Poteaux</strong> : <code>A_c ≥ N_Ed/(${coefPot} fcd + 1 % fyd)</code>, élancement <code>h/25</code> sans effets du second ordre, <code>N_Rd = ${coefPot} A_c fcd + Aₛ fyd</code>.</li>
     <li><strong>Semelles</strong> : <code>A ≥ N_ser/q_adm</code>, flexion de console <code>M = qᵤ c²/2</code>, ferraillage en nappe basse 2 sens.</li>
-    <li><strong>Matériaux</strong> : <code>fcd = 0,85 fck/1,5</code>, <code>fyd = fyk/1,15</code>, densité béton ${state.materiaux.densiteBeton} kN/m³.</li>
+    <li><strong>Matériaux</strong> : <code>fcd = ${bael ? 'fck/1,5' : '0,85 fck/1,5'}</code>, <code>fyd = fyk/1,15</code>, densité béton ${state.materiaux.densiteBeton} kN/m³.</li>
+    ${bael ? '<li><strong>Note BAEL</strong> : l’effort tranchant (cadres) reste calculé selon l’EC2 — hypothèse conservatrice — et les minimums d’armature suivent la règle EC2.</li>' : ''}
     <li><strong>Non traité</strong> : vent, séisme, contreventement, stabilité d'ensemble, flèches détaillées, poinçonnement, tassements, enrobage au feu, jonctions et détails d'exécution. Ces résultats sont indicatifs et doivent être repris et validés par un bureau d'études structure.</li>
   </ul>`;
 }
@@ -454,6 +498,22 @@ function activerOnglet(tab) {
 }
 
 $$('.step').forEach((b) => b.addEventListener('click', () => activerOnglet(b.dataset.tab)));
+
+/* ---------------------------------------------- bascule Eurocode ⇄ BAEL */
+$('#norme-switch').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-norme]');
+  if (!b) return;
+  const norme = b.dataset.norme;
+  if (norme === state.norme) return;
+  state.norme = norme;
+  // on rabat les matériaux sur les classes disponibles dans la norme cible
+  state.materiaux.fck = valeurProche(state.materiaux.fck, CLASSES[norme].map((c) => c.fck));
+  state.materiaux.fyk = valeurProche(state.materiaux.fyk, ACIERS[norme].map((a) => a.fyk));
+  $$('#norme-switch button').forEach((x) => x.classList.toggle('active', x.dataset.norme === norme));
+  renderStatique();
+  recalculer();
+  toast(`Norme ${norme === 'BAEL' ? 'BAEL 91' : 'Eurocode 2'} — matériaux adaptés : fck ${state.materiaux.fck} MPa, fyk ${state.materiaux.fyk} MPa`);
+});
 
 $$('#vue-switch button').forEach((b) => b.addEventListener('click', () => {
   vue = b.dataset.vue;

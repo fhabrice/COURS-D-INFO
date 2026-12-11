@@ -14,6 +14,7 @@ export const VERSION = '1.0.0';
 
 /** Jeu de données par défaut : projet Salamaua Guest House (plan DXF fourni). */
 export const DEFAULTS = {
+  norme: 'EC2', // 'EC2' = Eurocode 2 · 'BAEL' = BAEL 91 (France / Afrique francophone)
   projet: {
     nom: 'Salamaua Guest House',
     reference: 'LKT-SGH-2026',
@@ -46,14 +47,15 @@ export const DEFAULTS = {
     gammaQ: 1.5,
   },
   materiaux: {
-    fck: 25,             // MPa  C25/30
-    fyk: 500,            // MPa  acier HA 500 B
+    fck: 25,             // MPa  C25/30 (Eurocode) — en mode BAEL : fck = 0,85 × classe Bxx
+    fyk: 500,            // MPa  acier HA 500 B / Fe E50
     enrobage: 30,        // mm
     densiteBeton: 25,    // kN/m³
     dalleMin: 0.15,      // m     épaisseur minimale pratique (hôtel / acoustique)
     poteauMin: 0.25,     // m     section minimale (250×250 mm sur le plan DXF)
     coefContinuite: 10,  // M = qL²/10 en travée de dalle/poutre continue
     pctPoteau: 0.01,     // taux d'armature de calcul des poteaux
+    etaBAEL: 0.75,       // intensité du bloc de compression BAEL (coefficient net 0,6)
   },
   sol: {
     portance: 200,       // kPa  contrainte admissible de service
@@ -87,13 +89,61 @@ export const arrondi = (v, n = 2) => Math.round(v * 10 ** n) / 10 ** n;
 const plafond = (v, pas) => Math.ceil(v / pas - 1e-9) * pas;
 const max = (...v) => Math.max(...v);
 
-/** fcd = 0,85 fck / 1,5 ; fyd = fyk / 1,15 (MPa) */
-export function resistances(mat) {
+/* ------------------------------------------- classes de matériaux par norme */
+/** Classes de béton : EC2 → Cxx/yy (fck) ; BAEL → Bxx (fc28 cube, fck = 0,85 × classe). */
+export const CLASSES = {
+  EC2: [20, 25, 30, 35, 40, 45].map((c) => ({ label: `C${c}/${c === 20 ? 25 : c + 5}`, fck: c })),
+  BAEL: [20, 25, 30, 35, 40, 45].map((c) => ({
+    label: `B${c} — fck = 0,85×${c} = ${arrondi(0.85 * c, 2)} MPa`,
+    fck: arrondi(0.85 * c, 2), classe: c,
+  })),
+};
+/** Aciers : B400/B500 côté EC2 ; Fe E24 / E38 / E50 côté BAEL. */
+export const ACIERS = {
+  EC2: [{ label: 'B400 (fyk 400 MPa)', fyk: 400 }, { label: 'B500 B (fyk 500 MPa)', fyk: 500 }],
+  BAEL: [
+    { label: 'Fe E24 (fyk 240 MPa)', fyk: 240 },
+    { label: 'Fe E38 (fyk 380 MPa)', fyk: 380 },
+    { label: 'Fe E50 / HA 500 (fyk 500 MPa)', fyk: 500 },
+  ],
+};
+/** Valeur d'une liste la plus proche d'une cible (pour basculer d'une norme à l'autre). */
+export function valeurProche(cible, options) {
+  return options.reduce((a, b) => (Math.abs(b - cible) < Math.abs(a - cible) ? b : a), options[0]);
+}
+
+/**
+ * Résistances de calcul selon la norme.
+ *  - Eurocode 2 : fcd = 0,85 fck/1,5 (αcc = 0,85), fyd = fyk/1,15
+ *  - BAEL 91    : fcd = fck/1,5 (γc = 1,5, sans αcc), fyd = fyk/1,15
+ * Bloc de compression : hauteur λ x, intensité η fcd
+ *  - EC2  : η = 1,0 (fck ≤ 50), λ = 0,8
+ *  - BAEL : η = 0,75 par défaut (coefficient net 0,6), λ = 0,8
+ */
+export function resistances(mat, norme = 'EC2') {
+  const bael = norme === 'BAEL';
   return {
-    fcd: (0.85 * mat.fck) / 1.5,
+    fcd: ((bael ? 1 : 0.85) * mat.fck) / 1.5,
     fyd: mat.fyk / 1.15,
     fctm: mat.fck <= 50 ? 0.3 * Math.pow(mat.fck, 2 / 3) : 2.12 * Math.log(1 + (mat.fck + 8) / 10),
+    eta: bael ? (mat.etaBAEL ?? 0.75) : 1.0,
+    lambda: 0.8,
+    coefPoteau: bael ? 1.0 : 0.8,
+    norme,
   };
+}
+
+/**
+ * Flexion simple : résolution par le bloc de compression équivalent.
+ * M = η fcd b d² u' (1 − u'/2) avec u' = λ x / d ; z = d (1 − u'/2) ; Aₛ = M/(z fyd).
+ * `ok` = section utilisable sans aciers de compression (limite de ductilité).
+ */
+export function resolutionFlexion(M, b, d, R) {
+  const arg = (2 * M * 1e6) / (R.eta * R.fcd * b * d * d);
+  const u = 1 - Math.sqrt(Math.max(0, 1 - Math.min(arg, 1)));
+  const z = d * (1 - u / 2);
+  const x = u / R.lambda;
+  return { ok: arg <= 0.6, arg, u, z, x };
 }
 
 /** Aire d'un barre HA (mm²) et masse linéaire (kg/m). */
@@ -185,7 +235,7 @@ export function geometrie(g) {
 export function dimensionnerDalle(d) {
   const { charges: c, materiaux: m } = d;
   const g = geometrie(d.geometrie);
-  const R = resistances(m);
+  const R = resistances(m, d.norme);
   const Lx = max(max(...d.geometrie.traveesX), 0.01);
   const hFlex = Lx / 30;
   const h = max(m.dalleMin, plafond(hFlex + 1e-9, 0.01));
@@ -195,14 +245,16 @@ export function dimensionnerDalle(d) {
   const qs = G + Q;
   const dMm = (h - m.enrobage / 1000 - 0.006) * 1000;
   const M = (qu * Lx * Lx) / m.coefContinuite; // kNm/ml
-  const asFlex = (M * 1e6) / (0.9 * dMm * R.fyd);
+  const flex = resolutionFlexion(M, 1000, dMm, R);
+  const z = flex.ok ? flex.z : 0.8 * dMm; // plancher de sécurité si section insuffisante
+  const asFlex = (M * 1e6) / (z * R.fyd);
   const asMin = max((0.26 * R.fctm / m.fyk) * 1000 * dMm, 0.0013 * 1000 * dMm);
   const as = max(asFlex, asMin);
   const treillis = choisirTreillis(as);
   // kg/m² : 2 nappes (haut + bas) × 2 directions
   const kgM2 = 2 * 2 * treillis.as * 0.00785;
   return {
-    h, hFlexion: hFlex, Lx, G, Q, qu, qs, d: dMm, M,
+    h, hFlexion: hFlex, Lx, G, Q, qu, qs, d: dMm, M, z, norme: R.norme,
     asFlex, asMin, as, treillis, kgM2,
     volumeUnitaire: h, // m³/m²
     methode: [
@@ -210,7 +262,8 @@ export function dimensionnerDalle(d) {
       `G = ${arrondi(h, 2)}×${m.densiteBeton} + ${c.finitions} + ${c.cloisons} = ${arrondi(G, 2)} kN/m² ; Q = ${Q} kN/m²`,
       `qᵤ = ${c.gammaG} G + ${c.gammaQ} Q = ${arrondi(qu, 2)} kN/m²`,
       `M = qᵤ Lx²/${m.coefContinuite} = ${arrondi(M, 2)} kNm/ml ; d = ${Math.round(dMm)} mm`,
-      `Aₛ = M/(0,9 d fyd) = ${Math.round(asFlex)} mm²/ml ; Aₛ,min = ${Math.round(asMin)} mm²/ml → ${treillis.texte}`,
+      `Bloc de compression (${R.norme === 'BAEL' ? 'BAEL, η = ' + arrondi(R.eta, 2) + ', λ = 0,8' : 'EC2, η = 1, λ = 0,8'}) → z = ${Math.round(z)} mm`,
+      `Aₛ = M/(z·fyd) = ${Math.round(asFlex)} mm²/ml ; Aₛ,min = ${Math.round(asMin)} mm²/ml → ${treillis.texte}`,
     ],
   };
 }
@@ -221,8 +274,10 @@ export function dimensionnerDalle(d) {
  *  K = M/(b d² fck) ; z = d(0,5 + √(0,25 − K/1,134)) ≤ 0,95 d ;
  *  As = M/(z fyd) ; Vérification V > V_Rd,c → cadres.
  */
-export function dimensionnerPoutre(M, V, L, mat) {
-  const R = resistances(mat);
+export function dimensionnerPoutre(M, V, L, mat, norme = 'EC2') {
+  const R = resistances(mat, norme);
+  // Limite de ductilité : sans aciers de compression (EC2 : K ≤ 0,167 ; BAEL : bloc η fcd)
+  const kMax = norme === 'BAEL' ? 0.3 * R.eta * (R.fcd / mat.fck) : 0.167;
   const hMin = max(0.30, plafond(L / 15, 0.05));
   const candidats = [];
   for (const b of [0.20, 0.25, 0.30, 0.35, 0.40]) {
@@ -237,8 +292,10 @@ export function dimensionnerPoutre(M, V, L, mat) {
     const hMm = cand.h * 1000;
     const d = hMm - mat.enrobage - 8 - 10; // enrobage + cadre Ø8 + Øbarre/2
     const K = (M * 1e6) / (bMm * d * d * mat.fck);
-    if (K > 0.167) continue; // section trop comprimée → aciers de compression nécessaires
-    const z = Math.min(0.95 * d, d * (0.5 + Math.sqrt(max(0.0001, 0.25 - K / 1.134))));
+    if (K > kMax) continue; // section trop comprimée → aciers de compression nécessaires
+    const flex = resolutionFlexion(M, bMm, d, R);
+    if (!flex.ok) continue;
+    const z = Math.min(0.95 * d, flex.z);
     const asFlex = (M * 1e6) / (z * R.fyd);
     const asMin = max((0.26 * R.fctm / mat.fyk) * bMm * d, 0.0013 * bMm * d);
     const as = max(asFlex, asMin);
@@ -246,7 +303,7 @@ export function dimensionnerPoutre(M, V, L, mat) {
     retenu = { ...cand, bMm, hMm, d, K, z, as, asFlex, asMin };
     break;
   }
-  if (!retenu) throw new Error('Aucune section de poutre admissible : portée ou charges trop élevées.');
+  if (!retenu) throw new Error(`Aucune section de poutre admissible (${norme === 'BAEL' ? 'BAEL 91' : 'Eurocode 2'}) : portée ou charges trop élevées.`);
 
   const barres = choisirBarres(retenu.as, retenu.bMm, mat.enrobage);
   // Effort tranchant / cadres
@@ -262,13 +319,14 @@ export function dimensionnerPoutre(M, V, L, mat) {
 
   return {
     b: retenu.b, h: retenu.h, d: retenu.d, K: retenu.K, z: retenu.z,
-    asFlex: retenu.asFlex, asMin: retenu.asMin, as: retenu.as,
+    asFlex: retenu.asFlex, asMin: retenu.asMin, as: retenu.as, norme,
     barres, vRdc, vRds, cadre: { d: diametreCadre, s: sCadres, texte: `Ø${diametreCadre} e ${sCadres} mm` },
     utilisation,
     methode: [
+      `Norme ${norme === 'BAEL' ? 'BAEL 91' : 'Eurocode 2'} — fcd = ${arrondi(R.fcd, 2)} MPa, fyd = ${arrondi(R.fyd, 1)} MPa (fck ${mat.fck}, fyk ${mat.fyk})`,
       `h ≥ L/15 = ${L.toFixed(2)}/15 = ${arrondi(L / 15, 3)} m → section ${Math.round(retenu.b * 100)}×${Math.round(retenu.h * 100)} cm`,
-      `d = ${Math.round(retenu.d)} mm ; K = M/(b d² fck) = ${arrondi(retenu.K, 4)} (< 0,167 → pas d'aciers comprimés)`,
-      `z = ${Math.round(retenu.z)} mm ; Aₛ = M/(z·fyd) = ${Math.round(retenu.asFlex)} mm² ; Aₛ,min = ${Math.round(retenu.asMin)} mm²`,
+      `d = ${Math.round(retenu.d)} mm ; K = M/(b d² fck) = ${arrondi(retenu.K, 4)} (limite ${arrondi(kMax, 3)} → pas d'aciers comprimés)`,
+      `Bloc de compression η = ${arrondi(R.eta, 2)} · λ = 0,8 → z = ${Math.round(retenu.z)} mm ; Aₛ = M/(z·fyd) = ${Math.round(retenu.asFlex)} mm² ; Aₛ,min = ${Math.round(retenu.asMin)} mm²`,
       `Armature retenue : ${barres.texte} = ${Math.round(barres.as)} mm²`,
       `V_Ed = ${arrondi(V, 1)} kN ; V_Rd,c = ${arrondi(vRdc, 1)} kN → cadres ${`Ø${diametreCadre} e ${sCadres}`} (V_Rd,s = ${arrondi(vRds, 1)} kN)`,
     ],
@@ -336,7 +394,7 @@ export function dimensionnerPoutres(d, dalle) {
       q = max(...gr.files.map((f) => f.qHorsPoids + d.charges.gammaG * poidsPropre));
       M = (q * gr.portee ** 2) / d.materiaux.coefContinuite;
       V = (q * gr.portee) / 2;
-      sec = dimensionnerPoutre(M, V, gr.portee, d.materiaux);
+      sec = dimensionnerPoutre(M, V, gr.portee, d.materiaux, d.norme);
       h = sec.h; b = sec.b;
     }
     const Lnet = max(0.1, gr.portee - 0.25); // retranche le poteau moyen
@@ -369,7 +427,7 @@ export function dimensionnerPoutres(d, dalle) {
 export function dimensionnerPoteaux(d, dalle, poutres) {
   const g = d.geometrie;
   const { charges: c, materiaux: m } = d;
-  const R = resistances(m);
+  const R = resistances(m, d.norme);
   const geo = geometrie(g);
   const quPanneau = (i, j) => {
     const Q = g.porteesY[j] < 2.0 && g.porteesY.length === 3 ? c.circulation : c.exploitation;
@@ -424,7 +482,7 @@ export function dimensionnerPoteaux(d, dalle, poutres) {
     let a = 0.25, nEd = gr.nU;
     for (let passe = 0; passe < 3; passe++) {
       nEd = gr.nU + c.gammaG * a * a * g.hauteurEtage * m.densiteBeton * g.niveaux;
-      const acReq = (nEd * 1000) / (0.8 * R.fcd + m.pctPoteau * R.fyd); // mm²
+      const acReq = (nEd * 1000) / (R.coefPoteau * R.fcd + m.pctPoteau * R.fyd); // mm²
       const aReq = Math.sqrt(acReq) / 1000;
       const aElancement = g.hauteurEtage / 25; // λ ≤ 25 → pas de 2ᵈ ordre
       // marge de 10 % sur la section théorique pour rester sous ~80 % d'utilisation
@@ -434,7 +492,7 @@ export function dimensionnerPoteaux(d, dalle, poutres) {
     const as = max(m.pctPoteau * ac, 0.002 * ac);
     const barres = choisirBarresPoteau(as, a, m.enrobage);
     const asFourni = barres.as;
-    const nRd = (0.8 * R.fcd * ac + R.fyd * asFourni) / 1000; // kN
+    const nRd = (R.coefPoteau * R.fcd * ac + R.fyd * asFourni) / 1000; // kN
     const utilisation = nEd / nRd;
     const cadres = `Ø8 e ${Math.min(200, Math.max(100, Math.floor((20 * barres.d) / 25) * 25))} mm`;
     const Lnet = g.hauteurEtage;
@@ -452,9 +510,9 @@ export function dimensionnerPoteaux(d, dalle, poutres) {
       methode: [
         `Aire d'influence = ${arrondi(gr.aire, 2)} m² ; Σ quarts de panneaux adjacents`,
         `N_Ed = ${arrondi(nEd, 0)} kN (${g.niveaux} niveaux + toiture + poids propre)`,
-        `A_c,req = N_Ed / (0,8 fcd + 1 % fyd) = ${Math.round((nEd * 1000) / (0.8 * R.fcd + m.pctPoteau * R.fyd))} mm² ; élancement h/25 = ${arrondi(g.hauteurEtage / 25, 3)} m`,
+        `A_c,req = N_Ed / (${arrondi(R.coefPoteau, 2)} fcd + 1 % fyd) = ${Math.round((nEd * 1000) / (R.coefPoteau * R.fcd + m.pctPoteau * R.fyd))} mm² ; élancement h/25 = ${arrondi(g.hauteurEtage / 25, 3)} m`,
         `Section ${Math.round(a * 100)}×${Math.round(a * 100)} cm ; Aₛ = 1 % A_c → ${barres.texte} = ${Math.round(asFourni)} mm²`,
-        `N_Rd = 0,8 A_c fcd + Aₛ fyd = ${arrondi(nRd, 0)} kN → taux d'utilisation ${arrondi(utilisation * 100, 0)} %`,
+        `N_Rd = ${arrondi(R.coefPoteau, 2)} A_c fcd + Aₛ fyd = ${arrondi(nRd, 0)} kN → taux d'utilisation ${arrondi(utilisation * 100, 0)} %`,
       ],
     });
   }
@@ -469,7 +527,7 @@ export function dimensionnerPoteaux(d, dalle, poutres) {
  */
 export function dimensionnerSemelles(d, poteaux) {
   const { sol: s, materiaux: m } = d;
-  const R = resistances(m);
+  const R = resistances(m, d.norme);
   const portance = max(1, s.portance);
   return poteaux.map((p) => {
     const poidsPoteau = m.densiteBeton * p.a * p.a * d.geometrie.hauteurEtage * d.geometrie.niveaux;
@@ -599,5 +657,5 @@ export function calculer(donnees) {
   if (poutres.some((p) => p.section.utilisation > 1)) alertes.push('Effort tranchant insuffisant sur une poutre : rapprocher les cadres.');
   if (d.geometrie.niveaux > 3) alertes.push('Bâtiment > 3 niveaux : une étude au vent et au séisme est indispensable.');
   alertes.push('Étude d’avant-projet : vent, séisme, contreventement et tassements non calculés — validation par un ingénieur obligatoire.');
-  return { date: new Date().toISOString(), version: VERSION, geo, dalle, poutres, poteaux, semelles, quantites: q, devis: estimation, alertes };
+  return { date: new Date().toISOString(), version: VERSION, norme: d.norme, geo, dalle, poutres, poteaux, semelles, quantites: q, devis: estimation, alertes };
 }

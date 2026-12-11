@@ -23,6 +23,31 @@ Ouvrir `http://localhost:4173`. Le plan de démonstration est chargé automatiqu
 
 ---
 
+## 🖥️ Application desktop Windows (installateur)
+
+L'application existe aussi en **application installable sur PC** (Electron + NSIS),
+qui embarque le serveur local et s'ouvre dans sa propre fenêtre :
+
+```powershell
+# Sur un PC Windows (ou via la CI) :
+cd app
+npm install
+npm run dist:win      # → dist\Structo-Setup-1.0.0.exe  (installateur NSIS)
+npm run desktop       # ou : lancer l'app sans builder (développement)
+```
+
+**Sans rien installer, avec GitHub Actions** : le workflow
+`.github/workflows/desktop-windows.yml` construit le même `.exe` sur un runner
+Windows (`Actions` → « Application Windows (Setup) » → `Run workflow`) :
+
+- le fichier apparaît en **artifact** (`structo-setup-windows`) sur le run, **et**
+- avec l'option *Publier sur la page Releases* (activée par défaut), il est attaché
+  à un **release `vX.Y.Z`** téléchargeable depuis la page *Releases* du dépôt.
+
+L'installateur crée le raccourci bureau, le menu Démarrer et la désinstallation
+standard de Windows. Ressources : `build/icon.ico`, `build/licence.txt`
+(générés par `npm run icone`).
+
 ## 📐 Le projet de démonstration
 
 Les fichiers du « plan réalisé » proviennent de votre Google Drive et sont fournis dans `assets/` :
@@ -53,13 +78,15 @@ poteaux **25 × 25 cm**, semelles jusqu'à **1,20 × 1,20 × 0,35 m**, environ *
 
 ## 🧭 Utilisation en 4 écrans
 
-1. **Plan & géométrie** — le DXF est lu automatiquement. On peut importer un autre `.dxf`,
+1. **Plan & géométrie** — **le nom du projet est éditable directement dans l'en-tête**
+   (et dans l'écran 01). Le DXF est lu automatiquement : on peut importer un autre `.dxf`,
    afficher le plan image d'origine, changer de niveau, modifier les travées/portées à la main
    (ajout/retrait de travées), le nombre de niveaux et la hauteur d'étage.
    La vue SVG affiche la grille, les poutres, les poteaux (survol = infobulle avec le dimensionnement)
    et les numéros de pièces.
-2. **Hypothèses & charges** — charges, matériaux, sol, coefficients. Tout est pré-rempli,
-   tout est modifiable, tout se recalcule en direct.
+2. **Hypothèses & charges** — **choix de la norme (Eurocode 2 ⇄ BAEL 91)**, puis charges,
+   matériaux, sol, coefficients. Tout est pré-rempli, tout est modifiable,
+   tout se recalcule en direct.
 3. **Dimensionnement** — synthèse + tableaux détaillés par famille (poutres, poteaux, semelles)
    avec le **détail du calcul** dépliable pour chaque ligne.
 4. **Devis & rapport** — prix unitaires éditables directement dans le tableau, lots complémentaires
@@ -69,6 +96,25 @@ poteaux **25 × 25 cm**, semelles jusqu'à **1,20 × 1,20 × 0,35 m**, environ *
 `⬇ Projet JSON` / `⬆ Importer` permettent de l'échanger ou de l'archiver.
 
 ---
+
+## ⚖️ Normes : Eurocode 2 ⇄ BAEL 91
+
+Bascule dans l'écran 02 (« Norme de calcul »). Le projet est conservé : seules les
+**classes de matériaux** et les **formules** changent, le recalcul est immédiat.
+
+| | Eurocode 2 | BAEL 91 |
+| --- | --- | --- |
+| Résistance béton | `fcd = 0,85 fck/1,5` (αcc = 0,85) | `fcd = fck/1,5` (γc = 1,5, sans αcc) |
+| Acier | `fyd = fyk/1,15` | `fyd = fyk/1,15` (identique) |
+| Classes béton | C20/25 → C45/55 (fck) | **B20 → B45** avec `fck = 0,85 × fc28` (B30 ≈ C25/30) |
+| Classes acier | B400, B500 B | Fe E24 (240), Fe E38 (380), Fe E50 (500) |
+| Bloc de compression | η = 1, λ = 0,8 | η = 0,75 (coefficient net 0,6), λ = 0,8 — **η ajustable** |
+| Contribution béton poteau | 0,80 × fcd | 1,00 × fcd |
+| Combinaison ELU | 1,35 G + 1,5 Q | identique |
+
+À la bascule, la classe de béton et l'acier sont **rabattus sur la valeur la plus proche**
+de la norme cible (ex. C25/30 → B30, B500 → Fe E50). L'effort tranchant (cadres) reste
+calculé à l'EC2 dans les deux modes — hypothèse explicitement signalée comme conservatrice.
 
 ## 🧮 Moteur de calcul (`js/calculs.js`)
 
@@ -106,13 +152,15 @@ app/
 ├── index.html                  interface (4 écrans)
 ├── styles.css                  style + feuille d'impression PDF
 ├── js/
-│   ├── calculs.js              moteur de calcul pur, sans DOM
+│   ├── calculs.js              moteur de calcul pur, sans DOM (EC2 + BAEL)
 │   ├── dxf.js                  lecteur de plan DXF (axes, poteaux, niveaux, pièces)
 │   ├── plan.js                 rendu SVG de la grille de structure
-│   └── app.js                  état, saisie, résultats, exports
+│   └── app.js                  état, saisie, résultats, exports, bascule de norme
+├── desktop/main.mjs            fenêtre Electron + serveur local (application PC)
+├── build/                      icônes (png/ico) et licence de l'installateur
 ├── assets/                     plan DXF + planche PNG du projet
 ├── tests/
-│   ├── calculs.test.mjs        15 tests du moteur (dont régressions NaN / plages)
+│   ├── calculs.test.mjs        18 tests du moteur (dont régressions NaN / plages, normes EC2/BAEL)
 │   ├── dxf.test.mjs            lecture du plan fourni
 │   └── ui.smoke.mjs            test d'intégration de l'interface (jsdom)
 ├── scripts/
@@ -124,7 +172,7 @@ app/
 ## ✅ Tests
 
 ```bash
-npm test          # moteur de calcul + lecture DXF (15 tests, sans dépendance)
+npm test          # moteur de calcul + lecture DXF (18 tests, sans dépendance)
 npm install       # uniquement pour le test d'interface
 npm run smoke     # montage de l'UI, lecture DXF, saisie live, devis, exports
 npm run exemples  # régénère les livrables d'exemple (JSON, CSV, Markdown)

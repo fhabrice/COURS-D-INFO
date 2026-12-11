@@ -27,6 +27,7 @@ Source : `assets/plan_salamaua.dxf` (plan Archicad 27) et `assets/plan_salamaua.
 | Charges d'exploitation | chambres 2 · coursive 3 kN/m² |
 | Toiture | G 0.8 · Q 0.6 kN/m² (charpente légère) |
 | Combinaison ELU | 1.35 G + 1.5 Q |
+| Norme de calcul | Eurocode 2 (fcd = 0,85 fck/1,5, bloc η = 1) |
 | Béton / acier | C25/30 · HA 500 B |
 | Sol | contrainte admissible 200 kPa · assise 1.2 m |
 

@@ -1,0 +1,28 @@
+STRUCTO — CONDITIONS D'UTILISATION
+=================================
+
+Structo est un outil d'AIDEB au dimensionnement et au chiffrage en phase
+d'avant-projet (esquisse). Il ne remplace ni une étude de structure, ni le
+calcul d'exécution, ni la visite d'un ingénieur.
+
+1.  Les résultats (sections, ferraillages, quantités, devis) sont indicatifs.
+    Ils doivent être repris, vérifiés et signés par un ingénieur structure
+    avant toute commande de matériaux ou exécution de travaux.
+
+2.  Ne sont pas traités : vent, séisme, contreventement, stabilité d'ensemble,
+    poinçonnement, tassements, durabilité, tenue au feu et détails d'exécution.
+
+3.  Les prix unitaires et forfaits sont des estimations modifiables : ils ne
+    constituent pas une offre commerciale et doivent être confrontés à des
+    devis fournisseurs locaux.
+
+4.  Les formules mises en œuvre simplifient l'Eurocode 2 et le BAEL 91
+    (matériaux, bloc de compression, descente de charges). Les paramètres
+    avancés (η, coefficients de continuité, taux d'armature) sont ajustables
+    et documentés dans l'application.
+
+5.  Le logiciel est fourni "en l'état", sans garantie de résultat ni de
+    fiabilité au-delà des hypothèses affichées à l'écran.
+
+En utilisant Structo, vous reconnaissez avoir pris connaissance de ces
+limitations.

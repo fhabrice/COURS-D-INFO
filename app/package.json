@@ -4,13 +4,63 @@
   "private": true,
   "type": "module",
   "description": "Structo — dimensionnement & devis béton armé à partir d'un plan (avant-projet)",
+  "main": "desktop/main.mjs",
+  "author": "Structo",
+  "license": "UNLICENSED",
   "scripts": {
     "dev": "python3 -m http.server 4173 --bind 0.0.0.0",
+    "desktop": "electron .",
     "test": "node --test tests/*.test.mjs",
     "smoke": "node tests/ui.smoke.mjs",
-    "exemples": "node scripts/generer-exemples.mjs"
+    "exemples": "node scripts/generer-exemples.mjs",
+    "icone": "python3 scripts/creer_icones.py",
+    "dist:win": "electron-builder --win --x64",
+    "dist:linux": "electron-builder --linux",
+    "dist:mac": "electron-builder --mac"
   },
   "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8",
     "jsdom": "^26.0.0"
+  },
+  "build": {
+    "appId": "cd.structo.desktop",
+    "productName": "Structo",
+    "copyright": "© 2026 Structo — avant-projet béton armé",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "desktop/**/*",
+      "index.html",
+      "styles.css",
+      "js/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "compression": "normal",
+    "npmRebuild": false,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "Structo-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Structo",
+      "uninstallDisplayName": "Structo",
+      "differentialPackage": false,
+      "license": "build/licence.txt"
+    }
   }
 }

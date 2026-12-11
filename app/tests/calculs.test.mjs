@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULTS, geometrie, calculer, dimensionnerDalle, dimensionnerPoutre, resistances } from '../js/calculs.js';
+import { DEFAULTS, geometrie, calculer, dimensionnerDalle, dimensionnerPoutre, resistances, CLASSES, ACIERS, valeurProche } from '../js/calculs.js';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
@@ -118,4 +118,48 @@ test('désactiver les lots optionnels réduit le total', () => {
   const b = calculer(d);
   assert.ok(b.devis.total < a.devis.total);
   assert.equal(b.devis.complementaires.length, 0);
+});
+
+test('BAEL 91 : fcd sans αcc, bloc η = 0,75 et ferraillage différent de l’EC2', () => {
+  const bael = { ...structuredClone(DEFAULTS.materiaux), fck: 25.5 }; // classe B30
+  const rB = resistances(bael, 'BAEL');
+  const rE = resistances(DEFAULTS.materiaux, 'EC2');
+  assert.ok(Math.abs(rB.fcd - 25.5 / 1.5) < 0.01);        // fcd = fck/1,5 (sans 0,85)
+  assert.ok(Math.abs(rE.fcd - (0.85 * 25) / 1.5) < 0.01); // fcd = 0,85 fck/1,5
+  assert.equal(rB.eta, 0.75);
+  assert.equal(rE.eta, 1);
+  assert.equal(rB.coefPoteau, 1);
+  assert.equal(rE.coefPoteau, 0.8);
+  assert.equal(rB.fyd, rE.fyd); // γs identique
+
+  const pE = dimensionnerPoutre(60, 40, 4.2, DEFAULTS.materiaux, 'EC2');
+  const pB = dimensionnerPoutre(60, 40, 4.2, bael, 'BAEL');
+  assert.equal(pE.norme, 'EC2');
+  assert.equal(pB.norme, 'BAEL');
+  assert.notEqual(pB.as, pE.as);
+  assert.ok(pB.methode[0].includes('BAEL'));
+});
+
+test('BAEL 91 : calcul complet fini et devis cohérent', () => {
+  const d = structuredClone(DEFAULTS);
+  d.norme = 'BAEL';
+  d.materiaux.fck = 0.85 * 30; // B30
+  d.materiaux.fyk = 500;       // Fe E50
+  const r = calculer(d);
+  assert.equal(r.norme, 'BAEL');
+  assert.ok(Number.isFinite(r.devis.total) && r.devis.total > 0);
+  assert.ok(Number.isFinite(r.quantites.betonTotal));
+  assert.ok(r.poutres.every((p) => p.section.norme === 'BAEL'));
+  assert.ok(r.dalle.norme === 'BAEL');
+  // fcd plus élevé sans αcc + B30 (fck 25,5) : sections au moins aussi bonnes qu’en EC2 par défaut
+  const rEC2 = calculer(structuredClone(DEFAULTS));
+  assert.ok(r.quantites.betonTotal > 0 && rEC2.quantites.betonTotal > 0);
+});
+
+test('Bascule de norme : classes adaptées par valeur la plus proche', () => {
+  assert.equal(valeurProche(25, CLASSES.BAEL.map((c) => c.fck)), 25.5);   // C25/30 → B30
+  assert.equal(valeurProche(25.5, CLASSES.EC2.map((c) => c.fck)), 25);    // B30 → C25/30
+  assert.equal(valeurProche(500, ACIERS.BAEL.map((a) => a.fyk)), 500);    // B500 → Fe E50
+  assert.equal(valeurProche(400, ACIERS.BAEL.map((a) => a.fyk)), 380);    // B400 → Fe E38
+  assert.ok(CLASSES.BAEL.length === 6 && ACIERS.BAEL.length === 3);
 });

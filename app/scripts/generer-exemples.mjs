@@ -68,7 +68,8 @@ ${plan.resume}
 | Charges d'exploitation | chambres ${donnees.charges.exploitation} · coursive ${donnees.charges.circulation} kN/m² |
 | Toiture | G ${donnees.charges.toitureG} · Q ${donnees.charges.toitureQ} kN/m² (charpente légère) |
 | Combinaison ELU | ${donnees.charges.gammaG} G + ${donnees.charges.gammaQ} Q |
-| Béton / acier | C${donnees.materiaux.fck}/${donnees.materiaux.fck + 5} · HA ${donnees.materiaux.fyk} B |
+| Norme de calcul | ${donnees.norme === 'BAEL' ? 'BAEL 91 (fcd = fck/1,5, bloc η = 0,75, classes Bxx)' : 'Eurocode 2 (fcd = 0,85 fck/1,5, bloc η = 1)'} |
+| Béton / acier | ${donnees.norme === 'BAEL' ? `B${Math.round(donnees.materiaux.fck / 0.85)} (fck ${donnees.materiaux.fck} MPa) · Fe E50 (${donnees.materiaux.fyk} MPa)` : `C${donnees.materiaux.fck}/${donnees.materiaux.fck + 5} · HA ${donnees.materiaux.fyk} B`} |
 | Sol | contrainte admissible ${donnees.sol.portance} kPa · assise ${donnees.sol.profondeur} m |
 
 ## 3. Dimensionnement

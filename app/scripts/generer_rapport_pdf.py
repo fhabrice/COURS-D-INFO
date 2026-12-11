@@ -103,7 +103,8 @@ E = []
 E.append(Paragraph("Dimensionnement &amp; devis estimatif", S["titre"]))
 E.append(Paragraph(
     f"<b>{d['projet']['nom']}</b> · réf. {d['projet']['reference']} · {d['projet']['lieu']}<br/>"
-    f"Édité le {date.today().strftime('%d/%m/%Y')} · devise : {DEV} · grille lue depuis le plan DXF",
+    f"Édité le {date.today().strftime('%d/%m/%Y')} · devise : {DEV} · norme : "
+    f"{'BAEL 91' if d.get('norme') == 'BAEL' else 'Eurocode 2'} · grille lue depuis le plan DXF",
     S["sous"]))
 E.append(Spacer(1, 5))
 avert = Table([[Paragraph(
@@ -144,7 +145,7 @@ E.append(tableau(
         ["Finitions", f"{f(c['finitions'], 1)} kN/m²", "Cloisons", f"{f(c['cloisons'], 1)} kN/m²"],
         ["Chambres Q", f"{f(c['exploitation'], 1)} kN/m²", "Circulation Q", f"{f(c['circulation'], 1)} kN/m²"],
         ["Toiture G / Q", f"{f(c['toitureG'], 1)} / {f(c['toitureQ'], 1)} kN/m²", "Façade", f"{f(c['facade'], 1)} kN/ml"],
-        ["Combinaison ELU", f"{f(c['gammaG'], 2)} G + {f(c['gammaQ'], 2)} Q", "Béton", f"C{m['fck']}/{m['fck']+5}"],
+        ["Combinaison ELU", f"{f(c['gammaG'], 2)} G + {f(c['gammaQ'], 2)} Q", "Béton", (f"B{round(m['fck']/0.85)} — fck {m['fck']} MPa" if d.get("norme") == "BAEL" else f"C{m['fck']}/{m['fck']+5}")],
         ["Acier", f"HA {m['fyk']} B", "Enrobage", f"{m['enrobage']} mm"],
         ["Sol : portance", f"{sol['portance']} kPa", "Assise / propreté", f"{f(sol['profondeur'], 1)} m / {f(sol['proprete']*100, 0)} cm"],
     ], [38, 49, 38, 49]))

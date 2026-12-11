@@ -1,5 +1,6 @@
 {
   "donnees": {
+    "norme": "EC2",
     "projet": {
       "nom": "Salamaua Guest House",
       "reference": "LKT-SGH-2026",
@@ -63,7 +64,8 @@
       "dalleMin": 0.15,
       "poteauMin": 0.25,
       "coefContinuite": 10,
-      "pctPoteau": 0.01
+      "pctPoteau": 0.01,
+      "etaBAEL": 0.75
     },
     "sol": {
       "portance": 200,
@@ -490,8 +492,9 @@
     "resume": "8 axes X × 4 axes Y · 7 travées · 25.20 × 9.90 m · 249.5 m²/niveau · 2 niveau(x) · 32 poteaux · 25 pièces"
   },
   "resultats": {
-    "date": "2026-12-11T14:10:02.189Z",
+    "date": "2026-12-11T14:51:31.399Z",
     "version": "1.0.0",
+    "norme": "EC2",
     "geo": {
       "x": [
         0,
@@ -529,9 +532,11 @@
       "qs": 8.95,
       "d": 113.99999999999999,
       "M": 16.242120000000003,
-      "asFlex": 364.10210526315797,
+      "z": 108.72763967051225,
+      "norme": "EC2",
+      "asFlex": 343.58214813828494,
       "asMin": 152.05106117849186,
-      "as": 364.10210526315797,
+      "as": 343.58214813828494,
       "treillis": {
         "d": 10,
         "s": 200,
@@ -545,7 +550,8 @@
         "G = 0.15×25 + 1.2 + 1 = 5.95 kN/m² ; Q = 3 kN/m²",
         "qᵤ = 1.35 G + 1.5 Q = 12.53 kN/m²",
         "M = qᵤ Lx²/10 = 16.24 kNm/ml ; d = 114 mm",
-        "Aₛ = M/(0,9 d fyd) = 364 mm²/ml ; Aₛ,min = 152 mm²/ml → Ø10 e 200 mm (393 mm²/ml)"
+        "Bloc de compression (EC2, η = 1, λ = 0,8) → z = 109 mm",
+        "Aₛ = M/(z·fyd) = 344 mm²/ml ; Aₛ,min = 152 mm²/ml → Ø10 e 200 mm (393 mm²/ml)"
       ]
     },
     "poutres": [
@@ -645,10 +651,11 @@
           "h": 0.3,
           "d": 252,
           "K": 0.1207875,
-          "z": 221.4562727116453,
-          "asFlex": 398.32074756743356,
+          "z": 221.4354290483731,
+          "asFlex": 398.3582414028704,
           "asMin": 67.22257441575432,
-          "as": 398.32074756743356,
+          "as": 398.3582414028704,
+          "norme": "EC2",
           "barres": {
             "d": 16,
             "n": 2,
@@ -657,18 +664,19 @@
             "texte": "2Ø16",
             "ok": true
           },
-          "vRdc": 30.91631849882454,
-          "vRds": 161.32762885618146,
+          "vRdc": 30.917288516911928,
+          "vRds": 161.31244455486902,
           "cadre": {
             "d": 8,
             "s": 150,
             "texte": "Ø8 e 150 mm"
           },
-          "utilisation": 0.28301212460453623,
+          "utilisation": 0.28303876446723825,
           "methode": [
+            "Norme Eurocode 2 — fcd = 14.17 MPa, fyd = 434.8 MPa (fck 25, fyk 500)",
             "h ≥ L/15 = 4.20/15 = 0.28 m → section 20×30 cm",
-            "d = 252 mm ; K = M/(b d² fck) = 0.1208 (< 0,167 → pas d'aciers comprimés)",
-            "z = 221 mm ; Aₛ = M/(z·fyd) = 398 mm² ; Aₛ,min = 67 mm²",
+            "d = 252 mm ; K = M/(b d² fck) = 0.1208 (limite 0.167 → pas d'aciers comprimés)",
+            "Bloc de compression η = 1 · λ = 0,8 → z = 221 mm ; Aₛ = M/(z·fyd) = 398 mm² ; Aₛ,min = 67 mm²",
             "Armature retenue : 2Ø16 = 402 mm²",
             "V_Ed = 45.7 kN ; V_Rd,c = 30.9 kN → cadres Ø8 e 150 (V_Rd,s = 161.3 kN)"
           ]
@@ -682,9 +690,10 @@
           "Répartition simplifiée : 50 % des charges de dalle vers chaque direction (dalle bidirectionnelle)",
           "q = 21.74 kN/ml (dalle + poids propre + façade éventuelle)",
           "M = q L²/10 = 38.4 kNm ; V = q L/2 = 45.7 kN",
+          "Norme Eurocode 2 — fcd = 14.17 MPa, fyd = 434.8 MPa (fck 25, fyk 500)",
           "h ≥ L/15 = 4.20/15 = 0.28 m → section 20×30 cm",
-          "d = 252 mm ; K = M/(b d² fck) = 0.1208 (< 0,167 → pas d'aciers comprimés)",
-          "z = 221 mm ; Aₛ = M/(z·fyd) = 398 mm² ; Aₛ,min = 67 mm²",
+          "d = 252 mm ; K = M/(b d² fck) = 0.1208 (limite 0.167 → pas d'aciers comprimés)",
+          "Bloc de compression η = 1 · λ = 0,8 → z = 221 mm ; Aₛ = M/(z·fyd) = 398 mm² ; Aₛ,min = 67 mm²",
           "Armature retenue : 2Ø16 = 402 mm²",
           "V_Ed = 45.7 kN ; V_Rd,c = 30.9 kN → cadres Ø8 e 150 (V_Rd,s = 161.3 kN)"
         ]
@@ -845,10 +854,11 @@
           "h": 0.3,
           "d": 252,
           "K": 0.09549642857142858,
-          "z": 228.60701730388618,
-          "asFlex": 305.0678873400202,
+          "z": 228.59168696972534,
+          "asFlex": 305.0883464945794,
           "asMin": 67.22257441575432,
-          "as": 305.0678873400202,
+          "as": 305.0883464945794,
+          "norme": "EC2",
           "barres": {
             "d": 14,
             "n": 2,
@@ -857,18 +867,19 @@
             "texte": "2Ø14",
             "ok": true
           },
-          "vRdc": 28.28626645671125,
-          "vRds": 166.5368408396437,
+          "vRdc": 28.286898775161067,
+          "vRds": 166.52567291728388,
           "cadre": {
             "d": 8,
             "s": 150,
             "texte": "Ø8 e 150 mm"
           },
-          "utilisation": 0.2528805325456545,
+          "utilisation": 0.2528974917934648,
           "methode": [
+            "Norme Eurocode 2 — fcd = 14.17 MPa, fyd = 434.8 MPa (fck 25, fyk 500)",
             "h ≥ L/15 = 3.60/15 = 0.24 m → section 20×30 cm",
-            "d = 252 mm ; K = M/(b d² fck) = 0.0955 (< 0,167 → pas d'aciers comprimés)",
-            "z = 229 mm ; Aₛ = M/(z·fyd) = 305 mm² ; Aₛ,min = 67 mm²",
+            "d = 252 mm ; K = M/(b d² fck) = 0.0955 (limite 0.167 → pas d'aciers comprimés)",
+            "Bloc de compression η = 1 · λ = 0,8 → z = 229 mm ; Aₛ = M/(z·fyd) = 305 mm² ; Aₛ,min = 67 mm²",
             "Armature retenue : 2Ø14 = 308 mm²",
             "V_Ed = 42.1 kN ; V_Rd,c = 28.3 kN → cadres Ø8 e 150 (V_Rd,s = 166.5 kN)"
           ]
@@ -882,9 +893,10 @@
           "Répartition simplifiée : 50 % des charges de dalle vers chaque direction (dalle bidirectionnelle)",
           "q = 23.4 kN/ml (dalle + poids propre + façade éventuelle)",
           "M = q L²/10 = 30.3 kNm ; V = q L/2 = 42.1 kN",
+          "Norme Eurocode 2 — fcd = 14.17 MPa, fyd = 434.8 MPa (fck 25, fyk 500)",
           "h ≥ L/15 = 3.60/15 = 0.24 m → section 20×30 cm",
-          "d = 252 mm ; K = M/(b d² fck) = 0.0955 (< 0,167 → pas d'aciers comprimés)",
-          "z = 229 mm ; Aₛ = M/(z·fyd) = 305 mm² ; Aₛ,min = 67 mm²",
+          "d = 252 mm ; K = M/(b d² fck) = 0.0955 (limite 0.167 → pas d'aciers comprimés)",
+          "Bloc de compression η = 1 · λ = 0,8 → z = 229 mm ; Aₛ = M/(z·fyd) = 305 mm² ; Aₛ,min = 67 mm²",
           "Armature retenue : 2Ø14 = 308 mm²",
           "V_Ed = 42.1 kN ; V_Rd,c = 28.3 kN → cadres Ø8 e 150 (V_Rd,s = 166.5 kN)"
         ]
@@ -949,6 +961,7 @@
           "asFlex": 50.95234962406016,
           "asMin": 67.22257441575432,
           "as": 67.22257441575432,
+          "norme": "EC2",
           "barres": {
             "d": 10,
             "n": 2,
@@ -966,9 +979,10 @@
           },
           "utilisation": 0.10136647881019564,
           "methode": [
+            "Norme Eurocode 2 — fcd = 14.17 MPa, fyd = 434.8 MPa (fck 25, fyk 500)",
             "h ≥ L/15 = 1.50/15 = 0.1 m → section 20×30 cm",
-            "d = 252 mm ; K = M/(b d² fck) = 0.0167 (< 0,167 → pas d'aciers comprimés)",
-            "z = 239 mm ; Aₛ = M/(z·fyd) = 51 mm² ; Aₛ,min = 67 mm²",
+            "d = 252 mm ; K = M/(b d² fck) = 0.0167 (limite 0.167 → pas d'aciers comprimés)",
+            "Bloc de compression η = 1 · λ = 0,8 → z = 239 mm ; Aₛ = M/(z·fyd) = 51 mm² ; Aₛ,min = 67 mm²",
             "Armature retenue : 2Ø10 = 157 mm²",
             "V_Ed = 17.7 kN ; V_Rd,c = 17.1 kN → cadres Ø8 e 150 (V_Rd,s = 174.4 kN)"
           ]
@@ -982,9 +996,10 @@
           "Répartition simplifiée : 50 % des charges de dalle vers chaque direction (dalle bidirectionnelle)",
           "q = 23.57 kN/ml (dalle + poids propre + façade éventuelle)",
           "M = q L²/10 = 5.3 kNm ; V = q L/2 = 17.7 kN",
+          "Norme Eurocode 2 — fcd = 14.17 MPa, fyd = 434.8 MPa (fck 25, fyk 500)",
           "h ≥ L/15 = 1.50/15 = 0.1 m → section 20×30 cm",
-          "d = 252 mm ; K = M/(b d² fck) = 0.0167 (< 0,167 → pas d'aciers comprimés)",
-          "z = 239 mm ; Aₛ = M/(z·fyd) = 51 mm² ; Aₛ,min = 67 mm²",
+          "d = 252 mm ; K = M/(b d² fck) = 0.0167 (limite 0.167 → pas d'aciers comprimés)",
+          "Bloc de compression η = 1 · λ = 0,8 → z = 239 mm ; Aₛ = M/(z·fyd) = 51 mm² ; Aₛ,min = 67 mm²",
           "Armature retenue : 2Ø10 = 157 mm²",
           "V_Ed = 17.7 kN ; V_Rd,c = 17.1 kN → cadres Ø8 e 150 (V_Rd,s = 174.4 kN)"
         ]
@@ -1034,9 +1049,9 @@
         "methode": [
           "Aire d'influence = 10.26 m² ; Σ quarts de panneaux adjacents",
           "N_Ed = 345 kN (2 niveaux + toiture + poids propre)",
-          "A_c,req = N_Ed / (0,8 fcd + 1 % fyd) = 21973 mm² ; élancement h/25 = 0.128 m",
+          "A_c,req = N_Ed / (0.8 fcd + 1 % fyd) = 21973 mm² ; élancement h/25 = 0.128 m",
           "Section 25×25 cm ; Aₛ = 1 % A_c → 4Ø16 = 804 mm²",
-          "N_Rd = 0,8 A_c fcd + Aₛ fyd = 1058 kN → taux d'utilisation 33 %"
+          "N_Rd = 0.8 A_c fcd + Aₛ fyd = 1058 kN → taux d'utilisation 33 %"
         ]
       },
       {
@@ -1082,9 +1097,9 @@
         "methode": [
           "Aire d'influence = 7.56 m² ; Σ quarts de panneaux adjacents",
           "N_Ed = 251 kN (2 niveaux + toiture + poids propre)",
-          "A_c,req = N_Ed / (0,8 fcd + 1 % fyd) = 16037 mm² ; élancement h/25 = 0.128 m",
+          "A_c,req = N_Ed / (0.8 fcd + 1 % fyd) = 16037 mm² ; élancement h/25 = 0.128 m",
           "Section 25×25 cm ; Aₛ = 1 % A_c → 4Ø16 = 804 mm²",
-          "N_Rd = 0,8 A_c fcd + Aₛ fyd = 1058 kN → taux d'utilisation 24 %"
+          "N_Rd = 0.8 A_c fcd + Aₛ fyd = 1058 kN → taux d'utilisation 24 %"
         ]
       },
       {
@@ -1122,9 +1137,9 @@
         "methode": [
           "Aire d'influence = 5.13 m² ; Σ quarts de panneaux adjacents",
           "N_Ed = 179 kN (2 niveaux + toiture + poids propre)",
-          "A_c,req = N_Ed / (0,8 fcd + 1 % fyd) = 11417 mm² ; élancement h/25 = 0.128 m",
+          "A_c,req = N_Ed / (0.8 fcd + 1 % fyd) = 11417 mm² ; élancement h/25 = 0.128 m",
           "Section 25×25 cm ; Aₛ = 1 % A_c → 4Ø16 = 804 mm²",
-          "N_Rd = 0,8 A_c fcd + Aₛ fyd = 1058 kN → taux d'utilisation 17 %"
+          "N_Rd = 0.8 A_c fcd + Aₛ fyd = 1058 kN → taux d'utilisation 17 %"
         ]
       },
       {
@@ -1162,9 +1177,9 @@
         "methode": [
           "Aire d'influence = 3.78 m² ; Σ quarts de panneaux adjacents",
           "N_Ed = 132 kN (2 niveaux + toiture + poids propre)",
-          "A_c,req = N_Ed / (0,8 fcd + 1 % fyd) = 8449 mm² ; élancement h/25 = 0.128 m",
+          "A_c,req = N_Ed / (0.8 fcd + 1 % fyd) = 8449 mm² ; élancement h/25 = 0.128 m",
           "Section 25×25 cm ; Aₛ = 1 % A_c → 4Ø16 = 804 mm²",
-          "N_Rd = 0,8 A_c fcd + Aₛ fyd = 1058 kN → taux d'utilisation 13 %"
+          "N_Rd = 0.8 A_c fcd + Aₛ fyd = 1058 kN → taux d'utilisation 13 %"
         ]
       }
     ],
@@ -1577,5 +1592,5 @@
       "Étude d’avant-projet : vent, séisme, contreventement et tassements non calculés — validation par un ingénieur obligatoire."
     ]
   },
-  "genereLe": "2026-12-11T14:10:02.208Z"
+  "genereLe": "2026-12-11T14:51:31.416Z"
 }

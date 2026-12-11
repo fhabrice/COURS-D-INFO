@@ -1,0 +1,92 @@
+name: Application Windows (Setup)
+
+# Construit l'installateur Windows de Structo (NSIS) sur un runner Windows,
+# le publie en artifact Actions et — optionnellement — sur la page Releases.
+# Déclenchement manuel : Actions → « Application Windows (Setup) » → Run workflow
+# ou : gh workflow run desktop-windows.yml --ref <branche> -f version=1.0.0
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version du release (ex. 1.0.0)"
+        required: false
+        default: "1.0.0"
+      publier:
+        description: "Publier aussi sur la page Releases du dépôt"
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows x64 (NSIS)
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Installer les dépendances
+        working-directory: app
+        run: npm install
+
+      - name: Tests du moteur
+        working-directory: app
+        run: npm test
+
+      - name: Test d'intégration de l'interface
+        working-directory: app
+        run: npm run smoke
+
+      - name: Construire l'installateur Windows
+        working-directory: app
+        run: npm run dist:win
+
+      - name: Vérifier le résultat
+        shell: pwsh
+        run: |
+          Get-ChildItem app\dist\*.exe | Format-Table Name, Length
+          if (-not (Get-ChildItem app\dist\*.exe)) { throw "Aucun .exe produit" }
+
+      - name: Publier l'artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: structo-setup-windows
+          path: app/dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publier sur GitHub Releases
+        if: ${{ inputs.publier }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ inputs.version }}
+          name: Structo v${{ inputs.version }} — application Windows
+          target_commitish: ${{ github.ref_name }}
+          body: |
+            ## Structo — application desktop pour Windows
+
+            Installeur **x64** à télécharger : `Structo-Setup-${{ inputs.version }}.exe`
+            (double-clic → assistant d'installation, raccourci bureau créé).
+
+            **Ce que fait l'application** — à partir d'un plan DXF :
+            dimensionnement béton armé (dalle, poutres, poteaux, semelles,
+            ferraillages et cadres) et devis estimatif complet.
+            Normes **Eurocode 2** et **BAEL 91** commutables, prix unitaires
+            éditables, export CSV / JSON et rapport imprimable.
+
+            ⚠️ Outil d'avant-projet : les résultats doivent être validés par un
+            ingénieur structure (vent, séisme et contreventement non calculés).
+          files: app/dist/*.exe

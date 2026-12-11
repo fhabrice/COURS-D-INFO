@@ -53,8 +53,9 @@
 
     <header class="topbar">
       <div class="topbar-titre">
-        <span class="eyebrow">ÉTUDE STRUCTURE · AVANT-PROJET</span>
-        <h1 id="titre-projet">Salamaua Guest House</h1>
+        <span class="eyebrow">ÉTUDE STRUCTURE · AVANT-PROJET <span class="badge" id="badge-norme">Eurocode 2</span></span>
+        <h1><input id="titre-projet-input" class="titre-projet" type="text" data-path="projet.nom" value="Salamaua Guest House"
+                  placeholder="Nom du projet…" aria-label="Nom du projet" title="Cliquez pour renommer le projet"></h1>
         <p id="sous-titre">Dimensionnement béton armé &amp; devis à partir du plan DXF</p>
       </div>
       <div class="topbar-actions no-print">
@@ -137,6 +138,20 @@
           <div><h2>02 · Quelques données seulement</h2><p>Tout est pré-rempli : modifiez uniquement ce que vous connaissez. Les résultats se recalculent instantanément.</p></div>
           <span class="badge">1,35 G + 1,5 Q</span>
         </div>
+
+        <div class="card card-norme">
+          <div class="card-head">
+            <h3>⚖️ Norme de calcul</h3>
+            <span class="badge badge-ok" id="badge-norme2">Eurocode 2</span>
+          </div>
+          <p class="hint">Basculez d'une norme à l'autre : les classes de matériaux et toutes les formules suivent, le projet reste identique.</p>
+          <div class="segmented norme-switch" id="norme-switch">
+            <button data-norme="EC2" class="active">🏛️ Eurocode 2 (EN 1992)</button>
+            <button data-norme="BAEL">📜 BAEL 91 (France / Afrique francophone)</button>
+          </div>
+          <div class="norme-notes" id="norme-notes"></div>
+        </div>
+
         <div class="grid-2">
           <div class="card"><h3>⚖️ Charges d'exploitation</h3><p class="hint">Valeurs usuelles Eurocode 1 pour un hôtel (kN/m²).</p><div class="champs" id="champs-charges"></div></div>
           <div class="card"><h3>🧱 Matériaux</h3><p class="hint">Béton et acier : modifiez la classe pour voir l'impact immédiatement.</p><div class="champs" id="champs-materiaux"></div></div>

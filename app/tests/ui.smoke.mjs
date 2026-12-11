@@ -94,4 +94,31 @@ await new Promise((r) => setTimeout(r, 80));
 assert.notEqual($('#kpis .kpi.accent strong').textContent, totalAvantLot);
 assert.equal(erreurs.length, 0, `erreurs finales : ${erreurs.join(' | ')}`);
 
-console.log('✓ Interface : montage, lecture DXF, SVG, dimensionnement, devis, saisie live, onglets, lots');
+// 8. Nom du projet éditable depuis l'en-tête
+const nom = $('#titre-projet-input');
+assert.ok(nom, 'champ nom du projet présent');
+nom.value = 'Hôtel Test Kivu';
+nom.dispatchEvent(new window.Event('input', { bubbles: true }));
+await new Promise((r) => setTimeout(r, 60));
+assert.equal($('#side-nom').textContent, 'Hôtel Test Kivu');
+assert.equal($('#titre-projet-input').value, 'Hôtel Test Kivu');
+
+// 9. Bascule Eurocode ⇄ BAEL
+assert.equal($('#badge-norme').textContent, 'Eurocode 2');
+$('#norme-switch [data-norme="BAEL"]').dispatchEvent(new window.Event('click', { bubbles: true }));
+await new Promise((r) => setTimeout(r, 80));
+assert.equal(erreurs.length, 0, `erreurs après bascule BAEL : ${erreurs.join(' | ')}`);
+assert.equal($('#badge-norme').textContent, 'BAEL 91');
+assert.equal($('#badge-norme2').textContent, 'BAEL 91');
+assert.match($('#champs-materiaux').textContent, /B30/);
+assert.match($('#norme-notes').textContent, /BAEL 91/);
+assert.match($('#methode-generale').textContent, /BAEL/);
+assert.match($('#detail-dim').textContent, /BAEL/);
+assert.ok($('[data-path="materiaux.fck"]').value === '25.5');
+// retour Eurocode
+$('#norme-switch [data-norme="EC2"]').dispatchEvent(new window.Event('click', { bubbles: true }));
+await new Promise((r) => setTimeout(r, 80));
+assert.equal($('#badge-norme').textContent, 'Eurocode 2');
+assert.equal(erreurs.length, 0, `erreurs après retour EC2 : ${erreurs.join(' | ')}`);
+
+console.log('✓ Interface : montage, lecture DXF, SVG, dimensionnement, devis, saisie live, onglets, lots, nom du projet, norme EC2⇄BAEL');
