@@ -202,3 +202,35 @@ test('combinaisons ELU / ELS / quasi-permanent (EC0)', () => {
   assert.ok(Math.abs(rows[2].valeur - (dalle.G + 0.3 * dalle.Q)) < 1e-9, 'quasi-permanent = G + 0,3·Q');
   assert.ok(rows.every((r) => r.nom && r.usage && r.valeur > 0), 'chaque combinaison est documentée');
 });
+
+test('charges horizontales : vent EC1 et séisme EC8 (statique équivalent)', () => {
+  const r = calculer(structuredClone(DEFAULTS));
+  const h = r.horizontal;
+  // --- vent
+  const ce = Math.min(1.4, Math.max(0.8, 0.9 + 0.02 * (h.hTot - 6)));
+  assert.ok(Math.abs(h.vent.qp - (0.613 * 26 * 26 * ce) / 1000) < 1e-9, 'q_p = 0,613 vb² ce');
+  assert.ok(Math.abs(h.vent.hv - h.vent.qp * h.vent.aireFacade) < 1e-9, 'H_v = q_p · A');
+  assert.ok(Math.abs(h.vent.mv - (h.vent.hv * h.hTot) / 2) < 1e-9, 'M_v = H_v H/2');
+  assert.ok(h.vent.ratio > 0 && h.vent.ratio < 0.3, 'vent raisonnable (% du poids)');
+  // --- séisme
+  const t1 = 0.075 * Math.pow(h.hTot, 0.75);
+  assert.ok(Math.abs(h.seisme.t1 - t1) < 1e-12, 'T1 = 0,075 H^0,75');
+  if (t1 > 0.2 && t1 <= 0.6) assert.ok(Math.abs(h.seisme.se - 2.5 * 1.0 * 1.2) < 1e-9, 'branche plateau sol B, a_g 1');
+  assert.ok(Math.abs(h.seisme.ved - (h.seisme.sd * h.poids) / 9.81) < 1e-9, 'V_Ed = Sd W/g');
+  assert.ok(h.seisme.ratio > 0 && h.seisme.ratio < 0.5);
+  assert.ok(['ok', 'limite', 'warn'].includes(h.vent.verdict));
+  assert.ok(['ok', 'limite', 'warn'].includes(h.seisme.verdict));
+  assert.ok(h.vent.methode.length >= 3 && h.seisme.methode.length >= 4, 'méthodes détaillées');
+  // --- monotonie : zone plus forte → efforts plus forts
+  const d2 = structuredClone(DEFAULTS);
+  d2.horizontal.vb = 28;
+  d2.horizontal.ag = 2.0;
+  const r2 = calculer(d2);
+  assert.ok(r2.horizontal.vent.hv > h.vent.hv, 'vent zone 4 > zone 3');
+  assert.ok(r2.horizontal.seisme.ved > h.seisme.ved, 'a_g 2,0 > 1,0');
+  // --- sol tendre
+  const d3 = structuredClone(DEFAULTS);
+  d3.horizontal.sol = 'C';
+  const r3 = calculer(d3);
+  assert.equal(r3.horizontal.seisme.S, 1.5);
+});

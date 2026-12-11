@@ -47,6 +47,11 @@ export const DEFAULTS = {
     gammaG: 1.35,
     gammaQ: 1.5,
   },
+  horizontal: {
+    vb: 26,       // m/s   vitesse de base du vent (EC1 : zones 1→4 = 22/24/26/28)
+    ag: 1.0,      // m/s²  accélération de référence du sol (EC8)
+    sol: 'B',     // classe de sol EC8 : A roche / B moyen / C tendre
+  },
   materiaux: {
     fck: 25,             // MPa  C25/30 (Eurocode) — en mode BAEL : fck = 0,85 × classe Bxx
     fyk: 500,            // MPa  acier HA 500 B / Fe E50
@@ -672,6 +677,77 @@ function geoInfo(d) {
   return `fouilles à ${d.sol.profondeur} m, ${g.nPoteaux} semelles`;
 }
 
+/* ------------------------------------------- charges horizontales (EC1/EC8) */
+/**
+ * Vent (EC1, méthode simplifiée) et séisme (EC8, statique équivalent).
+ *  - Vent : q_p = 0,613 v_b² c_e (kN/m², terrain catégorie II) ;
+ *    H_v = q_p · A_façade · c_f (c_f = 1,0 pression nette) ; M_v = H_v · H/2.
+ *  - Séisme : T₁ = 0,075 H^0,75 (portiques béton, EC8) ;
+ *    spectre élastique S_e(T₁) par branches (T_B/T_C/T_D selon le sol, η = 1) ;
+ *    S_d = S_e · λ / q (λ = 1, q = 3,0) ; V_Ed = S_d · W / g.
+ * Poids permanent W estimé : G · SHON + façades.
+ */
+export function chargesHorizontales(d, dalle, qte) {
+  const g = geometrie(d.geometrie);
+  const h = d.horizontal;
+  const hTot = (qte.nDalles - 1) * d.geometrie.hauteurEtage + dalle.h;
+  const perimetre = 2 * (g.longueur + g.largeur);
+  const poids = dalle.G * qte.surfaceTotale + d.charges.facade * perimetre * d.geometrie.niveaux; // kN
+
+  // ---- vent ---------------------------------------------------------------
+  const ce = Math.min(1.4, Math.max(0.8, 0.9 + 0.02 * (hTot - 6)));
+  const qp = (0.613 * h.vb * h.vb * ce) / 1000; // kN/m²
+  const aireFacade = perimetre * hTot;           // m² (façades totales)
+  const hv = qp * aireFacade;                    // kN (c_f = 1,0)
+  const mv = (hv * hTot) / 2;                    // kNm
+  const ratioVent = hv / poids;
+
+  // ---- séisme -------------------------------------------------------------
+  const S = { A: 1.0, B: 1.2, C: 1.5 }[h.sol] ?? 1.2;
+  const branches = { A: { tb: 0.15, tc: 0.4, td: 1.6 }, B: { tb: 0.2, tc: 0.6, td: 2.0 }, C: { tb: 0.2, tc: 0.8, td: 2.0 } }[h.sol]
+    ?? { tb: 0.2, tc: 0.6, td: 2.0 };
+  const t1 = 0.075 * Math.pow(hTot, 0.75); // s
+  const eta = 1.0, qComportement = 3.0, lambdaI = 1.0;
+  let se;
+  if (t1 <= branches.tb) se = h.ag * S * (1 + (t1 / branches.tb) * (2.5 * eta - 1));
+  else if (t1 <= branches.tc) se = 2.5 * h.ag * S * eta;
+  else if (t1 <= branches.td) se = 2.5 * h.ag * S * eta * (branches.tc / t1);
+  else se = (2.5 * h.ag * S * eta * branches.tc * branches.td) / (t1 * t1);
+  const sd = (se * lambdaI) / qComportement;              // m/s²
+  const ved = (sd * poids) / 9.81;                         // kN
+  const ratioSeisme = ved / poids;
+
+  return {
+    poids, hTot,
+    vent: {
+      vb: h.vb, ce, qp, aireFacade, hv, mv, ratio: ratioVent,
+      verdict: verdict(ratioVent, 0.1, 0.15),
+      methode: [
+        `Vent EC1 (terrain II) : q_p = 0,613 v_b² c_e avec v_b = ${h.vb} m/s et c_e = ${arrondi(ce, 2)} (hauteur ${arrondi(hTot, 2)} m) → q_p = ${arrondi(qp, 3)} kN/m²`,
+        `A_façade = 2(L+L')·H = ${Math.round(aireFacade)} m² ; H_v = q_p · A · c_f (c_f = 1,0) = ${Math.round(hv)} kN`,
+        `M_v au pied = H_v · H/2 = ${Math.round(mv)} kNm ; poids permanent W ≈ ${Math.round(poids)} kN → H_v/W = ${arrondi(ratioVent * 100, 1)} %`,
+      ],
+    },
+    seisme: {
+      ag: h.ag, sol: h.sol, S, t1, se, sd, q: qComportement, lambda: lambdaI,
+      ved, ratio: ratioSeisme,
+      verdict: verdict(ratioSeisme, 0.1, 0.2),
+      methode: [
+        `EC8 : a_g = ${h.ag} m/s², sol ${h.sol} (S = ${S}, T_B/T_C/T_D = ${branches.tb}/${branches.tc}/${branches.td} s), λ = ${lambdaI}, q = ${qComportement} (poteaux-poutres)`,
+        `Période fondamentale T₁ = 0,075 H^0,75 = 0,075 × ${arrondi(hTot, 2)}^0,75 = ${arrondi(t1, 2)} s`,
+        `Spectre élastique S_e(T₁) = ${arrondi(se, 2)} m/s² ; S_d = S_e λ/q = ${arrondi(sd, 2)} m/s²`,
+        `V_Ed = S_d · W/g = ${arrondi(sd, 2)} × ${Math.round(poids)}/9,81 = ${Math.round(ved)} kN → ${arrondi(ratioSeisme * 100, 1)} % du poids`,
+      ],
+    },
+  };
+}
+
+function verdict(ratio, seuilOk, seuilLimite) {
+  if (ratio <= seuilOk) return 'ok';
+  if (ratio <= seuilLimite) return 'limite';
+  return 'warn';
+}
+
 /* ----------------------------------------------------- combinaisons EC0 */
 /**
  * Combinaisons de charges d'avant-projet (EC0 / EC1) pour la dalle courante :
@@ -700,12 +776,15 @@ export function calculer(donnees) {
   const semelles = dimensionnerSemelles(d, poteaux);
   const q = quantites(d, dalle, poutres, poteaux, semelles);
   const estimation = devis(d, q);
+  const horizontal = chargesHorizontales(d, dalle, q);
   const alertes = [];
   if (semelles.some((s) => s.risqueChevauchement)) alertes.push('Certaines semelles se chevauchent : prévoir un radier ou des semelles filantes.');
   if (poteaux.some((p) => p.utilisation > 1)) alertes.push('Poteau surchargé : augmenter la section ou la résistance du béton.');
   if (poutres.some((p) => p.section.utilisation > 1)) alertes.push('Effort tranchant insuffisant sur une poutre : rapprocher les cadres.');
   if (poutres.some((p) => p.flecheTaux > 1)) alertes.push('Flèche supérieure à L/250 sur une poutre : augmenter la hauteur ou prévoir une contre-fleche.');
-  if (d.geometrie.niveaux > 3) alertes.push('Bâtiment > 3 niveaux : une étude au vent et au séisme est indispensable.');
-  alertes.push('Étude d’avant-projet : vent, séisme, contreventement et tassements non calculés — validation par un ingénieur obligatoire.');
-  return { date: new Date().toISOString(), version: VERSION, norme: d.norme, geo, dalle, poutres, poteaux, semelles, quantites: q, devis: estimation, alertes };
+  if (horizontal.vent.ratio > 0.15) alertes.push('Vent : force de base > 15 % du poids — contreventement à renforcer (rideaux métalliques ou voiles).');
+  if (horizontal.seisme.ratio > 0.2) alertes.push('Séisme : effort de base > 20 % du poids — étude dynamique ou ductilité renforcée à prévoir.');
+  if (d.geometrie.niveaux > 3) alertes.push('Bâtiment > 3 niveaux : valider vent et séisme par une étude dynamique (méthode statique équivalente ci-dessous).');
+  alertes.push('Étude d’avant-projet : contreventement, stabilité d’ensemble, tassements et dynamique du sol non traités — validation par un ingénieur obligatoire.');
+  return { date: new Date().toISOString(), version: VERSION, norme: d.norme, geo, dalle, poutres, poteaux, semelles, quantites: q, devis: estimation, horizontal, alertes };
 }

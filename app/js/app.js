@@ -71,6 +71,9 @@ const AIDE = {
   finitions: 'Chape, carrelage, faux plafond : charge permanente rapportée au m².',
   cloisons: 'Cloisons légères transformées en charge uniforme équivalente.',
   exploitation: 'Surcharge d’exploitation Q des locaux — l’un des presets ci-dessus remplit ce champ (valeurs usuelles EC1).',
+  vb: 'Vitesse de base du vent — zones EC1 (France) : 22 / 24 / 26 / 28 m/s. Ailleurs, reprendre l’étude de vent locale.',
+  ag: 'Accélération horizontale de référence au sol (EC8). Pour Goma / Rift, faire valider a_g par une étude sismique locale.',
+  sol: 'Classe de sol EC8 (A roche, B sol moyen, C sol tendre) — détermine le spectre T_B/T_C/T_D et le coefficient S.',
   circulation: 'Coursives, halls et escaliers : EC1 catégorie C ≈ 3 à 4 kN/m².',
   toitureG: 'Charpente + couverture légère. Ajoutez la dalle si « dalle pleine » est cochée.',
   toitureQ: 'Charge d’entretien de toiture (non accessible au public).',
@@ -121,6 +124,14 @@ const SCHEMAS = {
     C('sol.portance', 'Contrainte admissible', 'kPa', 50, 600, 10, AIDE.portance),
     C('sol.profondeur', "Profondeur d'assise", 'm', 0.5, 4, 0.1, AIDE.profondeur),
     C('sol.proprete', 'Béton de propreté', 'm', 0.03, 0.20, 0.01, AIDE.proprete),
+  ],
+  '#champs-horiz': [
+    { p: 'horizontal.vb', l: 'Zone de vent v_b', u: 'm/s', t: 'select',
+      o: [22, 24, 26, 28], labels: ['Zone 1 — 22 m/s (abrité)', 'Zone 2 — 24 m/s', 'Zone 3 — 26 m/s', 'Zone 4 — 28 m/s (exposé)'], aide: AIDE.vb },
+    { p: 'horizontal.ag', l: 'Séisme — accélération a_g', u: 'm/s²', t: 'select',
+      o: [0.5, 1, 1.5, 2, 3], labels: ['0,5 — très faible', '1,0 — faible', '1,5 — moyen', '2,0 — fort', '3,0 — très fort'], aide: AIDE.ag },
+    { p: 'horizontal.sol', l: 'Séisme — classe de sol', t: 'select',
+      o: ['A', 'B', 'C'], labels: ['A — roche (S = 1,0)', 'B — sol moyen (S = 1,2)', 'C — sol tendre (S = 1,5)'], aide: AIDE.sol },
   ],
   '#champs-options': [
     C('options.aleas', 'Aléas & imprévus', '%', 0, 30, 1, AIDE.aleas),
@@ -404,7 +415,26 @@ function renderDimensionnement() {
       <tr><td>Poids d'acier</td><td class="num">${f1(dalle.kgM2)} kg/m²</td><td>Volume de béton</td><td class="num">${f2(dalle.h)} m³/m²</td></tr>
     </tbody></table></div>${detailHtml(dalle.methode)}</div>`;
 
-  $('#detail-dim').innerHTML = dalleCard + tableauPoutres + diagrammes + tableauPoteaux + tableauSemelles;
+  const hor = r.horizontal;
+  const tagVerdict = (v) => v === 'ok' ? '<span class="tag ok">✓ OK</span>' : v === 'limite' ? '<span class="tag warn">⚠ limite</span>' : '<span class="tag warn">⚠ à renforcer</span>';
+  const carteHoriz = `<div class="card"><div class="card-head"><h3>💨 Charges horizontales — vent &amp; séisme</h3><span class="badge">EC1 · EC8 — statique équivalent</span></div>
+    <div class="table-wrap"><table class="table table-compact"><thead><tr><th>Action</th><th>Entrées</th><th class="num">Effort de base</th><th class="num">% du poids</th><th>Verdict</th><th class="col-detail">Détail</th></tr></thead><tbody>
+      <tr><td><strong>🌬 Vent (EC1)</strong></td>
+        <td>v_b = ${hor.vent.vb} m/s · c_e = ${f2(hor.vent.ce)} · q_p = ${f2(hor.vent.qp)} kN/m²</td>
+        <td class="num">H_v = <strong>${nf(hor.vent.hv, 0)} kN</strong><br><small>M_v = ${nf(hor.vent.mv, 0)} kNm</small></td>
+        <td class="num">${f1(hor.vent.ratio * 100)} %</td>
+        <td>${tagVerdict(hor.vent.verdict)}</td>
+        <td class="col-detail">${detailHtml(hor.vent.methode)}</td></tr>
+      <tr><td><strong>🌋 Séisme (EC8)</strong></td>
+        <td>a_g = ${f1(hor.seisme.ag)} m/s² · sol ${esc(hor.seisme.sol)} (S = ${f1(hor.seisme.S)}) · T₁ = ${f2(hor.seisme.t1)} s · λ = 1 · q = ${hor.seisme.q}</td>
+        <td class="num">V_Ed = <strong>${nf(hor.seisme.ved, 0)} kN</strong><br><small>S_d = ${f2(hor.seisme.sd)} m/s²</small></td>
+        <td class="num">${f1(hor.seisme.ratio * 100)} %</td>
+        <td>${tagVerdict(hor.seisme.verdict)}</td>
+        <td class="col-detail">${detailHtml(hor.seisme.methode)}</td></tr>
+    </tbody></table></div>
+    <p class="hint">Poids permanent estimé W = <strong>${nf(hor.poids, 0)} kN</strong> (G · SHON + façades). Vent : H_v/W ≤ 10 % = OK, ≤ 15 % = limite. Séisme : V_Ed/W ≤ 10 % = OK, ≤ 20 % = limite. Méthode statique équivalente — au-delà de 3 niveaux ou en zone à forte sismicité (ex. Rift kivu : faire valider a_g localement), étude dynamique complète obligatoire.</p></div>`;
+
+  $('#detail-dim').innerHTML = dalleCard + tableauPoutres + diagrammes + tableauPoteaux + tableauSemelles + carteHoriz;
   $('#badge-verif').textContent = `✓ ${r.poutres.length + r.poteaux.length + r.semelles.length + 1} familles calculées`;
   const bael = state.norme === 'BAEL';
   const coefPot = bael ? '1,00' : '0,80';
@@ -418,9 +448,10 @@ function renderDimensionnement() {
     <li><strong>Flèche des poutres (ELS)</strong> : <code>δ = 5 qₛ L⁴/(384 Ecm I_eff)</code> en poutre isostatique, inertie fissurée simplifiée <code>I_eff = 0,35 I</code>, <code>Ecm = 22000 (fck/10)^0,3</code> — contrôle <code>δ ≤ L/250</code> colonne par colonne du tableau.</li>
     <li><strong>Poteaux</strong> : <code>A_c ≥ N_Ed/(${coefPot} fcd + 1 % fyd)</code>, élancement <code>h/25</code> sans effets du second ordre, <code>N_Rd = ${coefPot} A_c fcd + Aₛ fyd</code>.</li>
     <li><strong>Semelles</strong> : <code>A ≥ N_ser/q_adm</code>, flexion de console <code>M = qᵤ c²/2</code>, ferraillage en nappe basse 2 sens.</li>
+    <li><strong>Vent & séisme</strong> : EC1 <code>q_p = 0,613 v_b² c_e</code>, <code>H_v = q_p·A_façade·c_f</code> (c_f = 1) ; EC8 <code>T₁ = 0,075 H^0,75</code>, spectre élastique par branches T_B/T_C/T_D selon le sol, <code>S_d = S_e·λ/q</code> (λ = 1, q = 3), <code>V_Ed = S_d·W/g</code> — zones choisies à l'écran 02.</li>
     <li><strong>Matériaux</strong> : <code>fcd = ${bael ? 'fck/1,5' : '0,85 fck/1,5'}</code>, <code>fyd = fyk/1,15</code>, densité béton ${state.materiaux.densiteBeton} kN/m³.</li>
     ${bael ? '<li><strong>Note BAEL</strong> : l’effort tranchant (cadres) reste calculé selon l’EC2 — hypothèse conservatrice — et les minimums d’armature suivent la règle EC2.</li>' : ''}
-    <li><strong>Non traité</strong> : vent, séisme, contreventement, stabilité d'ensemble, flèche de dalle, poinçonnement, tassements, enrobage au feu, jonctions et détails d'exécution. Ces résultats sont indicatifs et doivent être repris et validés par un bureau d'études structure.</li>
+    <li><strong>Non traité</strong> : contreventement et stabilité d'ensemble (le vent et le séisme sont estimés en statique équivalent, pas en analyse modale), flèche de dalle, poinçonnement, tassements, enrobage au feu, jonctions et détails d'exécution. Ces résultats sont indicatifs et doivent être repris et validés par un bureau d'études structure.</li>
   </ul>`;
 }
 

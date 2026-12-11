@@ -204,4 +204,25 @@ assert.match($('#grille-result').textContent, /249,5 m² \/ niveau/);
 assert.equal($('#side-nom').textContent, 'Salamaua Guest House');
 assert.equal(erreurs.length, 0, `erreurs après démo : ${erreurs.join(' | ')}`);
 
-console.log('✓ Interface : montage, lecture DXF, SVG, dimensionnement, devis, saisie live, onglets, lots, nom du projet, norme EC2⇄BAEL, import/diagnostic, démo ⇄ vierge');
+// 8. Vent & séisme (saisie écran 02 → résultats écran 03)
+assert.match($('#champs-horiz').textContent, /Zone de vent/, 'champ zone de vent présent');
+assert.match($('#champs-horiz').textContent, /accélération/, 'champ a_g présent');
+assert.match($('#detail-dim').textContent, /Charges horizontales/);
+assert.match($('#detail-dim').textContent, /Vent \(EC1\)/);
+assert.match($('#detail-dim').textContent, /Séisme \(EC8\)/);
+assert.match($('#detail-dim').textContent, /H_v =/);
+assert.match($('#detail-dim').textContent, /V_Ed =/);
+assert.match($('#detail-dim').textContent, /statique équivalent/);
+const selVb = $('[data-path="horizontal.vb"]');
+selVb.value = '28';
+selVb.dispatchEvent(new window.Event('input', { bubbles: true }));
+await new Promise((r) => setTimeout(r, 80));
+assert.match($('#detail-dim').textContent, /v_b = 28 m\/s/, 'zone de vent 28 m/s appliquée');
+const selSol = $('[data-path="horizontal.sol"]');
+selSol.value = 'C';
+selSol.dispatchEvent(new window.Event('input', { bubbles: true }));
+await new Promise((r) => setTimeout(r, 80));
+assert.match($('#detail-dim').textContent, /sol C \(S = 1,5\)/, 'sol tendre appliqué');
+assert.equal(erreurs.length, 0, `erreurs après vent/séisme : ${erreurs.join(' | ')}`);
+
+console.log('✓ Interface : montage, lecture DXF, SVG, dimensionnement, devis, saisie live, onglets, lots, nom du projet, norme EC2⇄BAEL, import/diagnostic, démo ⇄ vierge, vent/séisme');
