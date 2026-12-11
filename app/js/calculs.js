@@ -333,53 +333,75 @@ export function dimensionnerPoutre(M, V, L, mat, norme = 'EC2') {
   };
 }
 
-/** Charge linéaire ELU d'une poutre (kN/ml). */
+/**
+ * Charges linéaires d'une poutre, séparées en composantes avant combinaison :
+ *   ELU = γG·permanent + γQ·variable ; ELS (flèche) = permanent + variable.
+ * Retourne { permanent, variable } en kN/ml.
+ */
 function chargePoutre(d, dalle, direction, index, jSpan, selfWeight) {
   const { charges: c, geometrie: g } = d;
-  const quParPanneau = (i, j) => {
-    if (i < 0 || j < 0 || i >= g.traveesX.length || j >= g.porteesY.length) return 0;
+  const parts = (i, j) => {
+    if (i < 0 || j < 0 || i >= g.traveesX.length || j >= g.porteesY.length) return { g: 0, q: 0 };
     const Q = g.porteesY[j] < 2.0 && g.porteesY.length === 3 ? c.circulation : c.exploitation;
-    return c.gammaG * dalle.G + c.gammaQ * Q;
+    return { g: dalle.G, q: Q };
   };
-  let q = 0;
+  let gPart = 0, qPart = 0;
   if (direction === 'X') {
     // file horizontale j, travée i : demi-portée Y de part et d'autre, 50 % vers chaque direction
-    const bas = index > 0 ? (g.porteesY[index - 1] / 2) * quParPanneau(jSpan, index - 1) : 0;
-    const haut = index < g.porteesY.length ? (g.porteesY[index] / 2) * quParPanneau(jSpan, index) : 0;
-    q = 0.5 * (bas + haut);
-    if (index === 0 || index === g.porteesY.length) q += c.gammaG * c.facade;
+    if (index > 0) {
+      const p = parts(jSpan, index - 1);
+      gPart += (g.porteesY[index - 1] / 2) * p.g;
+      qPart += (g.porteesY[index - 1] / 2) * p.q;
+    }
+    if (index < g.porteesY.length) {
+      const p = parts(jSpan, index);
+      gPart += (g.porteesY[index] / 2) * p.g;
+      qPart += (g.porteesY[index] / 2) * p.q;
+    }
+    gPart *= 0.5; qPart *= 0.5;
+    if (index === 0 || index === g.porteesY.length) gPart += c.facade;
   } else {
     // file verticale i, portée j : demi-travée X de part et d'autre, 50 % vers chaque direction
-    const gauche = index > 0 ? (g.traveesX[index - 1] / 2) * quParPanneau(index - 1, jSpan) : 0;
-    const droite = index < g.traveesX.length ? (g.traveesX[index] / 2) * quParPanneau(index, jSpan) : 0;
-    q = 0.5 * (gauche + droite);
-    if (index === 0 || index === g.traveesX.length) q += c.gammaG * c.facade;
+    if (index > 0) {
+      const p = parts(index - 1, jSpan);
+      gPart += (g.traveesX[index - 1] / 2) * p.g;
+      qPart += (g.traveesX[index - 1] / 2) * p.q;
+    }
+    if (index < g.traveesX.length) {
+      const p = parts(index, jSpan);
+      gPart += (g.traveesX[index] / 2) * p.g;
+      qPart += (g.traveesX[index] / 2) * p.q;
+    }
+    gPart *= 0.5; qPart *= 0.5;
+    if (index === 0 || index === g.traveesX.length) gPart += c.facade;
   }
-  return q + c.gammaG * selfWeight;
+  return { permanent: gPart + selfWeight, variable: qPart };
 }
 
 /** Groupe toutes les poutres par direction + portée et dimensionne le cas le plus chargé. */
 export function dimensionnerPoutres(d, dalle) {
   const g = d.geometrie;
   const groupes = new Map();
-  const ajouter = (direction, portee, indexFile, indexSpan, qHorsPoids) => {
+  const ajouter = (direction, portee, indexFile, indexSpan, charges) => {
     const cle = `${direction}-${arrondi(portee, 2)}`;
     if (!groupes.has(cle)) groupes.set(cle, { direction, portee, nombre: 0, qMax: 0, files: [], exemples: [] });
     const gr = groupes.get(cle);
     gr.nombre += 1;
-    gr.files.push({ indexFile, indexSpan, qHorsPoids });
+    gr.files.push({
+      indexFile, indexSpan,
+      qHorsPoids: d.charges.gammaG * charges.permanent + d.charges.gammaQ * charges.variable,
+      qService: charges.permanent + charges.variable,
+    });
   };
 
   for (let j = 0; j <= g.porteesY.length; j++) {
     for (let i = 0; i < g.traveesX.length; i++) {
-      const q0 = chargePoutre(d, dalle, 'X', j, i, 0);
-      ajouter('X', g.traveesX[i], j, i, q0);
+      ajouter('X', g.traveesX[i], j, i, chargePoutre(d, dalle, 'X', j, i, 0));
     }
   }
   for (let i = 0; i <= g.traveesX.length; i++) {
     for (let j = 0; j < g.porteesY.length; j++) {
-      const q0 = chargePoutre(d, dalle, 'Y', i, j, 0);
-      ajouter('Y', g.porteesY[j], i, j, q0);
+      ajouter('Y', g.porteesY[j], i, j, chargePoutre(d, dalle, 'Y', i, j, 0));
     }
   }
 
@@ -388,30 +410,39 @@ export function dimensionnerPoutres(d, dalle) {
     // deux passes : le poids propre de la poutre dépend de la section retenue
     let h = max(0.30, plafond(gr.portee / 15, 0.05));
     let b = 0.20;
-    let q = 0, M = 0, V = 0, sec = null;
+    let q = 0, qS = 0, M = 0, V = 0, sec = null;
     for (let passe = 0; passe < 3; passe++) {
       const poidsPropre = max(0, h - dalle.h) * b * d.materiaux.densiteBeton; // kN/ml
       q = max(...gr.files.map((f) => f.qHorsPoids + d.charges.gammaG * poidsPropre));
+      qS = max(...gr.files.map((f) => f.qService + poidsPropre));
       M = (q * gr.portee ** 2) / d.materiaux.coefContinuite;
       V = (q * gr.portee) / 2;
       sec = dimensionnerPoutre(M, V, gr.portee, d.materiaux, d.norme);
       h = sec.h; b = sec.b;
     }
+    // Flèche en service (ELS) : poutre isostatique, inertie fissurée simplifiée — δ ≤ L/250
+    const Ecm = 22000 * Math.pow(d.materiaux.fck / 10, 0.3); // MPa (EC2 3.1.3)
+    const inertie = 0.35 * ((sec.b * sec.h ** 3) / 12); // m⁴ (I_eff ≈ 0,35 I, entre brut et fissuré)
+    const fleche = ((5 * qS * gr.portee ** 4) / (384 * (Ecm * 1000) * inertie)) * 1000; // mm
+    const flecheLimite = (gr.portee / 250) * 1000; // mm
+    const flecheTaux = fleche / max(flecheLimite, 0.001);
     const Lnet = max(0.1, gr.portee - 0.25); // retranche le poteau moyen
     const perimeter = 2 * (b + h - 2 * d.materiaux.enrobage / 1000);
     const masseLong = sec.barres.as * 0.00785 * Lnet * 1.5; // +50 % aciers sur appuis
     const masseCadres = perimeter * (Lnet * 1000 / sec.cadre.s) * masseBarre(sec.cadre.d);
     resultats.push({
-      ...gr, q, M, V, section: sec, Lnet,
+      ...gr, q, qS, M, V, section: sec, Lnet,
+      fleche, flecheLimite, flecheTaux,
       texteSection: `${Math.round(sec.b * 100)}×${Math.round(sec.h * 100)} cm`,
       volumeBeton: b * max(0, h - dalle.h) * Lnet * gr.nombre * d.geometrie.niveaux,
       masseAcier: (masseLong + masseCadres) * gr.nombre * d.geometrie.niveaux,
       coffrage: 2 * max(0, h - dalle.h) * Lnet * gr.nombre * d.geometrie.niveaux,
       methode: [
         `Répartition simplifiée : 50 % des charges de dalle vers chaque direction (dalle bidirectionnelle)`,
-        `q = ${arrondi(q, 2)} kN/ml (dalle + poids propre + façade éventuelle)`,
-        `M = q L²/10 = ${arrondi(M, 1)} kNm ; V = q L/2 = ${arrondi(V, 1)} kN`,
+        `q = ${arrondi(q, 2)} kN/ml (ELU : ${d.charges.gammaG}·G + ${d.charges.gammaQ}·Q) ; qₛ = ${arrondi(qS, 2)} kN/ml (service)`,
+        `M = q L²/${d.materiaux.coefContinuite} = ${arrondi(M, 1)} kNm ; V = q L/2 = ${arrondi(V, 1)} kN`,
         ...sec.methode,
+        `Flèche ELS : δ = 5 qₛ L⁴/(384 Ecm I_eff) avec Ecm = ${Math.round(Ecm)} MPa, I_eff = 0,35 I = ${arrondi(inertie * 1000, 1)}·10⁻³ m⁴ → δ = ${arrondi(fleche, 1)} mm ≤ L/250 = ${arrondi(flecheLimite, 1)} mm ${flecheTaux > 1 ? '✗ dépassement' : '✓'}`,
       ],
     });
   }
@@ -655,6 +686,7 @@ export function calculer(donnees) {
   if (semelles.some((s) => s.risqueChevauchement)) alertes.push('Certaines semelles se chevauchent : prévoir un radier ou des semelles filantes.');
   if (poteaux.some((p) => p.utilisation > 1)) alertes.push('Poteau surchargé : augmenter la section ou la résistance du béton.');
   if (poutres.some((p) => p.section.utilisation > 1)) alertes.push('Effort tranchant insuffisant sur une poutre : rapprocher les cadres.');
+  if (poutres.some((p) => p.flecheTaux > 1)) alertes.push('Flèche supérieure à L/250 sur une poutre : augmenter la hauteur ou prévoir une contre-fleche.');
   if (d.geometrie.niveaux > 3) alertes.push('Bâtiment > 3 niveaux : une étude au vent et au séisme est indispensable.');
   alertes.push('Étude d’avant-projet : vent, séisme, contreventement et tassements non calculés — validation par un ingénieur obligatoire.');
   return { date: new Date().toISOString(), version: VERSION, norme: d.norme, geo, dalle, poutres, poteaux, semelles, quantites: q, devis: estimation, alertes };

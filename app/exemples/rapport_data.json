@@ -569,7 +569,7 @@
     "resume": "8 axes X × 4 axes Y · 7 travées · 25.20 × 9.90 m · 249.5 m²/niveau · 2 niveau(x) · 32 poteaux · 25 pièces · unités : millimètres"
   },
   "resultats": {
-    "date": "2026-12-11T17:08:13.007Z",
+    "date": "2026-12-11T17:38:51.724Z",
     "version": "1.0.0",
     "norme": "EC2",
     "geo": {
@@ -641,86 +641,103 @@
           {
             "indexFile": 0,
             "indexSpan": 0,
-            "qHorsPoids": 20.72925
+            "qHorsPoids": 20.72925,
+            "qService": 15.155000000000001
           },
           {
             "indexFile": 0,
             "indexSpan": 2,
-            "qHorsPoids": 20.72925
+            "qHorsPoids": 20.72925,
+            "qService": 15.155000000000001
           },
           {
             "indexFile": 1,
             "indexSpan": 0,
-            "qHorsPoids": 19.858500000000003
+            "qHorsPoids": 19.858500000000003,
+            "qService": 14.31
           },
           {
             "indexFile": 1,
             "indexSpan": 2,
-            "qHorsPoids": 19.858500000000003
+            "qHorsPoids": 19.858500000000003,
+            "qService": 14.31
           },
           {
             "indexFile": 2,
             "indexSpan": 0,
-            "qHorsPoids": 19.858500000000003
+            "qHorsPoids": 19.858500000000003,
+            "qService": 14.31
           },
           {
             "indexFile": 2,
             "indexSpan": 2,
-            "qHorsPoids": 19.858500000000003
+            "qHorsPoids": 19.858500000000003,
+            "qService": 14.31
           },
           {
             "indexFile": 3,
             "indexSpan": 0,
-            "qHorsPoids": 19.858500000000003
+            "qHorsPoids": 19.858500000000003,
+            "qService": 14.31
           },
           {
             "indexFile": 3,
             "indexSpan": 2,
-            "qHorsPoids": 19.858500000000003
+            "qHorsPoids": 19.858500000000003,
+            "qService": 14.31
           },
           {
             "indexFile": 4,
             "indexSpan": 0,
-            "qHorsPoids": 19.858500000000003
+            "qHorsPoids": 19.858500000000003,
+            "qService": 14.31
           },
           {
             "indexFile": 4,
             "indexSpan": 2,
-            "qHorsPoids": 19.858500000000003
+            "qHorsPoids": 19.858500000000003,
+            "qService": 14.31
           },
           {
             "indexFile": 5,
             "indexSpan": 0,
-            "qHorsPoids": 19.858500000000003
+            "qHorsPoids": 19.858500000000003,
+            "qService": 14.31
           },
           {
             "indexFile": 5,
             "indexSpan": 2,
-            "qHorsPoids": 19.858500000000003
+            "qHorsPoids": 19.858500000000003,
+            "qService": 14.31
           },
           {
             "indexFile": 6,
             "indexSpan": 0,
-            "qHorsPoids": 19.858500000000003
+            "qHorsPoids": 19.858500000000003,
+            "qService": 14.31
           },
           {
             "indexFile": 6,
             "indexSpan": 2,
-            "qHorsPoids": 19.858500000000003
+            "qHorsPoids": 19.858500000000003,
+            "qService": 14.31
           },
           {
             "indexFile": 7,
             "indexSpan": 0,
-            "qHorsPoids": 20.72925
+            "qHorsPoids": 20.72925,
+            "qService": 15.155000000000001
           },
           {
             "indexFile": 7,
             "indexSpan": 2,
-            "qHorsPoids": 20.72925
+            "qHorsPoids": 20.72925,
+            "qService": 15.155000000000001
           }
         ],
         "exemples": [],
         "q": 21.74175,
+        "qS": 15.905000000000001,
         "M": 38.352447,
         "V": 45.657675000000005,
         "section": {
@@ -759,20 +776,24 @@
           ]
         },
         "Lnet": 3.95,
+        "fleche": 14.128119949193753,
+        "flecheLimite": 16.8,
+        "flecheTaux": 0.8409595207853424,
         "texteSection": "20×30 cm",
         "volumeBeton": 3.792,
         "masseAcier": 891.327015496137,
         "coffrage": 37.92,
         "methode": [
           "Répartition simplifiée : 50 % des charges de dalle vers chaque direction (dalle bidirectionnelle)",
-          "q = 21.74 kN/ml (dalle + poids propre + façade éventuelle)",
+          "q = 21.74 kN/ml (ELU : 1.35·G + 1.5·Q) ; qₛ = 15.91 kN/ml (service)",
           "M = q L²/10 = 38.4 kNm ; V = q L/2 = 45.7 kN",
           "Norme Eurocode 2 — fcd = 14.17 MPa, fyd = 434.8 MPa (fck 25, fyk 500)",
           "h ≥ L/15 = 4.20/15 = 0.28 m → section 20×30 cm",
           "d = 252 mm ; K = M/(b d² fck) = 0.1208 (limite 0.167 → pas d'aciers comprimés)",
           "Bloc de compression η = 1 · λ = 0,8 → z = 221 mm ; Aₛ = M/(z·fyd) = 398 mm² ; Aₛ,min = 67 mm²",
           "Armature retenue : 2Ø16 = 402 mm²",
-          "V_Ed = 45.7 kN ; V_Rd,c = 30.9 kN → cadres Ø8 e 150 (V_Rd,s = 161.3 kN)"
+          "V_Ed = 45.7 kN ; V_Rd,c = 30.9 kN → cadres Ø8 e 150 (V_Rd,s = 161.3 kN)",
+          "Flèche ELS : δ = 5 qₛ L⁴/(384 Ecm I_eff) avec Ecm = 28960 MPa, I_eff = 0,35 I = 0.2·10⁻³ m⁴ → δ = 14.1 mm ≤ L/250 = 16.8 mm ✓"
         ]
       },
       {
@@ -784,146 +805,175 @@
           {
             "indexFile": 0,
             "indexSpan": 0,
-            "qHorsPoids": 22.384125000000004
+            "qHorsPoids": 22.384125000000004,
+            "qService": 16.3475
           },
           {
             "indexFile": 0,
             "indexSpan": 1,
-            "qHorsPoids": 22.384125000000004
+            "qHorsPoids": 22.384125000000004,
+            "qService": 16.3475
           },
           {
             "indexFile": 0,
             "indexSpan": 2,
-            "qHorsPoids": 22.384125000000004
+            "qHorsPoids": 22.384125000000004,
+            "qService": 16.3475
           },
           {
             "indexFile": 0,
             "indexSpan": 3,
-            "qHorsPoids": 22.384125000000004
+            "qHorsPoids": 22.384125000000004,
+            "qService": 16.3475
           },
           {
             "indexFile": 0,
             "indexSpan": 4,
-            "qHorsPoids": 22.384125000000004
+            "qHorsPoids": 22.384125000000004,
+            "qService": 16.3475
           },
           {
             "indexFile": 0,
             "indexSpan": 5,
-            "qHorsPoids": 22.384125000000004
+            "qHorsPoids": 22.384125000000004,
+            "qService": 16.3475
           },
           {
             "indexFile": 0,
             "indexSpan": 6,
-            "qHorsPoids": 22.384125000000004
+            "qHorsPoids": 22.384125000000004,
+            "qService": 16.3475
           },
           {
             "indexFile": 1,
             "indexSpan": 0,
-            "qHorsPoids": 16.283812500000003
+            "qHorsPoids": 16.283812500000003,
+            "qService": 11.703750000000001
           },
           {
             "indexFile": 1,
             "indexSpan": 1,
-            "qHorsPoids": 16.283812500000003
+            "qHorsPoids": 16.283812500000003,
+            "qService": 11.703750000000001
           },
           {
             "indexFile": 1,
             "indexSpan": 2,
-            "qHorsPoids": 16.283812500000003
+            "qHorsPoids": 16.283812500000003,
+            "qService": 11.703750000000001
           },
           {
             "indexFile": 1,
             "indexSpan": 3,
-            "qHorsPoids": 16.283812500000003
+            "qHorsPoids": 16.283812500000003,
+            "qService": 11.703750000000001
           },
           {
             "indexFile": 1,
             "indexSpan": 4,
-            "qHorsPoids": 16.283812500000003
+            "qHorsPoids": 16.283812500000003,
+            "qService": 11.703750000000001
           },
           {
             "indexFile": 1,
             "indexSpan": 5,
-            "qHorsPoids": 16.283812500000003
+            "qHorsPoids": 16.283812500000003,
+            "qService": 11.703750000000001
           },
           {
             "indexFile": 1,
             "indexSpan": 6,
-            "qHorsPoids": 16.283812500000003
+            "qHorsPoids": 16.283812500000003,
+            "qService": 11.703750000000001
           },
           {
             "indexFile": 2,
             "indexSpan": 0,
-            "qHorsPoids": 16.283812500000003
+            "qHorsPoids": 16.283812500000003,
+            "qService": 11.703750000000001
           },
           {
             "indexFile": 2,
             "indexSpan": 1,
-            "qHorsPoids": 16.283812500000003
+            "qHorsPoids": 16.283812500000003,
+            "qService": 11.703750000000001
           },
           {
             "indexFile": 2,
             "indexSpan": 2,
-            "qHorsPoids": 16.283812500000003
+            "qHorsPoids": 16.283812500000003,
+            "qService": 11.703750000000001
           },
           {
             "indexFile": 2,
             "indexSpan": 3,
-            "qHorsPoids": 16.283812500000003
+            "qHorsPoids": 16.283812500000003,
+            "qService": 11.703750000000001
           },
           {
             "indexFile": 2,
             "indexSpan": 4,
-            "qHorsPoids": 16.283812500000003
+            "qHorsPoids": 16.283812500000003,
+            "qService": 11.703750000000001
           },
           {
             "indexFile": 2,
             "indexSpan": 5,
-            "qHorsPoids": 16.283812500000003
+            "qHorsPoids": 16.283812500000003,
+            "qService": 11.703750000000001
           },
           {
             "indexFile": 2,
             "indexSpan": 6,
-            "qHorsPoids": 16.283812500000003
+            "qHorsPoids": 16.283812500000003,
+            "qService": 11.703750000000001
           },
           {
             "indexFile": 3,
             "indexSpan": 0,
-            "qHorsPoids": 22.384125000000004
+            "qHorsPoids": 22.384125000000004,
+            "qService": 16.3475
           },
           {
             "indexFile": 3,
             "indexSpan": 1,
-            "qHorsPoids": 22.384125000000004
+            "qHorsPoids": 22.384125000000004,
+            "qService": 16.3475
           },
           {
             "indexFile": 3,
             "indexSpan": 2,
-            "qHorsPoids": 22.384125000000004
+            "qHorsPoids": 22.384125000000004,
+            "qService": 16.3475
           },
           {
             "indexFile": 3,
             "indexSpan": 3,
-            "qHorsPoids": 22.384125000000004
+            "qHorsPoids": 22.384125000000004,
+            "qService": 16.3475
           },
           {
             "indexFile": 3,
             "indexSpan": 4,
-            "qHorsPoids": 22.384125000000004
+            "qHorsPoids": 22.384125000000004,
+            "qService": 16.3475
           },
           {
             "indexFile": 3,
             "indexSpan": 5,
-            "qHorsPoids": 22.384125000000004
+            "qHorsPoids": 22.384125000000004,
+            "qService": 16.3475
           },
           {
             "indexFile": 3,
             "indexSpan": 6,
-            "qHorsPoids": 22.384125000000004
+            "qHorsPoids": 22.384125000000004,
+            "qService": 16.3475
           }
         ],
         "exemples": [],
         "q": 23.396625000000004,
+        "qS": 17.0975,
         "M": 30.322026000000005,
         "V": 42.11392500000001,
         "section": {
@@ -962,20 +1012,24 @@
           ]
         },
         "Lnet": 3.35,
+        "fleche": 8.197778012630357,
+        "flecheLimite": 14.4,
+        "flecheTaux": 0.569290139765997,
         "texteSection": "20×30 cm",
         "volumeBeton": 5.627999999999999,
         "masseAcier": 1114.6948450069585,
         "coffrage": 56.279999999999994,
         "methode": [
           "Répartition simplifiée : 50 % des charges de dalle vers chaque direction (dalle bidirectionnelle)",
-          "q = 23.4 kN/ml (dalle + poids propre + façade éventuelle)",
+          "q = 23.4 kN/ml (ELU : 1.35·G + 1.5·Q) ; qₛ = 17.1 kN/ml (service)",
           "M = q L²/10 = 30.3 kNm ; V = q L/2 = 42.1 kN",
           "Norme Eurocode 2 — fcd = 14.17 MPa, fyd = 434.8 MPa (fck 25, fyk 500)",
           "h ≥ L/15 = 3.60/15 = 0.24 m → section 20×30 cm",
           "d = 252 mm ; K = M/(b d² fck) = 0.0955 (limite 0.167 → pas d'aciers comprimés)",
           "Bloc de compression η = 1 · λ = 0,8 → z = 229 mm ; Aₛ = M/(z·fyd) = 305 mm² ; Aₛ,min = 67 mm²",
           "Armature retenue : 2Ø14 = 308 mm²",
-          "V_Ed = 42.1 kN ; V_Rd,c = 28.3 kN → cadres Ø8 e 150 (V_Rd,s = 166.5 kN)"
+          "V_Ed = 42.1 kN ; V_Rd,c = 28.3 kN → cadres Ø8 e 150 (V_Rd,s = 166.5 kN)",
+          "Flèche ELS : δ = 5 qₛ L⁴/(384 Ecm I_eff) avec Ecm = 28960 MPa, I_eff = 0,35 I = 0.2·10⁻³ m⁴ → δ = 8.2 mm ≤ L/250 = 14.4 mm ✓"
         ]
       },
       {
@@ -987,46 +1041,55 @@
           {
             "indexFile": 0,
             "indexSpan": 1,
-            "qHorsPoids": 22.079250000000002
+            "qHorsPoids": 22.079250000000002,
+            "qService": 16.055
           },
           {
             "indexFile": 1,
             "indexSpan": 1,
-            "qHorsPoids": 22.558500000000002
+            "qHorsPoids": 22.558500000000002,
+            "qService": 16.11
           },
           {
             "indexFile": 2,
             "indexSpan": 1,
-            "qHorsPoids": 22.558500000000002
+            "qHorsPoids": 22.558500000000002,
+            "qService": 16.11
           },
           {
             "indexFile": 3,
             "indexSpan": 1,
-            "qHorsPoids": 22.558500000000002
+            "qHorsPoids": 22.558500000000002,
+            "qService": 16.11
           },
           {
             "indexFile": 4,
             "indexSpan": 1,
-            "qHorsPoids": 22.558500000000002
+            "qHorsPoids": 22.558500000000002,
+            "qService": 16.11
           },
           {
             "indexFile": 5,
             "indexSpan": 1,
-            "qHorsPoids": 22.558500000000002
+            "qHorsPoids": 22.558500000000002,
+            "qService": 16.11
           },
           {
             "indexFile": 6,
             "indexSpan": 1,
-            "qHorsPoids": 22.558500000000002
+            "qHorsPoids": 22.558500000000002,
+            "qService": 16.11
           },
           {
             "indexFile": 7,
             "indexSpan": 1,
-            "qHorsPoids": 22.079250000000002
+            "qHorsPoids": 22.079250000000002,
+            "qService": 16.055
           }
         ],
         "exemples": [],
         "q": 23.571,
+        "qS": 16.86,
         "M": 5.303475000000001,
         "V": 17.678250000000002,
         "section": {
@@ -1065,20 +1128,24 @@
           ]
         },
         "Lnet": 1.25,
+        "fleche": 0.24365545839158553,
+        "flecheLimite": 6,
+        "flecheTaux": 0.040609243065264256,
         "texteSection": "20×30 cm",
         "volumeBeton": 0.6,
         "masseAcier": 83.32484016268648,
         "coffrage": 6,
         "methode": [
           "Répartition simplifiée : 50 % des charges de dalle vers chaque direction (dalle bidirectionnelle)",
-          "q = 23.57 kN/ml (dalle + poids propre + façade éventuelle)",
+          "q = 23.57 kN/ml (ELU : 1.35·G + 1.5·Q) ; qₛ = 16.86 kN/ml (service)",
           "M = q L²/10 = 5.3 kNm ; V = q L/2 = 17.7 kN",
           "Norme Eurocode 2 — fcd = 14.17 MPa, fyd = 434.8 MPa (fck 25, fyk 500)",
           "h ≥ L/15 = 1.50/15 = 0.1 m → section 20×30 cm",
           "d = 252 mm ; K = M/(b d² fck) = 0.0167 (limite 0.167 → pas d'aciers comprimés)",
           "Bloc de compression η = 1 · λ = 0,8 → z = 239 mm ; Aₛ = M/(z·fyd) = 51 mm² ; Aₛ,min = 67 mm²",
           "Armature retenue : 2Ø10 = 157 mm²",
-          "V_Ed = 17.7 kN ; V_Rd,c = 17.1 kN → cadres Ø8 e 150 (V_Rd,s = 174.4 kN)"
+          "V_Ed = 17.7 kN ; V_Rd,c = 17.1 kN → cadres Ø8 e 150 (V_Rd,s = 174.4 kN)",
+          "Flèche ELS : δ = 5 qₛ L⁴/(384 Ecm I_eff) avec Ecm = 28960 MPa, I_eff = 0,35 I = 0.2·10⁻³ m⁴ → δ = 0.2 mm ≤ L/250 = 6 mm ✓"
         ]
       }
     ],
@@ -1669,5 +1736,5 @@
       "Étude d’avant-projet : vent, séisme, contreventement et tassements non calculés — validation par un ingénieur obligatoire."
     ]
   },
-  "genereLe": "2026-12-11T17:08:13.033Z"
+  "genereLe": "2026-12-11T17:38:51.741Z"
 }

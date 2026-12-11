@@ -163,3 +163,27 @@ test('Bascule de norme : classes adaptées par valeur la plus proche', () => {
   assert.equal(valeurProche(400, ACIERS.BAEL.map((a) => a.fyk)), 380);    // B400 → Fe E38
   assert.ok(CLASSES.BAEL.length === 6 && ACIERS.BAEL.length === 3);
 });
+
+test('flèche des poutres : contrôle ELS L/250 documenté', () => {
+  const r = calculer(structuredClone(DEFAULTS));
+  assert.ok(r.poutres.length > 0);
+  for (const p of r.poutres) {
+    assert.ok(Number.isFinite(p.fleche) && p.fleche > 0, 'flèche calculée et positive');
+    assert.ok(Math.abs(p.flecheLimite - (p.portee / 250) * 1000) < 0.01, 'limite = L/250');
+    assert.ok(Math.abs(p.flecheTaux - p.fleche / p.flecheLimite) < 1e-9, 'taux = δ / (L/250)');
+    assert.ok(p.qS > 0 && p.qS <= p.q + 1e-9, 'charge de service ≤ ELU (γ ≥ 1)');
+    assert.ok(p.methode.some((l) => l.includes('Flèche ELS')), 'détail du calcul de flèche');
+  }
+  // le plan de démonstration respecte la limite
+  assert.ok(r.poutres.every((p) => p.flecheTaux <= 1), 'démo sans dépassement de flèche');
+  // et une alerte apparaît si une poutre dépasse (grande portée + surcharge entrepôt)
+  const sursize = structuredClone(DEFAULTS);
+  sursize.geometrie.traveesX = [12];
+  sursize.geometrie.porteesY = [9.9];
+  sursize.geometrie.axesX = [1, 2];
+  sursize.geometrie.axesY = ['A', 'B', 'C', 'D'];
+  sursize.charges.exploitation = 10;
+  const r2 = calculer(sursize);
+  assert.ok(r2.poutres.some((p) => p.flecheTaux > 1), 'grande portée + surcharge → dépassement');
+  assert.ok(r2.alertes.some((a) => a.includes('L/250')), 'alerte de flèche émise');
+});

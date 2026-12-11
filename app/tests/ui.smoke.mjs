@@ -55,9 +55,29 @@ assert.match($('#detail-dim').textContent, /Poteau/);
 assert.match($('#detail-dim').textContent, /Semelles/);
 assert.match($('#methode-generale').textContent, /fcd/);
 
+// 3bis. Ferraillage & fondations visibles (armatures, cadres, semelles, flèche)
+assert.match($('#detail-dim').textContent, /\d+Ø\d+/, 'armatures de poutre/poteau affichées');
+assert.match($('#detail-dim').textContent, /Ø8 e \d+ mm/, 'cadres affichés');
+assert.match($('#detail-dim').textContent, /mm²\/ml/, 'ferraillage de dalle/semelle affiché');
+assert.match($('#detail-dim').textContent, /Flèche δ/, 'colonne de contrôle en flèche présente');
+assert.match($('#detail-dim').textContent, /Flèche ELS/, 'détail du calcul de flèche présent');
+assert.match($('#methode-generale').textContent, /L\/250/);
+// plan de fondations : les semelles apparaissent sous les poteaux
+const titresAvant = $$('#plan-cadre svg g > title').length;
+$('#chk-semelles').checked = true;
+$('#chk-semelles').dispatchEvent(new window.Event('change'));
+assert.match($('#plan-cadre svg').innerHTML, /Semelle /, 'semelles dessinées sur le plan');
+assert.match($('#plan-cadre svg').textContent, /Semelles/, 'légende des semelles présente');
+assert.ok($$('#plan-cadre svg g > title').length >= titresAvant + 32, 'une semelle par poteau');
+$('#chk-semelles').checked = false;
+$('#chk-semelles').dispatchEvent(new window.Event('change'));
+assert.equal(erreurs.length, 0, `erreurs après plan de fondations : ${erreurs.join(' | ')}`);
+
 // 4. Devis complet, sans valeur « — »
 assert.match($('#resume-devis').textContent, /USD/);
 assert.ok($$('#table-devis [data-total]').every((e) => e.textContent !== '—'));
+assert.match($('#table-devis').textContent, /Aciers HA/, 'poste d’acier (ferraillage) au devis');
+assert.match($('#table-devis').textContent, /semelles/, 'détail des semelles au devis');
 assert.match($('#table-quantites').textContent, /TOTAL béton/);
 assert.equal($$('#lots-liste .lot').length, 6);
 

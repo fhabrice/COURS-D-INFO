@@ -128,7 +128,7 @@ Méthode simplifiée mais explicite, inspirée des Eurocodes 0 / 1 / 2 :
 | Combinaisons | ELU `qᵤ = 1,35 G + 1,5 Q` ; ELS `qₛ = G + Q` (fondations) |
 | Descente de charges | dalle bidirectionnelle : 50 % vers chaque direction ; poteaux = quarts de panneaux adjacents |
 | Dalle | `h ≥ max(Lx/30, h_min)` ; `M = qᵤ Lx²/10` ; `Aₛ = M/(0,9 d fyd)` ; `Aₛ,min = max(0,26 fctm/fyk, 0,0013)·b·d` |
-| Poutres | `h ≥ L/15` ; `K = M/(b d² fck) ≤ 0,167` ; `z = d(0,5 + √(0,25 − K/1,134))` ; `Aₛ = M/(z fyd)` ; cadres `Ø8` avec `cot θ = 2,5` ; `V_Rd,c` EC2 |
+| Poutres | `h ≥ L/15` ; `K = M/(b d² fck) ≤ 0,167` ; `z = d(0,5 + √(0,25 − K/1,134))` ; `Aₛ = M/(z fyd)` ; cadres `Ø8` avec `cot θ = 2,5` ; `V_Rd,c` EC2 ; flèche ELS `δ = 5 qₛ L⁴/(384 Ecm I_eff)` ≤ `L/250` (`I_eff = 0,35 I`) |
 | Poteaux | `A_c ≥ N_Ed/(0,8 fcd + 1 % fyd)` ; élancement `h/25` ; `N_Rd = 0,8 A_c fcd + Aₛ fyd` |
 | Semelles | `A ≥ N_ser/q_adm` ; `h ≥ max(0,30 ; 0,10 + (B−a)/6)` ; console `M = qᵤ c²/2` ; nappe basse 2 sens |
 | Matériaux | `fcd = 0,85 fck/1,5` ; `fyd = fyk/1,15` ; béton 25 kN/m³ |
@@ -137,11 +137,17 @@ Méthode simplifiée mais explicite, inspirée des Eurocodes 0 / 1 / 2 :
 Chaque résultat est accompagné des **lignes de calcul** (numéros intermédiaires compris)
 dans les menus « Détail du calcul » : l'outil explique ce qu'il fait au lieu d'être une boîte noire.
 
+**Ferraillage & fondations** : les armatures (barres `nØd`, cadres, treillis), les masses d'acier
+et les semelles isolées apparaissent élément par élément à l'étape **03 · Dimensionnement**,
+entrent dans les quantités et dans le devis (postes « Aciers HA », « Béton … semelles »,
+« Fouilles », « Béton de propreté »). La case **👣 Semelles** de l'étape 01 dessine le
+**plan de fondations** (emprises, épaisseurs et treillis au survol de chaque poteau).
+
 ### ⚠️ Limites — à lire absolument
 
 **Outil d'avant-projet, pas un logiciel d'exécution.** Ne sont **pas** traités :
 vent, séisme, contreventement et stabilité d'ensemble, poinçonnement, flambement au second ordre,
-flèches détaillées, tassements, durabilité / tenue au feu, joints et détails de ferraillage,
+flèche de dalle, tassements, durabilité / tenue au feu, joints et détails de ferraillage,
 interaction sol-structure, étude géotechnique, effets des ouvertures.
 Les prix unitaires et les lots forfaitaires sont des **estimations** à remplacer par des devis fournisseurs.
 **Un ingénieur / bureau d'études structure doit valider tout dimensionnement avant construction.**
@@ -163,7 +169,7 @@ app/
 ├── build/                      icônes (png/ico) et licence de l'installateur
 ├── assets/                     plan DXF + planche PNG du projet
 ├── tests/
-│   ├── calculs.test.mjs        15 tests du moteur (régressions NaN, normes EC2/BAEL)
+│   ├── calculs.test.mjs        16 tests du moteur (régressions NaN, normes EC2/BAEL, flèche L/250)
 │   ├── dxf.test.mjs            8 tests : plan de démo + DXF synthétiques (calques FR, unités, MTEXT, INSERT, échec)
 │   └── ui.smoke.mjs            test d'intégration de l'interface (jsdom)
 ├── scripts/
@@ -175,7 +181,7 @@ app/
 ## ✅ Tests
 
 ```bash
-npm test          # moteur de calcul + lecture DXF (23 tests, sans dépendance)
+npm test          # moteur de calcul + lecture DXF (24 tests, sans dépendance)
 npm install       # uniquement pour le test d'interface
 npm run smoke     # montage de l'UI, lecture DXF, saisie live, devis, exports
 npm run exemples  # régénère les livrables d'exemple (JSON, CSV, Markdown)
