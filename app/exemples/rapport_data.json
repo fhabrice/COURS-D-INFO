@@ -50,11 +50,17 @@
       "cloisons": 1,
       "exploitation": 2,
       "circulation": 3,
+      "usage": "hotel",
       "toitureG": 0.8,
       "toitureQ": 0.6,
       "facade": 8,
       "gammaG": 1.35,
       "gammaQ": 1.5
+    },
+    "horizontal": {
+      "vb": 26,
+      "ag": 1,
+      "sol": "B"
     },
     "materiaux": {
       "fck": 25,
@@ -569,7 +575,7 @@
     "resume": "8 axes X × 4 axes Y · 7 travées · 25.20 × 9.90 m · 249.5 m²/niveau · 2 niveau(x) · 32 poteaux · 25 pièces · unités : millimètres"
   },
   "resultats": {
-    "date": "2026-12-11T17:38:51.724Z",
+    "date": "2026-12-11T19:20:29.456Z",
     "version": "1.0.0",
     "norme": "EC2",
     "geo": {
@@ -1732,9 +1738,47 @@
       "coutM2": 507.5474608290028,
       "coutM2GO": 119.72850238131542
     },
+    "horizontal": {
+      "poids": 4092.0120000000006,
+      "hTot": 3.35,
+      "vent": {
+        "vb": 26,
+        "ce": 0.847,
+        "qp": 0.35098663599999996,
+        "aireFacade": 235.17000000000002,
+        "hv": 82.54152718812,
+        "mv": 138.25705804010101,
+        "ratio": 0.020171379553168462,
+        "verdict": "ok",
+        "methode": [
+          "Vent EC1 (terrain II) : q_p = 0,613 v_b² c_e avec v_b = 26 m/s et c_e = 0.85 (hauteur 3.35 m) → q_p = 0.351 kN/m²",
+          "A_façade = 2(L+L')·H = 235 m² ; H_v = q_p · A · c_f (c_f = 1,0) = 83 kN",
+          "M_v au pied = H_v · H/2 = 138 kNm ; poids permanent W ≈ 4092 kN → H_v/W = 2 %"
+        ]
+      },
+      "seisme": {
+        "ag": 1,
+        "sol": "B",
+        "S": 1.2,
+        "t1": 0.1857140960109033,
+        "se": 2.8714268640981295,
+        "sd": 0.9571422880327098,
+        "q": 3,
+        "lambda": 1,
+        "ved": 399.24951359197814,
+        "ratio": 0.09756802120618857,
+        "verdict": "ok",
+        "methode": [
+          "EC8 : a_g = 1 m/s², sol B (S = 1.2, T_B/T_C/T_D = 0.2/0.6/2 s), λ = 1, q = 3 (poteaux-poutres)",
+          "Période fondamentale T₁ = 0,075 H^0,75 = 0,075 × 3.35^0,75 = 0.19 s",
+          "Spectre élastique S_e(T₁) = 2.87 m/s² ; S_d = S_e λ/q = 0.96 m/s²",
+          "V_Ed = S_d · W/g = 0.96 × 4092/9,81 = 399 kN → 9.8 % du poids"
+        ]
+      }
+    },
     "alertes": [
-      "Étude d’avant-projet : vent, séisme, contreventement et tassements non calculés — validation par un ingénieur obligatoire."
+      "Étude d’avant-projet : contreventement, stabilité d’ensemble, tassements et dynamique du sol non traités — validation par un ingénieur obligatoire."
     ]
   },
-  "genereLe": "2026-12-11T17:38:51.741Z"
+  "genereLe": "2026-12-11T19:20:29.475Z"
 }

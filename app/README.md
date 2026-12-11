@@ -96,11 +96,15 @@ poteaux **25 × 25 cm**, semelles jusqu'à **1,20 × 1,20 × 0,35 m**, environ *
    bureau, classe, commerce, parking, combles, entrepôt — valeurs usuelles EC1) remplit
    la charge d'exploitation en un clic, et le tableau des **combinaisons** affiche
    ELU `1,35·G + 1,5·Q`, ELS caractéristique `G + Q` et quasi-permanent `G + 0,3·Q`
-   avec les valeurs en kN/m² et leur usage.
+   avec les valeurs en kN/m² et leur usage. La carte **Vent & Séisme** choisit la
+   zone de vent EC1 (22 → 28 m/s), l'accélération sismique `a_g` et la classe de
+   sol EC8 — les résultats sont calculés à l'écran 03.
 3. **Dimensionnement** — synthèse + tableaux détaillés par famille (poutres, poteaux, semelles)
    avec le **détail du calcul** dépliable pour chaque ligne, **diagrammes de moments M
    et tranchants T** par famille de portée (schéma isostatique équivalent, `R = qL/2`),
-   et la **réaction d'appui** (ELS) colonne par colonne pour chaque poteau.
+   la **réaction d'appui** (ELS) colonne par colonne pour chaque poteau, et les
+   **charges horizontales** : vent EC1 (`q_p`, `H_v`, `M_v`) et séisme EC8
+   (`T₁`, `S_d`, `V_Ed`) avec taux d'utilisation du poids et verdict.
 4. **Devis & rapport** — prix unitaires éditables directement dans le tableau, lots complémentaires
    activables, aléas / honoraires / TVA, quantitatifs, export **CSV**, **JSON** et **impression PDF**.
 
@@ -140,6 +144,8 @@ Méthode simplifiée mais explicite, inspirée des Eurocodes 0 / 1 / 2 :
 | Poutres | `h ≥ L/15` ; `K = M/(b d² fck) ≤ 0,167` ; `z = d(0,5 + √(0,25 − K/1,134))` ; `Aₛ = M/(z fyd)` ; cadres `Ø8` avec `cot θ = 2,5` ; `V_Rd,c` EC2 ; flèche ELS `δ = 5 qₛ L⁴/(384 Ecm I_eff)` ≤ `L/250` (`I_eff = 0,35 I`) |
 | Poteaux | `A_c ≥ N_Ed/(0,8 fcd + 1 % fyd)` ; élancement `h/25` ; `N_Rd = 0,8 A_c fcd + Aₛ fyd` |
 | Semelles | `A ≥ N_ser/q_adm` ; `h ≥ max(0,30 ; 0,10 + (B−a)/6)` ; console `M = qᵤ c²/2` ; nappe basse 2 sens |
+| Vent (EC1) | `q_p = 0,613 v_b² c_e` (terrain II, `c_e` selon H) ; `H_v = q_p·A_façade·c_f` (c_f = 1) ; `M_v = H_v·H/2` ; verdict `H_v/W` |
+| Séisme (EC8) | `T₁ = 0,075 H^0,75` (portiques) ; spectre élastique par branches `T_B/T_C/T_D` (sol A/B/C) ; `S_d = S_e·λ/q` (λ = 1, q = 3) ; `V_Ed = S_d·W/g` ; verdict `V_Ed/W` |
 | Matériaux | `fcd = 0,85 fck/1,5` ; `fyd = fyk/1,15` ; béton 25 kN/m³ |
 | Quantités | volumes béton par famille, masses d'acier calculées à partir des `Aₛ` (masse linéaire `0,00617 Ø²`), coffrages, terrassement, béton de propreté |
 
@@ -154,8 +160,10 @@ entrent dans les quantités et dans le devis (postes « Aciers HA », « Béton 
 
 ### ⚠️ Limites — à lire absolument
 
-**Outil d'avant-projet, pas un logiciel d'exécution.** Ne sont **pas** traités :
-vent, séisme, contreventement et stabilité d'ensemble, poinçonnement, flambement au second ordre,
+**Outil d'avant-projet, pas un logiciel d'exécution.** Le **vent et le séisme sont
+estimés en méthode statique équivalente** (pas d'analyse modale ni de combinaison
+d'efforts horizontaux) ; restent **non** traités :
+contreventement et stabilité d'ensemble, poinçonnement, flambement au second ordre,
 flèche de dalle, tassements, durabilité / tenue au feu, joints et détails de ferraillage,
 interaction sol-structure, étude géotechnique, effets des ouvertures.
 Les prix unitaires et les lots forfaitaires sont des **estimations** à remplacer par des devis fournisseurs.
@@ -180,7 +188,7 @@ app/
 ├── build/                      icônes (png/ico) et licence de l'installateur
 ├── assets/                     plan DXF + planche PNG du projet
 ├── tests/
-│   ├── calculs.test.mjs        17 tests du moteur (NaN, normes EC2/BAEL, flèche L/250, combinaisons)
+│   ├── calculs.test.mjs        18 tests du moteur (NaN, normes, flèche, combinaisons, vent/séisme)
 │   ├── dxf.test.mjs            8 tests : plan de démo + DXF synthétiques (calques FR, unités, MTEXT, INSERT, échec)
 │   ├── visu3d.test.mjs         4 tests : caméra orthonormée, projection, boîtes, rendu SVG
 │   ├── diagrammes.test.mjs     2 tests : réactions R = V, diagramme M/T des tableaux
@@ -194,7 +202,7 @@ app/
 ## ✅ Tests
 
 ```bash
-npm test          # moteur + DXF + 3D + diagrammes (31 tests, sans dépendance)
+npm test          # moteur + DXF + 3D + diagrammes + vent/séisme (32 tests)
 npm install       # uniquement pour le test d'interface
 npm run smoke     # montage de l'UI, lecture DXF, saisie live, devis, exports
 npm run exemples  # régénère les livrables d'exemple (JSON, CSV, Markdown)
