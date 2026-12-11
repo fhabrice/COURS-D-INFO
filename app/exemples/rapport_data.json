@@ -130,6 +130,7 @@
     }
   },
   "plan": {
+    "ok": true,
     "geometrie": {
       "traveesX": [
         3.6,
@@ -471,10 +472,10 @@
         }
       ],
       "enveloppe": {
-        "x0": -100,
-        "y0": -1800,
-        "x1": 25300,
-        "y1": 10000
+        "x0": 1940,
+        "y0": 100,
+        "x1": 25100,
+        "y1": 9800
       },
       "longueur": 25.200000000000003,
       "largeur": 9.9,
@@ -483,16 +484,92 @@
         0.45,
         3.65
       ],
-      "decalageNiveau2": 35,
       "titres": [
         "GROUND FLOOR PLAN (LEVEL 01 · +0.450 · 249.5 m2)",
         "FIRST FLOOR PLAN (LEVEL 02 · +3.650 · 249.5 m2)"
       ]
     },
-    "resume": "8 axes X × 4 axes Y · 7 travées · 25.20 × 9.90 m · 249.5 m²/niveau · 2 niveau(x) · 32 poteaux · 25 pièces"
+    "diagnostics": {
+      "unite": "millimètres",
+      "echelle": 1,
+      "sourceUnite": "$INSUNITS",
+      "entites": 666,
+      "calques": [
+        {
+          "nom": "A-DOOR",
+          "n": 105
+        },
+        {
+          "nom": "A-FURN",
+          "n": 77
+        },
+        {
+          "nom": "A-WALL-INT",
+          "n": 76
+        },
+        {
+          "nom": "A-SANITARY",
+          "n": 75
+        },
+        {
+          "nom": "A-GRID",
+          "n": 72
+        },
+        {
+          "nom": "A-COLS",
+          "n": 68
+        },
+        {
+          "nom": "A-GLAZ",
+          "n": 67
+        },
+        {
+          "nom": "A-TEXT",
+          "n": 57
+        },
+        {
+          "nom": "A-STAIR",
+          "n": 36
+        },
+        {
+          "nom": "A-WALL-EXT",
+          "n": 21
+        },
+        {
+          "nom": "A-ROOF",
+          "n": 5
+        },
+        {
+          "nom": "A-ELEV",
+          "n": 4
+        },
+        {
+          "nom": "A-SECT",
+          "n": 3
+        }
+      ],
+      "calquesTrouves": {
+        "grille": "A-GRID",
+        "colonnes": "A-COLS",
+        "murs": "A-WALL-INT"
+      },
+      "segments": {
+        "verticaux": 789,
+        "horizontaux": 838
+      },
+      "colonnes": 32,
+      "textes": 57,
+      "pieces": 25,
+      "hypothese": [
+        "Axes lus sur le calque « A-GRID »",
+        "2 titre(s) de niveau détecté(s) — altitudes 0.45 / 3.65",
+        "Poteaux lus sur le calque « A-COLS » (32)"
+      ]
+    },
+    "resume": "8 axes X × 4 axes Y · 7 travées · 25.20 × 9.90 m · 249.5 m²/niveau · 2 niveau(x) · 32 poteaux · 25 pièces · unités : millimètres"
   },
   "resultats": {
-    "date": "2026-12-11T14:51:31.399Z",
+    "date": "2026-12-11T17:08:13.007Z",
     "version": "1.0.0",
     "norme": "EC2",
     "geo": {
@@ -1592,5 +1669,5 @@
       "Étude d’avant-projet : vent, séisme, contreventement et tassements non calculés — validation par un ingénieur obligatoire."
     ]
   },
-  "genereLe": "2026-12-11T14:51:31.416Z"
+  "genereLe": "2026-12-11T17:08:13.033Z"
 }

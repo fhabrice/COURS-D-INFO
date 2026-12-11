@@ -7,7 +7,7 @@
 
 Source : `assets/plan_salamaua.dxf` (plan Archicad 27) et `assets/plan_salamaua.png`.
 
-8 axes X × 4 axes Y · 7 travées · 25.20 × 9.90 m · 249.5 m²/niveau · 2 niveau(x) · 32 poteaux · 25 pièces
+8 axes X × 4 axes Y · 7 travées · 25.20 × 9.90 m · 249.5 m²/niveau · 2 niveau(x) · 32 poteaux · 25 pièces · unités : millimètres
 
 | Donnée | Valeur |
 | --- | --- |

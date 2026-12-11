@@ -86,11 +86,17 @@
                 <p id="source-resume">Lecture des axes, poteaux et niveaux…</p>
               </div>
             </div>
-            <label class="upload no-print">
-              <input type="file" id="input-plan" accept=".dxf,.png,.jpg,.jpeg,.webp">
-              <span>📂 Importer mon plan <small>(.dxf ou image)</small></span>
+            <div class="diag" id="diag-box" hidden></div>
+            <label class="upload no-print" id="zone-depot">
+              <input type="file" id="input-plan" accept=".dxf,.dwg,.png,.jpg,.jpeg,.webp">
+              <span>📂 Glissez-déposez votre plan ici <small>… ou cliquez pour choisir un fichier</small>
+                <small class="upload-prec">.dxf (tous calques / unités / blocs) · image .png .jpg · .dwg → exportez d'abord en DXF</small></span>
             </label>
-            <p class="hint">Le DXF est analysé dans votre navigateur : axes, travées, portées, poteaux, niveaux et pièces sont extraits automatiquement. Aucun fichier n'est envoyé sur un serveur.</p>
+            <div class="btn-row no-print">
+              <button class="btn btn-small" id="btn-demo" title="Recharger le plan de démonstration">↩ Plan de démonstration</button>
+              <button class="btn btn-small" id="btn-vierge" title="Vider la géométrie pour partir de zéro">🧹 Nouveau projet vierge</button>
+            </div>
+            <p class="hint">Le DXF est analysé dans votre navigateur (axes, travées, portées, poteaux, niveaux, pièces) — calques reconnus par alias (A-GRID, GRID, AXES, TRAME…), unités mm/m détectées, blocs INSERT développés. Aucun fichier n'est envoyé sur un serveur. Si l'analyse échoue, le diagnostic s'affiche et la grille reste saisissable à la main.</p>
             <div class="divider"></div>
             <h3>Le projet</h3>
             <div id="champs-projet" class="champs"></div>

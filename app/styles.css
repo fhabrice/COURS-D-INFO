@@ -184,6 +184,21 @@ textarea{resize:vertical;font-weight:400;line-height:1.5}
 .upload input{display:none}
 .upload span{font-size:12.5px;font-weight:700;color:var(--blue-dark)}
 .upload small{font-weight:500;color:var(--muted)}
+.upload .upload-prec{display:block;margin-top:4px;font-size:10.5px;color:#8ba1b7}
+.upload.survol{border-color:var(--teal);background:#eefbf9;transform:scale(1.01)}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.diag{
+  background:#f4f9ff;border:1px solid #d7e8fa;border-left:4px solid var(--blue);
+  border-radius:9px;padding:10px 13px;margin-bottom:10px;font-size:12px;color:#33506d
+}
+.diag-titre{font-weight:800;font-size:11.5px;letter-spacing:.03em;margin-bottom:6px;color:var(--blue-dark)}
+.diag-liste{margin:0;padding-left:18px;line-height:1.6}
+.diag-liste .ok{color:#137a53}
+.diag-liste .err{color:#a83232;font-weight:600}
+.diag details{background:#fff;border:1px solid #e2eaf2;padding:6px 9px;margin-top:7px}
+.diag details summary{font-size:11px;cursor:pointer;color:#48627d;font-weight:600}
+.diag-calques{margin:6px 0 0;padding-left:18px;columns:2;font-size:11px;line-height:1.6;color:#627d96}
+.diag code{background:#eef4fb;padding:1px 5px;border-radius:4px;font-size:10.5px}
 
 /* ------------------------------------------------------------------- plan */
 .segmented{display:inline-flex;background:#eef3f9;border-radius:9px;padding:3px;gap:2px}

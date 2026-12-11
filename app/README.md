@@ -163,8 +163,8 @@ app/
 ├── build/                      icônes (png/ico) et licence de l'installateur
 ├── assets/                     plan DXF + planche PNG du projet
 ├── tests/
-│   ├── calculs.test.mjs        18 tests du moteur (dont régressions NaN / plages, normes EC2/BAEL)
-│   ├── dxf.test.mjs            lecture du plan fourni
+│   ├── calculs.test.mjs        15 tests du moteur (régressions NaN, normes EC2/BAEL)
+│   ├── dxf.test.mjs            8 tests : plan de démo + DXF synthétiques (calques FR, unités, MTEXT, INSERT, échec)
 │   └── ui.smoke.mjs            test d'intégration de l'interface (jsdom)
 ├── scripts/
 │   ├── generer-exemples.mjs    JSON / CSV / Markdown à partir du moteur
@@ -175,16 +175,37 @@ app/
 ## ✅ Tests
 
 ```bash
-npm test          # moteur de calcul + lecture DXF (18 tests, sans dépendance)
+npm test          # moteur de calcul + lecture DXF (23 tests, sans dépendance)
 npm install       # uniquement pour le test d'interface
 npm run smoke     # montage de l'UI, lecture DXF, saisie live, devis, exports
 npm run exemples  # régénère les livrables d'exemple (JSON, CSV, Markdown)
 python3 scripts/generer_rapport_pdf.py   # puis : exemples/rapport_salamaua.pdf
 ```
 
-## 🔧 Importer son propre plan DXF
+## 🔧 Importer son propre plan DXF (ou image)
 
-Le lecteur cherche les calques `A-GRID` (lignes d'axes + repères), `A-COLS` (poteaux),
-`A-WALL-EXT` et `A-TEXT` (titres de niveaux `… FLOOR PLAN … +3.650 … 249.5 m2`, étiquettes `G-01`…).
-Unités attendues : **millimètres**. Si le plan n'utilise pas ces calques, la grille reste
-modifiable manuellement dans l'écran 01 — le calcul fonctionne quand même.
+**Glisser-déposer** un fichier dans la zone d'import (écran 01), ou cliquer pour choisir.
+Formats : `.dxf` (recommandé), image `.png/.jpg/.webp`, `.dwg` → message d'aide pour l'export DXF.
+
+Ce que le lecteur accepte maintenant :
+
+| Sujets | Comportement |
+| --- | --- |
+| Noms de calques | reconnus par **alias, insensible casse/accents** : `A-GRID`, `GRID`, `AXES`, `TRAME`, `REPÈRES`… · `POTEaux/POTEAUX/COLS/COLUMNS` · `WALLS/MURS` · `TEXT/TEXTES` |
+| Unités | `$INSUNITS` (mm, cm, m, pouces, pieds) ; sinon **déduction** par l'ordre de grandeur (mm vs m) — tout est converti en mm |
+| Entités | `LINE`, `LWPOLYLINE`, `TEXT`, **`MTEXT`**, `CIRCLE` + **`INSERT` de blocs** (translation, échelle, rotation, imbrication ≤ 3) |
+| Grille | calque d'axes si présent, sinon **longues lignes regroupées par couverture** (tolère les axes dessinés par segments et les plans irréguliers) |
+| Deux niveaux côte à côte | seul le groupe d'axes le plus à gauche est retenu (comme le plan de démo) |
+| Pièces | `G-01`, `F-13`, `RM 101`, `CH-01`… + titres `PLAN DE NIVEAU`, `FLOOR PLAN`, altitudes `+3,20` |
+
+**Diagnostic intégré** : après chaque import, la zone affiche ce qui a été trouvé
+(hypothèses, calques détectés, entités, unités). Si la grille n'est pas trouvée ou si la
+taille est improbable, un message explique pourquoi **et la géométrie actuelle est conservée**
+— on peut toujours saisir la grille à la main dans le tableau de l'écran 01.
+
+Boutons pratiques sous la zone d'import :
+- **↩ Plan de démonstration** — recharge le plan Salamaua (grille, pièces, noms) ;
+- **🧹 Nouveau projet vierge** — vide la géométrie pour partir de zéro (prix et norme conservés).
+
+> Testé sur 53 DXF réels du projet `mozman/ezdxf` (versions R10 → 2018) : aucune erreur
+> d'exécution, détection d'unités et diagnostic inchangés sur les fichiers non pertinents.
