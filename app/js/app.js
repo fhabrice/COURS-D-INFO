@@ -1,0 +1,628 @@
+/* ============================================================================
+   STRUCTO — Interface utilisateur
+   ========================================================================== */
+import { DEFAULTS, VERSION, calculer, geometrie, arrondi } from './calculs.js';
+import { lireDXF } from './dxf.js';
+import { renduPlanSVG } from './plan.js';
+
+const CLE = 'structo-projet-v1';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const nf = (v, d = 0) => new Intl.NumberFormat('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).format(Number.isFinite(v) ? v : 0);
+const f2 = (v) => nf(v, 2);
+const f1 = (v) => nf(v, 1);
+const money = (v) => `${nf(v, 0)} ${state.projet.devise || 'USD'}`;
+const moneyPu = (v) => `${nf(v, 2)} ${state.projet.devise || 'USD'}`;
+
+function fusion(base, extra) {
+  if (!extra || typeof extra !== 'object') return structuredClone(base);
+  const out = Array.isArray(base) ? [...base] : { ...base };
+  for (const [k, v] of Object.entries(extra)) {
+    if (v && typeof v === 'object' && !Array.isArray(v) && base?.[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) out[k] = fusion(base[k], v);
+    else out[k] = v;
+  }
+  return out;
+}
+const getPath = (o, p) => p.split('.').reduce((x, k) => x?.[k], o);
+function setPath(o, p, v) {
+  const ks = p.split('.'); let x = o;
+  for (let i = 0; i < ks.length - 1; i++) x = x[ks[i]];
+  x[ks[ks.length - 1]] = v;
+}
+
+/* ------------------------------------------------------------------- état */
+let sauvegarde = null;
+try { sauvegarde = JSON.parse(localStorage.getItem(CLE) || 'null'); } catch { /* ignoré */ }
+let state = sauvegarde?.donnees ? fusion(DEFAULTS, sauvegarde.donnees) : structuredClone(DEFAULTS);
+let planMeta = sauvegarde?.planMeta ?? null;
+let sourceNom = sauvegarde?.sourceNom ?? 'Salamaua_Guest_House_500m2_Archicad27.dxf';
+let sourceResume = sauvegarde?.sourceResume ?? '';
+let resultats = calculer(state);
+let vue = 'structure';
+let niveau = 1;
+let toastTimer;
+
+function toast(msg, erreur = false) {
+  const t = $('#toast'); t.textContent = msg; t.className = `toast show${erreur ? ' error' : ''}`;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.className = 'toast'), 3600);
+}
+function sauvegarder() {
+  try { localStorage.setItem(CLE, JSON.stringify({ donnees: state, planMeta, sourceNom, sourceResume, version: VERSION })); }
+  catch { /* quota dépassé : on continue en mémoire */ }
+}
+
+/* ------------------------------------------------------- schémas de saisie */
+const AIDE = {
+  finitions: 'Chape, carrelage, faux plafond : charge permanente rapportée au m².',
+  cloisons: 'Cloisons légères transformées en charge uniforme équivalente.',
+  exploitation: 'EC1 catégorie A : chambres d’hôtel ≈ 2 kN/m². Bureaux 2,5 ; commerce 4.',
+  circulation: 'Coursives, halls et escaliers : EC1 catégorie C ≈ 3 à 4 kN/m².',
+  toitureG: 'Charpente + couverture légère. Ajoutez la dalle si « dalle pleine » est cochée.',
+  toitureQ: 'Charge d’entretien de toiture (non accessible au public).',
+  facade: 'Poids linéaire des murs de façade reporté sur les poutres périphériques.',
+  fck: 'Résistance caractéristique du béton à 28 jours (C25/30 → 25 MPa).',
+  fyk: 'Limite d’élasticité de l’acier d’armature (HA 500 B → 500 MPa).',
+  enrobage: 'Enrobage nominal : 30 mm en intérieur, 40 mm au contact du sol.',
+  dalleMin: 'Épaisseur minimale pratique : acoustique, Enrobage des gaines, tenue au feu.',
+  poteauMin: 'Section minimale conservée même si le calcul donnerait moins (plan : 25×25 cm).',
+  densiteBeton: 'Poids volumique du béton armé : 25 kN/m³.',
+  pctPoteau: 'Fraction de la section de béton en acier (0,01 = 1 %, usage courant).',
+  coefContinuite: 'M = qL²/10 pour une travée continue ; qL²/8 pour une travée simple.',
+  portance: 'Contrainte admissible du sol en service, à confirmer par étude géotechnique.',
+  profondeur: 'Profondeur d’assise des semelles / profondeur de fouille.',
+  proprete: 'Épaisseur du béton de propreté sous les semelles.',
+  gammaG: 'Coefficient partiel sur charges permanentes à l’ELU (EC0 : 1,35).',
+  gammaQ: 'Coefficient partiel sur charges variables à l’ELU (EC0 : 1,5).',
+  aleas: 'Provision pour imprévus appliquée au sous-total.',
+  honoraires: 'Études, maîtrise d’œuvre et contrôle technique.',
+  tva: 'Taxes applicables selon le pays du projet (0 % par défaut).',
+};
+
+const C = (p, l, u, min, max, step, aide) => ({ p, l, u, min, max, step, aide, t: 'number' });
+const SCHEMAS = {
+  '#champs-projet': [
+    { p: 'projet.nom', l: 'Nom du projet', t: 'text' },
+    { p: 'projet.reference', l: 'Référence', t: 'text' },
+    { p: 'projet.lieu', l: 'Lieu', t: 'text' },
+    { p: 'projet.devise', l: 'Devise', t: 'select', o: ['USD', 'CDF', 'EUR', 'XAF', 'PGK'] },
+  ],
+  '#champs-batiment': [
+    C('geometrie.niveaux', 'Nombre de niveaux', 'niv.', 1, 12, 1),
+    C('geometrie.hauteurEtage', "Hauteur d'étage", 'm', 2.4, 6, 0.1),
+    { p: 'geometrie.dalleToiture', l: 'Dalle pleine en toiture (sinon charpente légère)', t: 'check' },
+  ],
+  '#champs-charges': [
+    C('charges.finitions', 'Finitions / chape', 'kN/m²', 0, 6, 0.1, AIDE.finitions),
+    C('charges.cloisons', 'Cloisons (équivalent)', 'kN/m²', 0, 5, 0.1, AIDE.cloisons),
+    C('charges.exploitation', 'Chambres : exploitation Q', 'kN/m²', 0, 10, 0.1, AIDE.exploitation),
+    C('charges.circulation', 'Coursive / circulation Q', 'kN/m²', 0, 10, 0.1, AIDE.circulation),
+    C('charges.toitureG', 'Toiture : permanent G', 'kN/m²', 0, 8, 0.1, AIDE.toitureG),
+    C('charges.toitureQ', 'Toiture : entretien Q', 'kN/m²', 0, 5, 0.1, AIDE.toitureQ),
+    C('charges.facade', 'Façade (périphérie)', 'kN/ml', 0, 30, 0.5, AIDE.facade),
+  ],
+  '#champs-materiaux': [
+    { p: 'materiaux.fck', l: 'Classe de béton fck', u: 'MPa', t: 'select', o: [20, 25, 30, 35, 40], aide: AIDE.fck },
+    { p: 'materiaux.fyk', l: 'Acier fyk', u: 'MPa', t: 'select', o: [400, 500], aide: AIDE.fyk },
+    C('materiaux.enrobage', 'Enrobage', 'mm', 15, 60, 5, AIDE.enrobage),
+    C('materiaux.dalleMin', 'Épaisseur min. dalle', 'm', 0.10, 0.35, 0.01, AIDE.dalleMin),
+    C('materiaux.poteauMin', 'Section min. poteau', 'm', 0.20, 0.60, 0.05, AIDE.poteauMin),
+    C('materiaux.densiteBeton', 'Densité béton', 'kN/m³', 20, 27, 0.5, AIDE.densiteBeton),
+  ],
+  '#champs-sol': [
+    C('sol.portance', 'Contrainte admissible', 'kPa', 50, 600, 10, AIDE.portance),
+    C('sol.profondeur', "Profondeur d'assise", 'm', 0.5, 4, 0.1, AIDE.profondeur),
+    C('sol.proprete', 'Béton de propreté', 'm', 0.03, 0.20, 0.01, AIDE.proprete),
+  ],
+  '#champs-avances': [
+    C('charges.gammaG', 'Coefficient γG (ELU)', '×', 1, 1.6, 0.05, AIDE.gammaG),
+    C('charges.gammaQ', 'Coefficient γQ (ELU)', '×', 1, 2, 0.05, AIDE.gammaQ),
+    C('materiaux.coefContinuite', 'Coefficient de continuité', 'qL²/', 8, 14, 1, AIDE.coefContinuite),
+    C('materiaux.pctPoteau', "Taux d'armature poteau", '× Ac', 0.002, 0.04, 0.002, AIDE.pctPoteau),
+  ],
+  '#champs-options': [
+    C('options.aleas', 'Aléas & imprévus', '%', 0, 30, 1, AIDE.aleas),
+    C('options.honoraires', 'Honoraires / études', '%', 0, 25, 1, AIDE.honoraires),
+    C('options.tva', 'TVA / taxes', '%', 0, 25, 1, AIDE.tva),
+  ],
+};
+
+function champHtml(c) {
+  const v = getPath(state, c.p);
+  const info = c.aide ? `<i class="info" title="${esc(c.aide)}">ⓘ</i>` : '';
+  if (c.t === 'check') return `<div class="champ" style="grid-column:1/-1"><span class="champ-label">${esc(c.l)} ${info}</span><label class="check"><input type="checkbox" data-path="${c.p}" ${v ? 'checked' : ''}> Oui</label></div>`;
+  if (c.t === 'select') return `<div class="champ"><span class="champ-label">${esc(c.l)} ${info}</span><span class="champ-input"><select data-path="${c.p}">${c.o.map((o) => `<option value="${o}" ${String(o) === String(v) ? 'selected' : ''}>${o}</option>`).join('')}</select>${c.u ? `<em>${c.u}</em>` : ''}</span></div>`;
+  if (c.t === 'text') return `<div class="champ"><span class="champ-label">${esc(c.l)} ${info}</span><span class="champ-input"><input type="text" data-path="${c.p}" value="${esc(v)}"></span></div>`;
+  return `<div class="champ"><span class="champ-label" title="${esc(c.aide || '')}">${esc(c.l)} ${info}</span><span class="champ-input"><input type="number" data-path="${c.p}" value="${v}" step="${c.step}" min="${c.min}" max="${c.max}"><em>${esc(c.u)}</em></span></div>`;
+}
+
+function renderStatique() {
+  for (const [sel, champs] of Object.entries(SCHEMAS)) $(sel).innerHTML = champs.map(champHtml).join('');
+  renderGrille();
+  renderLots();
+  construireTableDevis();
+  const niv = Math.max(1, Math.min(12, state.geometrie.niveaux));
+  $('#select-niveau').innerHTML = Array.from({ length: niv }, (_, i) => `<option value="${i + 1}">${i === 0 ? 'RDC' : 'R+' + i} · niveau ${i + 1}</option>`).join('');
+  if (niveau > niv) niveau = 1;
+  $('#select-niveau').value = String(niveau);
+  $('#notes-devis').value = state.projet.notes || '';
+  $('#img-plan').src = state.projet.imagePlan || 'assets/plan_salamaua.png';
+  $('#source-nom').textContent = sourceNom;
+  $('#badge-plan').textContent = planMeta ? 'Plan DXF chargé' : 'Grille manuelle';
+}
+
+/* -------------------------------------------------------------- grille BA */
+function renderGrille() {
+  const g = state.geometrie;
+  const ligne = (titre, vals, attr) => `<div class="grille-ligne"><span>${titre}</span>${vals.map((v, i) => `<input type="number" step="0.1" min="0.5" max="15" value="${v}" data-${attr}="${i}" aria-label="${titre} ${i + 1}">`).join('')}<button data-add="${attr}" title="Ajouter">+</button><button data-del="${attr}" title="Retirer">−</button></div>`;
+  $('#grille-table').innerHTML = ligne('Travées X (m)', g.traveesX, 'travee-x') + ligne('Portées Y (m)', g.porteesY, 'portee-y');
+  majGrilleResult();
+}
+function majGrilleResult() {
+  const g = geometrie(state.geometrie);
+  $('#grille-result').innerHTML = `↔ ${f2(g.longueur)} m × ↕ ${f2(g.largeur)} m = <strong>${f1(g.surface)} m² / niveau</strong> · ${g.nPoteaux} poteaux · ${g.nPoutresNiveau} travées de poutres / niveau`;
+  $('#plan-stats').innerHTML = [
+    ['Surface / niveau', `${f1(g.surface)} m²`],
+    ['Surface totale (SHON)', `${f1(g.surfaceTotale)} m²`],
+    ['Poteaux / niveau', String(g.nPoteaux)],
+    ['Poutres / niveau', `${g.nPoutresNiveau} travées`],
+    ['Longueur de poutres', `${f1(g.longueurPoutresNiveau)} ml / niv.`],
+    ['Pièces identifiées', planMeta?.pieces?.length ? String(planMeta.pieces.length) : '—'],
+    ['Niveaux lus', planMeta?.altitudes?.length ? planMeta.altitudes.map((a) => `+${f2(a)}`).join(' / ') : String(state.geometrie.niveaux)],
+    ['Source', planMeta ? 'DXF importé' : 'Saisie manuelle'],
+  ].map(([a, b]) => `<div class="stat"><span>${esc(a)}</span><strong>${esc(b)}</strong></div>`).join('');
+}
+
+/* ---------------------------------------------------------------- plan SVG */
+function renderPlan() {
+  if (vue !== 'structure') return;
+  $('#plan-cadre').innerHTML = renduPlanSVG(state, resultats, {
+    niveau, colorer: $('#chk-colorer').checked, etiquettes: $('#chk-pieces').checked, planMeta,
+  });
+}
+
+/* -------------------------------------------------------------------- KPI */
+function renderEntete() {
+  const q = resultats.quantites, d = resultats.devis, g = resultats.geo;
+  $('#kpis').innerHTML = [
+    ['Surface totale', f1(q.surfaceTotale), 'm² SHON'],
+    ['Niveaux', state.geometrie.niveaux, `${f2(state.geometrie.hauteurEtage)} m / niv.`],
+    ['Poteaux', g.nPoteaux * state.geometrie.niveaux, 'éléments'],
+    ['Béton', f1(q.betonTotal), 'm³'],
+    ['Acier', f1(q.acierTotal / 1000), 'tonnes'],
+    ['<span>Devis estimatif</span>', money(d.total), `${money(d.coutM2)} / m²`],
+  ].map(([a, b, c], i) => `<div class="kpi${i === 5 ? ' accent' : ''}"><span>${a}</span><strong>${b}</strong><em>${esc(c)}</em></div>`).join('');
+  $('#side-nom').textContent = state.projet.nom;
+  $('#side-ref').textContent = `Réf. ${state.projet.reference}`;
+  $('#side-niveaux').textContent = `${state.geometrie.niveaux} niveau(x)`;
+  $('#side-surface').textContent = `${f1(q.surfaceTotale)} m²`;
+  $('#titre-projet').textContent = state.projet.nom;
+  $('#sous-titre').textContent = `${state.projet.lieu} · ${state.geometrie.source}`;
+  $('#devis-devise').textContent = state.projet.devise;
+  const thPu = $('#th-pu'); if (thPu) thPu.textContent = `P.U. (${state.projet.devise})`;
+  const notes = $('#notes-imprimees'); if (notes) notes.textContent = state.projet.notes || 'Devis estimatif d’avant-projet — prix unitaires à confirmer selon le marché local.';
+  $('#source-resume').textContent = sourceResume || (planMeta
+    ? `${planMeta.axesXmm.length} axes X × ${planMeta.axesYmm.length} axes Y · ${f2(planMeta.longueur)} × ${f2(planMeta.largeur)} m · ${planMeta.nbPoteaux} poteaux · ${planMeta.nbPieces} pièces`
+    : 'Grille saisie manuellement.');
+  $('#print-meta').textContent = `${state.projet.nom} · réf. ${state.projet.reference} · ${state.projet.lieu} · ${f1(q.surfaceTotale)} m² · ${state.geometrie.niveaux} niveaux · édité le ${new Date().toLocaleDateString('fr-FR')} · devise : ${state.projet.devise}`;
+  $('#alertes').innerHTML = resultats.alertes.map((a, i) => `<div class="alerte${i === resultats.alertes.length - 1 ? ' info' : ''}">${a.startsWith('⚠') || a.includes('obligatoire') ? '⚠️' : 'ℹ️'} ${esc(a)}</div>`).join('');
+}
+
+/* -------------------------------------------------------- dimensionnement */
+function barre(u) {
+  const pct = Math.min(100, Math.round(u * 100));
+  const cls = u > 0.8 ? 'rouge' : u > 0.5 ? 'orange' : '';
+  return `<div class="barre"><i class="${cls}" style="width:${pct}%"></i></div>`;
+}
+function carte(picto, titre, valeur, sous, classe = '', util = null) {
+  return `<div class="resume ${classe}"><span class="picto">${picto}</span><h4>${esc(titre)}</h4><div class="valeur">${valeur}</div><div class="sous">${sous}</div>${util === null ? '' : barre(util)}</div>`;
+}
+function detailHtml(lignes) {
+  return `<details><summary>Détail du calcul</summary><div class="methode"><ul>${lignes.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></div></details>`;
+}
+
+function renderDimensionnement() {
+  const r = resultats, { dalle } = r;
+  const pMax = r.poutres.reduce((a, b) => (b.M > a.M ? b : a));
+  const cMax = r.poteaux[0], sMax = r.semelles[0];
+  $('#resume-dim').innerHTML = [
+    carte('▤', 'Dalle pleine', `${nf(dalle.h * 100, 0)} cm`, `qᵤ = ${f2(dalle.qu)} kN/m² · ${esc(dalle.treillis.texte)} · 2 nappes croisées`, 'vert'),
+    carte('━', 'Poutre la + chargée', esc(pMax.texteSection), `Portée ${f2(pMax.portee)} m · M = ${f1(pMax.M)} kNm · ${esc(pMax.section.barres.texte)} · cadres ${esc(pMax.section.cadre.texte)}`, '', pMax.section.utilisation),
+    carte('▮', 'Poteau le + chargé', esc(cMax.sectionTexte), `N_Ed = ${nf(cMax.nEd, 0)} kN · ${esc(cMax.barres.texte)} · taux ${nf(cMax.utilisation * 100, 0)} %`, 'vert', cMax.utilisation),
+    carte('▣', 'Semelle la + grande', esc(sMax.sectionTexte), `N_ser = ${nf(sMax.nSer, 0)} kN · ${f1(sMax.contrainte)} / ${state.sol.portance} kPa · ${esc(sMax.treillis.texte)}`, sMax.risqueChevauchement ? 'orange' : 'vert'),
+  ].join('');
+
+  const tableauPoutres = `<div class="card"><div class="card-head"><h3>Poutres — par famille de portée</h3><span class="badge">${r.poutres.length} familles · ${r.geo.nPoutresNiveau} travées / niveau</span></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Repère</th><th class="num">Portée</th><th class="num">Nb / niv.</th><th class="num">q (kN/ml)</th><th class="num">M (kNm)</th><th class="num">V (kN)</th><th>Section</th><th>Armature</th><th>Cadres</th><th class="num">V/V<sub>Rd,s</sub></th><th class="col-detail">Détail</th></tr></thead><tbody>
+    ${r.poutres.map((p) => `<tr>
+      <td><span class="tag">File ${esc(p.direction)}</span></td><td class="num">${f2(p.portee)} m</td><td class="num">${p.nombre}</td>
+      <td class="num">${f1(p.q)}</td><td class="num">${f1(p.M)}</td><td class="num">${f1(p.V)}</td>
+      <td><strong>${esc(p.texteSection)}</strong></td><td>${esc(p.section.barres.texte)} <small>(${nf(p.section.as, 0)} mm²)</small></td>
+      <td>${esc(p.section.cadre.texte)}</td><td class="num"><span class="tag ${p.section.utilisation > 0.8 ? 'warn' : 'ok'}">${nf(p.section.utilisation * 100, 0)} %</span></td>
+      <td class="col-detail">${detailHtml(p.methode)}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+
+  const tableauPoteaux = `<div class="card"><div class="card-head"><h3>Poteaux — par aire d'influence</h3><span class="badge">${r.poteaux.reduce((s, p) => s + p.nombre, 0)} poteaux / niveau</span></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Type</th><th>Repères</th><th class="num">Nb</th><th class="num">Aire infl.</th><th class="num">N<sub>Ed</sub></th><th class="num">N<sub>Rd</sub></th><th>Section</th><th>Armature</th><th>Cadres</th><th class="num">Taux</th><th class="col-detail">Détail</th></tr></thead><tbody>
+    ${r.poteaux.map((p) => `<tr>
+      <td><span class="tag ${p.type === 'Intérieur' ? '' : 'warn'}">${esc(p.type)}</span></td>
+      <td><small>${esc(p.positions.slice(0, 6).join(', '))}${p.positions.length > 6 ? '…' : ''}</small></td>
+      <td class="num">${p.nombre}</td><td class="num">${f2(p.aire)} m²</td><td class="num">${nf(p.nEd, 0)} kN</td><td class="num">${nf(p.nRd, 0)} kN</td>
+      <td><strong>${esc(p.sectionTexte)}</strong></td><td>${esc(p.barres.texte)} <small>(${nf(p.asFourni, 0)} mm²)</small></td><td>${esc(p.cadres)}</td>
+      <td class="num"><span class="tag ${p.utilisation > 0.8 ? 'warn' : 'ok'}">${nf(p.utilisation * 100, 0)} %</span></td>
+      <td class="col-detail">${detailHtml(p.methode)}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+
+  const tableauSemelles = `<div class="card"><div class="card-head"><h3>Semelles isolées — fondations</h3><span class="badge">sol ${state.sol.portance} kPa</span></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Type poteau</th><th class="num">Nb</th><th class="num">N<sub>ser</sub></th><th class="num">A req.</th><th>Semelle (B×B×h)</th><th class="num">σ sol</th><th>Ferraillage (2 sens)</th><th>Contrôle</th><th class="col-detail">Détail</th></tr></thead><tbody>
+    ${r.semelles.map((s) => `<tr>
+      <td>${esc(s.type)} <small>(${esc(s.sectionTexte.replace(/×.*/, ''))} poteau)</small></td><td class="num">${s.nombre}</td>
+      <td class="num">${nf(s.nSer, 0)} kN</td><td class="num">${f2(s.aireReq)} m²</td><td><strong>${esc(s.sectionTexte)}</strong></td>
+      <td class="num">${f1(s.contrainte)} kPa</td><td>${esc(s.treillis.texte)}</td>
+      <td>${s.risqueChevauchement ? '<span class="tag warn">⚠ radier à étudier</span>' : '<span class="tag ok">✓ OK</span>'}</td>
+      <td class="col-detail">${detailHtml(s.methode)}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+
+  const dalleCard = `<div class="card"><div class="card-head"><h3>Dalle — panneau courant</h3><span class="badge badge-ok">${nf(dalle.h * 100, 0)} cm</span></div>
+    <div class="table-wrap"><table class="table table-compact"><tbody>
+      <tr><td>Portée de calcul Lx</td><td class="num">${f2(dalle.Lx)} m</td><td>Épaisseur minimale (Lx/30)</td><td class="num">${f2(dalle.hFlexion)} m</td></tr>
+      <tr><td>Charge permanente G</td><td class="num">${f2(dalle.G)} kN/m²</td><td>Charge variable Q</td><td class="num">${f2(dalle.Q)} kN/m²</td></tr>
+      <tr><td>Charge ELU qᵤ</td><td class="num">${f2(dalle.qu)} kN/m²</td><td>Moment M = qᵤLx²/10</td><td class="num">${f2(dalle.M)} kNm/ml</td></tr>
+      <tr><td>Aₛ calculé</td><td class="num">${nf(dalle.as, 0)} mm²/ml</td><td>Ferraillage 2 nappes × 2 sens</td><td class="num">${esc(dalle.treillis.texte)}</td></tr>
+      <tr><td>Poids d'acier</td><td class="num">${f1(dalle.kgM2)} kg/m²</td><td>Volume de béton</td><td class="num">${f2(dalle.h)} m³/m²</td></tr>
+    </tbody></table></div>${detailHtml(dalle.methode)}</div>`;
+
+  $('#detail-dim').innerHTML = dalleCard + tableauPoutres + tableauPoteaux + tableauSemelles;
+  $('#badge-verif').textContent = `✓ ${r.poutres.length + r.poteaux.length + r.semelles.length + 1} familles calculées`;
+  $('#methode-generale').innerHTML = `<ul>
+    <li><strong>Descente de charges</strong> : chaque panneau de dalle transmet <code>50 %</code> de sa charge à chaque direction (dalle bidirectionnelle) ; les poteaux reprennent les quarts de panneaux adjacents par aire d'influence.</li>
+    <li><strong>Combinaison ELU</strong> : <code>qᵤ = ${state.charges.gammaG} G + ${state.charges.gammaQ} Q</code> ; ELS : <code>qₛ = G + Q</code> (fondations).</li>
+    <li><strong>Dalle</strong> : <code>h ≥ Lx/30</code> (flèche), <code>M = qᵤLx²/10</code>, <code>Aₛ = M/(0,9 d fyd)</code>, <code>Aₛ,min = 0,26 fctm/fyk · b · d</code>.</li>
+    <li><strong>Poutres</strong> : <code>h ≥ L/15</code>, <code>K = M/(b d² fck) ≤ 0,167</code>, <code>z = d(0,5+√(0,25−K/1,134))</code>, cadres calculés avec <code>cot θ = 2,5</code>.</li>
+    <li><strong>Poteaux</strong> : <code>A_c ≥ N_Ed/(0,8 fcd + 1 % fyd)</code>, élancement <code>h/25</code> sans effets du second ordre, <code>N_Rd = 0,8 A_c fcd + Aₛ fyd</code>.</li>
+    <li><strong>Semelles</strong> : <code>A ≥ N_ser/q_adm</code>, flexion de console <code>M = qᵤ c²/2</code>, ferraillage en nappe basse 2 sens.</li>
+    <li><strong>Matériaux</strong> : <code>fcd = 0,85 fck/1,5</code>, <code>fyd = fyk/1,15</code>, densité béton ${state.materiaux.densiteBeton} kN/m³.</li>
+    <li><strong>Non traité</strong> : vent, séisme, contreventement, stabilité d'ensemble, flèches détaillées, poinçonnement, tassements, enrobage au feu, jonctions et détails d'exécution. Ces résultats sont indicatifs et doivent être repris et validés par un bureau d'études structure.</li>
+  </ul>`;
+}
+
+/* -------------------------------------------------------------------- devis */
+function construireTableDevis() {
+  const t = $('#table-devis');
+  const lignesGO = [
+    ['beton', 'Béton armé fourni & coulé', 'Dalles, poutres, poteaux, semelles'],
+    ['acier', 'Aciers HA façonnés & posés', 'Dalles, poutres, poteaux, semelles'],
+    ['coffrage', 'Coffrages & étaiements', 'Parements coffrés'],
+    ['terrassement', 'Terrassements & évacuation', 'Fouilles des semelles'],
+    ['proprete', 'Béton de propreté', 'Sous semelles'],
+  ];
+  let html = `<thead><tr><th>Poste</th><th>Détail</th><th class="num">Quantité</th><th>Unité</th><th class="num" id="th-pu">P.U. (${esc(state.projet.devise)})</th><th class="num">Montant</th></tr></thead><tbody>`;
+  for (const [id, lib, det] of lignesGO) {
+    html += `<tr data-ligne="${id}"><td><strong>${esc(lib)}</strong></td><td><small>${esc(det)}</small></td>
+      <td class="num" data-qte="${id}">—</td><td data-unite="${id}">—</td>
+      <td class="num"><input type="number" min="0" step="0.01" data-price="${id}" value="${state.prix[id]}"></td>
+      <td class="num" data-total="${id}"><strong>—</strong></td></tr>`;
+  }
+  html += `<tr class="sous-total"><td colspan="5"><strong>Sous-total gros œuvre & terrassement</strong></td><td class="num" data-total="sousTotalGO">—</td></tr>`;
+  html += `<tr><td colspan="6" style="background:#f8fbff;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.05em">LOTS COMPLÉMENTAIRES (estimations forfaitaires au m²)</td></tr>`;
+  for (const lot of state.lots) {
+    html += `<tr data-lot-row="${esc(lot.id)}"><td>${esc(lot.libelle)}</td><td><small>${lot.base === 'emprise' ? "Surface d'emprise au sol" : 'Surface totale SHON'}</small></td>
+      <td class="num" data-qte-lot="${esc(lot.id)}">—</td><td>m²</td>
+      <td class="num" data-pu-lot="${esc(lot.id)}">—</td><td class="num" data-total-lot="${esc(lot.id)}">—</td></tr>`;
+  }
+  for (const [cle, lib] of [['sousTotal', 'Sous-total général'], ['aleas', 'Aléas & imprévus'], ['honoraires', 'Honoraires / études'], ['baseHT', 'Total hors taxes'], ['tva', 'TVA / taxes'], ['total', 'TOTAL À PAYER']]) {
+    html += `<tr class="${cle === 'total' ? 'total' : ''}"><td colspan="5" style="text-align:right"><strong>${lib}</strong></td><td class="num" data-total="${cle}">—</td></tr>`;
+  }
+  html += '</tbody>';
+  t.innerHTML = html;
+}
+
+function majTableDevis() {
+  const d = resultats.devis;
+  const set = (sel, txt) => { const el = $(sel); if (el) el.textContent = txt; };
+  for (const l of d.lignes) {
+    set(`[data-qte="${l.id}"]`, f1(l.quantite));
+    set(`[data-unite="${l.id}"]`, l.unite);
+    set(`[data-total="${l.id}"]`, money(l.total));
+    const inp = $(`[data-price="${l.id}"]`);
+    if (inp && document.activeElement !== inp) inp.value = state.prix[l.id];
+  }
+  const parLot = new Map(d.complementaires.map((l) => [l.id, l]));
+  for (const lot of state.lots) {
+    const l = parLot.get(lot.id);
+    const row = $(`[data-lot-row="${lot.id}"]`);
+    if (row) row.style.display = l ? '' : 'none';
+    set(`[data-qte-lot="${lot.id}"]`, l ? f1(l.quantite) : '—');
+    set(`[data-pu-lot="${lot.id}"]`, nf(lot.pu, 2));
+    set(`[data-total-lot="${lot.id}"]`, l ? money(l.total) : '—');
+  }
+  for (const k of ['sousTotalGO', 'sousTotal', 'aleas', 'honoraires', 'baseHT', 'tva', 'total']) set(`[data-total="${k}"]`, money(d[k]));
+  $$('[data-lot-total]').forEach((el) => {
+    const l = parLot.get(el.dataset.lotTotal);
+    el.textContent = l ? money(l.total) : '—';
+  });
+  $$('[data-lot-qte]').forEach((el) => {
+    const l = parLot.get(el.dataset.lotQte);
+    el.textContent = l ? `${f1(l.quantite)} m²` : '—';
+  });
+}
+
+function renderLots() {
+  $('#lots-liste').innerHTML = state.lots.map((l) => `<div class="lot ${l.actif ? '' : 'off'}" data-lot="${esc(l.id)}">
+    <label><input type="checkbox" data-lot-actif="${esc(l.id)}" ${l.actif ? 'checked' : ''}> ${esc(l.libelle)}</label>
+    <small data-lot-qte="${esc(l.id)}">—</small>
+    <input type="number" min="0" step="1" data-lot-pu="${esc(l.id)}" value="${l.pu}" title="Prix unitaire en ${esc(state.projet.devise)}/m²">
+    <span class="lot-total" data-lot-total="${esc(l.id)}">—</span>
+  </div>`).join('');
+}
+
+function renderResumeDevis() {
+  const d = resultats.devis, q = resultats.quantites;
+  $('#resume-devis').innerHTML = [
+    carte('💰', 'Montant total', money(d.total), `${money(d.coutM2)} / m² SHON · ${f1(q.surfaceTotale)} m²`, 'vert'),
+    carte('🏗️', 'Gros œuvre seul', money(d.sousTotalGO), `${money(d.coutM2GO)} / m² · ${f1(q.betonTotal)} m³ de béton`, ''),
+    carte('📦', 'Lots complémentaires', money(d.sousTotal - d.sousTotalGO), `${d.complementaires.length} lots actifs sur ${state.lots.length}`, ''),
+    carte('📐', 'Ratios structure', `${f2(q.betonParM2)} m³/m²`, `${f1(q.acierParM2)} kg d'acier / m² SHON`, ''),
+  ].join('');
+}
+
+function renderQuantites() {
+  const q = resultats.quantites;
+  const rows = [
+    ['Béton — dalles', q.betonDalles, 'm³'], ['Béton — poutres', q.betonPoutres, 'm³'],
+    ['Béton — poteaux', q.betonPoteaux, 'm³'], ['Béton — semelles', q.betonSemelles, 'm³'],
+    ['Béton de propreté', q.betonProprete, 'm³'],
+    ['Acier — dalles', q.acierDalles, 'kg'], ['Acier — poutres', q.acierPoutres, 'kg'],
+    ['Acier — poteaux', q.acierPoteaux, 'kg'], ['Acier — semelles', q.acierSemelles, 'kg'],
+    ['Coffrages — dalles', q.coffrageDalles, 'm²'], ['Coffrages — poutres', q.coffragePoutres, 'm²'],
+    ['Coffrages — poteaux', q.coffragePoteaux, 'm²'], ['Coffrages — semelles', q.coffrageSemelles, 'm²'],
+    ['Terrassement', q.terrassement, 'm³'],
+  ];
+  $('#table-quantites').innerHTML = `<thead><tr><th>Poste</th><th class="num">Quantité</th><th>Unité</th></tr></thead><tbody>
+    ${rows.map(([a, b, c]) => `<tr><td>${esc(a)}</td><td class="num">${f1(b)}</td><td>${c}</td></tr>`).join('')}
+    <tr class="sous-total"><td><strong>TOTAL béton / acier / coffrage</strong></td><td class="num"><strong>${f1(q.betonTotal)} / ${nf(q.acierTotal, 0)} / ${f1(q.coffrageTotal)}</strong></td><td>m³ / kg / m²</td></tr>
+  </tbody>`;
+}
+
+/* -------------------------------------------------------------- orchestrer */
+function recalculer() {
+  try {
+    resultats = calculer(state);
+    sauvegarder();
+    renderEntete();
+    majGrilleResult();
+    renderPlan();
+    renderDimensionnement();
+    renderResumeDevis();
+    majTableDevis();
+    renderQuantites();
+  } catch (e) {
+    console.error(e);
+    toast(`Erreur de calcul : ${e.message}`, true);
+  }
+}
+
+let majPrevue = false;
+function demanderMAJ() {
+  if (majPrevue) return;
+  majPrevue = true;
+  requestAnimationFrame(() => { majPrevue = false; recalculer(); });
+}
+
+/* --------------------------------------------------------------- exports */
+function telecharger(nom, contenu, mime) {
+  const blob = new Blob([contenu], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = nom;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function exporterCSV() {
+  const d = resultats.devis;
+  const sep = ';';
+  // Nombres CSV : virgule décimale, aucun séparateur de milliers (compatible Excel FR)
+  const n = (v, digits = 2) => Number(v).toFixed(digits).replace('.', ',');
+  const lignes = [
+    ['STRUCTO — Devis estimatif'],
+    ['Projet', state.projet.nom], ['Référence', state.projet.reference], ['Lieu', state.projet.lieu],
+    ['Surface SHON (m²)', n(resultats.quantites.surfaceTotale)], ['Devise', state.projet.devise],
+    ['Date', new Date().toLocaleDateString('fr-FR')], [],
+    ['Lot', 'Poste', 'Détail', 'Quantité', 'Unité', 'P.U.', 'Montant'],
+  ];
+  for (const l of [...d.lignes, ...d.complementaires]) lignes.push([l.lots || '', l.poste || l.libelle, l.detail || (l.base === 'emprise' ? 'Emprise au sol' : 'Surface SHON'), n(l.quantite), l.unite, n(l.pu), n(l.total)]);
+  lignes.push([], ['', 'Sous-total gros œuvre', '', '', '', '', n(d.sousTotalGO)],
+    ['', 'Sous-total général', '', '', '', '', n(d.sousTotal)],
+    ['', `Aléas (${state.options.aleas} %)`, '', '', '', '', n(d.aleas)],
+    ['', `Honoraires (${state.options.honoraires} %)`, '', '', '', '', n(d.honoraires)],
+    ['', `TVA (${state.options.tva} %)`, '', '', '', '', n(d.tva)],
+    ['', 'TOTAL', '', '', '', '', n(d.total)], [], ['Coût au m² SHON', n(d.coutM2)],
+    [], ['Note', 'Estimation d’avant-projet — validation par un ingénieur structure requise.']);
+  const csv = '\uFEFF' + lignes.map((l) => l.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(sep)).join('\r\n');
+  telecharger(`devis_${state.projet.reference || 'projet'}.csv`, csv, 'text/csv;charset=utf-8');
+  toast('Devis CSV téléchargé');
+}
+function exporterJSON() {
+  telecharger(`projet_${state.projet.reference || 'structo'}.json`, JSON.stringify({ format: 'structo-projet', version: VERSION, donnees: state, planMeta, sourceNom, sourceResume }, null, 2), 'application/json');
+  toast('Projet JSON téléchargé');
+}
+
+/* --------------------------------------------------------------- événements */
+function activerOnglet(tab) {
+  $$('.step').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  $$('.panel').forEach((p) => p.classList.toggle('active', p.id === `panel-${tab}`));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+$$('.step').forEach((b) => b.addEventListener('click', () => activerOnglet(b.dataset.tab)));
+
+$$('#vue-switch button').forEach((b) => b.addEventListener('click', () => {
+  vue = b.dataset.vue;
+  $$('#vue-switch button').forEach((x) => x.classList.toggle('active', x === b));
+  $('#plan-cadre').hidden = vue !== 'structure';
+  $('#image-cadre').hidden = vue !== 'image';
+  renderPlan();
+}));
+
+$('#select-niveau').addEventListener('change', (e) => { niveau = Number(e.target.value); renderPlan(); });
+$('#chk-colorer').addEventListener('change', renderPlan);
+$('#chk-pieces').addEventListener('change', renderPlan);
+
+// Saisie générique (chemins, prix, lots, grille)
+function lireValeur(input) {
+  if (input.type === 'checkbox') return input.checked;
+  if (input.tagName === 'SELECT' && /^-?\d+(\.\d+)?$/.test(input.value)) return Number(input.value);
+  if (input.type === 'number') {
+    const v = parseFloat(input.value);
+    if (!Number.isFinite(v)) return null;
+    return v;
+  }
+  return input.value;
+}
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.dataset.path) {
+    let v = lireValeur(t);
+    if (v === null) return;
+    if (t.dataset.path === 'geometrie.niveaux') v = Math.max(1, Math.min(12, Math.round(v)));
+    setPath(state, t.dataset.path, v);
+    if (t.dataset.path === 'geometrie.niveaux') {
+      const sel = $('#select-niveau');
+      sel.innerHTML = Array.from({ length: v }, (_, i) => `<option value="${i + 1}">${i === 0 ? 'RDC' : 'R+' + i} · niveau ${i + 1}</option>`).join('');
+      if (niveau > v) { niveau = 1; sel.value = '1'; }
+    }
+    if (t.dataset.path.startsWith('projet.')) {
+      if (t.dataset.path === 'projet.devise') {
+        $('#th-pu').textContent = `P.U. (${v})`;
+        renderLots();
+      }
+      renderEntete();
+    }
+    demanderMAJ();
+    return;
+  }
+  if (t.dataset.price) {
+    const v = parseFloat(t.value); if (Number.isFinite(v)) { state.prix[t.dataset.price] = v; demanderMAJ(); }
+    return;
+  }
+  if (t.dataset.lotPu) {
+    const v = parseFloat(t.value); const lot = state.lots.find((l) => l.id === t.dataset.lotPu);
+    if (lot && Number.isFinite(v)) { lot.pu = v; demanderMAJ(); }
+    return;
+  }
+  if (t.dataset.lotActif !== undefined) {
+    const lot = state.lots.find((l) => l.id === t.dataset.lotActif);
+    if (lot) { lot.actif = t.checked; $(`[data-lot="${lot.id}"]`).classList.toggle('off', !lot.actif); demanderMAJ(); }
+    return;
+  }
+  if (t.dataset.traveeX !== undefined || t.dataset.porteeY !== undefined) {
+    const estX = t.dataset.traveeX !== undefined;
+    const i = Number(estX ? t.dataset.traveeX : t.dataset.porteeY);
+    const v = parseFloat(t.value);
+    if (Number.isFinite(v) && v >= 0.5) {
+      (estX ? state.geometrie.traveesX : state.geometrie.porteesY)[i] = v;
+      demanderMAJ();
+    }
+    return;
+  }
+  if (t.id === 'notes-devis') { state.projet.notes = t.value; sauvegarder(); }
+});
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.type === 'checkbox' && t.dataset.path) { setPath(state, t.dataset.path, t.checked); demanderMAJ(); }
+});
+
+$('#grille-table').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-add],button[data-del]'); if (!b) return;
+  const estX = b.dataset.add === 'travee-x' || b.dataset.del === 'travee-x';
+  const cle = estX ? 'traveesX' : 'porteesY';
+  const ajout = b.dataset.add !== undefined;
+  const liste = state.geometrie[cle];
+  if (ajout && liste.length < 12) liste.push(liste[liste.length - 1] || 3.6);
+  if (!ajout && liste.length > 1) liste.pop();
+  state.geometrie.axesX = state.geometrie.traveesX.map((_, i) => String(i + 1));
+  state.geometrie.axesY = state.geometrie.porteesY.map((_, i) => String.fromCharCode(65 + i));
+  renderGrille(); recalculer();
+  toast(ajout ? 'Travée ajoutée' : 'Travée retirée');
+});
+
+$('#input-plan').addEventListener('change', async (e) => {
+  const f = e.target.files?.[0]; if (!f) return;
+  if (f.name.toLowerCase().endsWith('.dxf')) {
+    try {
+      const plan = lireDXF(await f.text());
+      if (!plan) throw new Error('Aucune grille d’axes exploitable (calques A-GRID / A-COLS attendus).');
+      state.geometrie = { ...state.geometrie, ...plan.geometrie, source: `Plan DXF « ${f.name} »` };
+      planMeta = plan.meta; sourceNom = f.name; sourceResume = plan.resume;
+      niveau = 1;
+      $('#badge-plan').textContent = 'Plan DXF importé';
+      renderStatique(); recalculer();
+      toast(`Plan importé : ${plan.resume}`);
+    } catch (err) { toast(`Import impossible : ${err.message}`, true); }
+  } else {
+    const lecteur = new FileReader();
+    lecteur.onload = () => {
+      state.projet.imagePlan = lecteur.result;
+      $('#img-plan').src = lecteur.result;
+      sourceNom = f.name; sourceResume = `Image « ${f.name} » chargée comme référence visuelle (géométrie conservée).`;
+      $('#source-nom').textContent = sourceNom;
+      vue = 'image'; $$('#vue-switch button').forEach((x) => x.classList.toggle('active', x.dataset.vue === 'image'));
+      $('#plan-cadre').hidden = true; $('#image-cadre').hidden = false;
+      renderEntete(); sauvegarder();
+      toast('Plan image affiché');
+    };
+    lecteur.readAsDataURL(f);
+  }
+  e.target.value = '';
+});
+
+$('#btn-export-json').addEventListener('click', exporterJSON);
+$('#btn-json2').addEventListener('click', exporterJSON);
+$('#btn-csv').addEventListener('click', exporterCSV);
+$('#btn-csv2').addEventListener('click', exporterCSV);
+['#btn-print', '#btn-print2', '#btn-print3'].forEach((s) => $(s).addEventListener('click', () => window.print()));
+$('#btn-import-json').addEventListener('click', () => $('#input-json').click());
+$('#input-json').addEventListener('change', async (e) => {
+  const f = e.target.files?.[0]; if (!f) return;
+  try {
+    const obj = JSON.parse(await f.text());
+    const donnees = obj.donnees || obj;
+    if (!donnees.geometrie || !donnees.prix) throw new Error('fichier de projet Structo invalide');
+    state = fusion(DEFAULTS, donnees);
+    planMeta = obj.planMeta ?? planMeta;
+    sourceNom = obj.sourceNom ?? sourceNom; sourceResume = obj.sourceResume ?? '';
+    renderStatique(); recalculer();
+    toast('Projet importé');
+  } catch (err) { toast(`Import impossible : ${err.message}`, true); }
+  e.target.value = '';
+});
+$('#btn-reset').addEventListener('click', () => {
+  if (!confirm('Revenir au projet de démonstration (Salamaua Guest House) ? Vos modifications seront perdues.')) return;
+  state = structuredClone(DEFAULTS);
+  localStorage.removeItem(CLE);
+  sourceNom = 'Salamaua_Guest_House_500m2_Archicad27.dxf';
+  chargerDemo().then(() => { renderStatique(); recalculer(); toast('Projet de démonstration restauré'); });
+});
+
+/* ------------------------------------------------------------ initialisation */
+async function chargerDemo() {
+  try {
+    const rep = await fetch('assets/plan_salamaua.dxf');
+    if (!rep.ok) throw new Error('fichier introuvable');
+    const plan = lireDXF(await rep.text());
+    if (!plan) throw new Error('analyse DXF impossible');
+    planMeta = plan.meta;
+    sourceResume = plan.resume;
+    // Sur une session neuve, on applique la géométrie réellement lue dans le plan
+    if (!sauvegarde) state.geometrie = { ...state.geometrie, ...plan.geometrie, source: `Plan DXF « ${sourceNom} »` };
+    $('#badge-plan').textContent = 'Plan DXF chargé';
+  } catch (e) {
+    console.warn('Plan de démonstration indisponible :', e);
+    sourceResume = 'Plan DXF non chargé — grille de démonstration saisie manuellement.';
+    $('#badge-plan').textContent = 'Grille manuelle';
+    $('#badge-plan').classList.remove('badge-ok');
+  }
+}
+
+renderStatique();
+recalculer();
+chargerDemo().then(() => { renderStatique(); recalculer(); });

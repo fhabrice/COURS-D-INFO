@@ -1,0 +1,139 @@
+# STRUCTO — dimensionnement & devis à partir d'un plan
+
+> Une alternative **simple** à Robot Structural Analysis pour la phase d'avant-projet :
+> on part d'un plan, on renseigne quelques données, on obtient le **dimensionnement**
+> (dalle, poutres, poteaux, semelles, ferraillages) et le **devis** estimatif.
+
+Application web **100 % locale** (HTML/CSS/JavaScript, aucun build, aucun backend, aucune donnée envoyée sur un serveur).
+Elle fonctionne hors connexion une fois les fichiers ouverts.
+
+---
+
+## 🚀 Démarrer
+
+```bash
+cd app
+python3 -m http.server 4173 --bind 0.0.0.0      # ou : npm run dev
+```
+
+Ouvrir `http://localhost:4173`. Le plan de démonstration est chargé automatiquement.
+
+> Il faut passer par un petit serveur HTTP (et non ouvrir `index.html` en `file://`)
+> pour que le navigateur puisse lire le fichier DXF avec `fetch`.
+
+---
+
+## 📐 Le projet de démonstration
+
+Les fichiers du « plan réalisé » proviennent de votre Google Drive et sont fournis dans `assets/` :
+
+| Fichier | Rôle |
+| --- | --- |
+| `assets/plan_salamaua.dxf` | plan Archicad 27 — **source de la géométrie** (lu et analysé par l'application) |
+| `assets/plan_salamaua.png` | planche architecturale RDC + R+1 (référence visuelle) |
+| proposition PDF `LK-TECH_Proposal_…pdf` | 500 m², 2 niveaux, 25 chambres, honoraires en **USD** |
+
+Ce que l'application extrait toute seule du DXF :
+
+| Donnée lue | Valeur |
+| --- | --- |
+| Axes | 8 en X (1→8) × 4 en Y (A→D) |
+| Travées | 7 × 3,60 m = 25,20 m |
+| Portées | 4,20 / 1,50 / 4,20 m = 9,90 m (coursive centrale) |
+| Surface | **249,5 m² / niveau**, 499 m² au total |
+| Niveaux | 2 · altitudes +0,450 / +3,650 → hauteur d'étage 3,20 m |
+| Poteaux | 32 de 250 × 250 mm par niveau |
+| Pièces | 25 chambres identifiées par leurs étiquettes |
+
+Résultats indicatifs obtenus avec les valeurs par défaut : dalle **15 cm**, poutres **20 × 30 cm**,
+poteaux **25 × 25 cm**, semelles jusqu'à **1,20 × 1,20 × 0,35 m**, environ **111 m³ de béton**,
+**10,4 t d'acier**, devis total ≈ **253 000 USD** (≈ 508 USD/m² SHON).
+
+---
+
+## 🧭 Utilisation en 4 écrans
+
+1. **Plan & géométrie** — le DXF est lu automatiquement. On peut importer un autre `.dxf`,
+   afficher le plan image d'origine, changer de niveau, modifier les travées/portées à la main
+   (ajout/retrait de travées), le nombre de niveaux et la hauteur d'étage.
+   La vue SVG affiche la grille, les poutres, les poteaux (survol = infobulle avec le dimensionnement)
+   et les numéros de pièces.
+2. **Hypothèses & charges** — charges, matériaux, sol, coefficients. Tout est pré-rempli,
+   tout est modifiable, tout se recalcule en direct.
+3. **Dimensionnement** — synthèse + tableaux détaillés par famille (poutres, poteaux, semelles)
+   avec le **détail du calcul** dépliable pour chaque ligne.
+4. **Devis & rapport** — prix unitaires éditables directement dans le tableau, lots complémentaires
+   activables, aléas / honoraires / TVA, quantitatifs, export **CSV**, **JSON** et **impression PDF**.
+
+💾 Le projet est sauvegardé automatiquement dans le navigateur (`localStorage`).
+`⬇ Projet JSON` / `⬆ Importer` permettent de l'échanger ou de l'archiver.
+
+---
+
+## 🧮 Moteur de calcul (`js/calculs.js`)
+
+Méthode simplifiée mais explicite, inspirée des Eurocodes 0 / 1 / 2 :
+
+| Élément | Formules |
+| --- | --- |
+| Combinaisons | ELU `qᵤ = 1,35 G + 1,5 Q` ; ELS `qₛ = G + Q` (fondations) |
+| Descente de charges | dalle bidirectionnelle : 50 % vers chaque direction ; poteaux = quarts de panneaux adjacents |
+| Dalle | `h ≥ max(Lx/30, h_min)` ; `M = qᵤ Lx²/10` ; `Aₛ = M/(0,9 d fyd)` ; `Aₛ,min = max(0,26 fctm/fyk, 0,0013)·b·d` |
+| Poutres | `h ≥ L/15` ; `K = M/(b d² fck) ≤ 0,167` ; `z = d(0,5 + √(0,25 − K/1,134))` ; `Aₛ = M/(z fyd)` ; cadres `Ø8` avec `cot θ = 2,5` ; `V_Rd,c` EC2 |
+| Poteaux | `A_c ≥ N_Ed/(0,8 fcd + 1 % fyd)` ; élancement `h/25` ; `N_Rd = 0,8 A_c fcd + Aₛ fyd` |
+| Semelles | `A ≥ N_ser/q_adm` ; `h ≥ max(0,30 ; 0,10 + (B−a)/6)` ; console `M = qᵤ c²/2` ; nappe basse 2 sens |
+| Matériaux | `fcd = 0,85 fck/1,5` ; `fyd = fyk/1,15` ; béton 25 kN/m³ |
+| Quantités | volumes béton par famille, masses d'acier calculées à partir des `Aₛ` (masse linéaire `0,00617 Ø²`), coffrages, terrassement, béton de propreté |
+
+Chaque résultat est accompagné des **lignes de calcul** (numéros intermédiaires compris)
+dans les menus « Détail du calcul » : l'outil explique ce qu'il fait au lieu d'être une boîte noire.
+
+### ⚠️ Limites — à lire absolument
+
+**Outil d'avant-projet, pas un logiciel d'exécution.** Ne sont **pas** traités :
+vent, séisme, contreventement et stabilité d'ensemble, poinçonnement, flambement au second ordre,
+flèches détaillées, tassements, durabilité / tenue au feu, joints et détails de ferraillage,
+interaction sol-structure, étude géotechnique, effets des ouvertures.
+Les prix unitaires et les lots forfaitaires sont des **estimations** à remplacer par des devis fournisseurs.
+**Un ingénieur / bureau d'études structure doit valider tout dimensionnement avant construction.**
+
+---
+
+## 📁 Structure
+
+```
+app/
+├── index.html                  interface (4 écrans)
+├── styles.css                  style + feuille d'impression PDF
+├── js/
+│   ├── calculs.js              moteur de calcul pur, sans DOM
+│   ├── dxf.js                  lecteur de plan DXF (axes, poteaux, niveaux, pièces)
+│   ├── plan.js                 rendu SVG de la grille de structure
+│   └── app.js                  état, saisie, résultats, exports
+├── assets/                     plan DXF + planche PNG du projet
+├── tests/
+│   ├── calculs.test.mjs        15 tests du moteur (dont régressions NaN / plages)
+│   ├── dxf.test.mjs            lecture du plan fourni
+│   └── ui.smoke.mjs            test d'intégration de l'interface (jsdom)
+├── scripts/
+│   ├── generer-exemples.mjs    JSON / CSV / Markdown à partir du moteur
+│   └── generer_rapport_pdf.py  rapport PDF (reportlab, optionnel)
+└── exemples/                   devis CSV + rapport MD + JSON + PDF du projet de démo
+```
+
+## ✅ Tests
+
+```bash
+npm test          # moteur de calcul + lecture DXF (15 tests, sans dépendance)
+npm install       # uniquement pour le test d'interface
+npm run smoke     # montage de l'UI, lecture DXF, saisie live, devis, exports
+npm run exemples  # régénère les livrables d'exemple (JSON, CSV, Markdown)
+python3 scripts/generer_rapport_pdf.py   # puis : exemples/rapport_salamaua.pdf
+```
+
+## 🔧 Importer son propre plan DXF
+
+Le lecteur cherche les calques `A-GRID` (lignes d'axes + repères), `A-COLS` (poteaux),
+`A-WALL-EXT` et `A-TEXT` (titres de niveaux `… FLOOR PLAN … +3.650 … 249.5 m2`, étiquettes `G-01`…).
+Unités attendues : **millimètres**. Si le plan n'utilise pas ces calques, la grille reste
+modifiable manuellement dans l'écran 01 — le calcul fonctionne quand même.

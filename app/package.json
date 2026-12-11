@@ -1,0 +1,16 @@
+{
+  "name": "structo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Structo — dimensionnement & devis béton armé à partir d'un plan (avant-projet)",
+  "scripts": {
+    "dev": "python3 -m http.server 4173 --bind 0.0.0.0",
+    "test": "node --test tests/*.test.mjs",
+    "smoke": "node tests/ui.smoke.mjs",
+    "exemples": "node scripts/generer-exemples.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^26.0.0"
+  }
+}
