@@ -61,6 +61,7 @@
       <div class="topbar-actions no-print">
         <button class="btn" id="btn-export-json" title="Télécharger le projet complet">⬇ Projet JSON</button>
         <button class="btn" id="btn-import-json" title="Ouvrir un projet enregistré">⬆ Importer</button>
+        <button class="btn" id="btn-note" title="Note de calcul détaillée (hypothèses, formules, vérifications) — export PDF via l'impression">📒 Note de calcul</button>
         <button class="btn btn-primary" id="btn-print">🖨 Rapport / PDF</button>
       </div>
     </header>
@@ -265,6 +266,17 @@
       <span>Données du plan : LK-TECH · Salamaua Guest House · réf. LKT-SGH-2026</span>
     </footer>
   </main>
+</div>
+
+<!-- ============================================ note de calcul (impression) -->
+<div id="note-overlay" hidden>
+  <div class="note-bar no-print">
+    <strong>📒 Note de calcul détaillée</strong>
+    <span class="hint">Pour un fichier PDF : « Imprimer / Enregistrer » → destination <b>« Enregistrer au format PDF »</b></span>
+    <button class="btn btn-primary btn-small" id="btn-note-print">🖨 Imprimer / Enregistrer en PDF</button>
+    <button class="btn btn-small" id="btn-note-close">✕ Fermer</button>
+  </div>
+  <article id="note-contenu" class="note-doc"></article>
 </div>
 
 <div id="toast" class="toast" role="status"></div>

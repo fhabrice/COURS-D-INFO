@@ -227,6 +227,36 @@ textarea{resize:vertical;font-weight:400;line-height:1.5}
 .diag-legend .c-m{color:#1d4f96}
 .diag-legend .c-t{color:#c26a12}
 .diag-legend .c-r{color:#1e9e6a}
+/* --- note de calcul détaillée --- */
+#note-overlay{position:fixed;inset:0;z-index:60;background:#dde4ec;overflow:auto;padding:20px 16px 60px}
+#note-overlay[hidden]{display:none}
+.note-bar{position:sticky;top:0;z-index:2;max-width:940px;margin:0 auto 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;box-shadow:0 4px 14px rgba(16,42,67,.12)}
+.note-bar strong{color:var(--navy)}
+.note-bar .hint{flex:1;font-size:11.5px;color:var(--muted);min-width:220px}
+.note-doc{max-width:940px;margin:0 auto;background:#fff;padding:34px 44px 46px;border-radius:10px;box-shadow:0 8px 30px rgba(16,42,67,.15);font-size:12.5px;line-height:1.55;color:#22384d}
+.note-doc h1{font-size:20px;margin:0 0 6px;color:var(--navy)}
+.note-meta{font-size:11.5px;color:#5b7089;border-bottom:2px solid var(--navy);padding-bottom:10px;margin-bottom:6px}
+.note-sec h2{font-size:14.5px;color:var(--blue-dark);border-bottom:1px solid var(--line);padding-bottom:4px;margin:20px 0 8px;break-after:avoid}
+.note-sec h3{font-size:12.5px;margin:14px 0 4px;color:var(--navy-2);break-after:avoid}
+.note-table{width:100%;border-collapse:collapse;font-size:11.5px;margin:6px 0 10px;break-inside:avoid}
+.note-table th,.note-table td{border:1px solid #cfd9e4;padding:4px 7px;text-align:left;vertical-align:top}
+.note-table th{background:#eef3f9;font-weight:700}
+.note-table td.num,.note-table th.num{text-align:right;white-space:nowrap}
+.note-table code{background:#eef3f9;border-radius:4px;padding:1px 5px;font-weight:700;font-size:11px}
+.note-calc{margin:4px 0 10px 20px;padding:0;font-size:11.5px;color:#3a4f63}
+.note-calc li{margin:3px 0}
+.note-small{font-size:11px;color:#5b7089;margin:6px 0}
+.note-verdict{display:inline-block;padding:1px 9px;border-radius:99px;font-size:10.5px;font-weight:700}
+.note-verdict.ok{background:#e3f6ed;color:#157a52;border:1px solid #a8e0c6}
+.note-verdict.warn{background:#fdf1dc;color:#a46a10;border:1px solid #f0d49a}
+.note-sign{display:flex;gap:30px;margin-top:30px}
+.note-sign div{flex:1;border-top:1px dashed #94a3b8;padding-top:6px;font-size:11px;color:#5b7089;text-align:center}
+@media print{
+  body.note-open .app{display:none !important}
+  body.note-open #note-overlay{position:static;display:block;background:#fff;padding:0;overflow:visible}
+  body.note-open .note-bar{display:none !important}
+  .note-doc{box-shadow:none;max-width:none;padding:0;border-radius:0;font-size:10pt}
+}
 
 /* ------------------------------------------------------------ grille table */
 .grille-ligne{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
