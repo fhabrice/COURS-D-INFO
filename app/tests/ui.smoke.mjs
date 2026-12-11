@@ -49,6 +49,28 @@ assert.ok(svg, 'le SVG du plan doit être présent');
 assert.match(svg.textContent, /NIVEAU 1/);
 assert.ok($$('#plan-cadre svg g > title').length >= 21, 'panneaux, poutres et poteaux avec infobulles');
 
+// 2bis. Vue 3D isométrique (pivot par glisser, infobulles, retour grille)
+$('#vue-switch button[data-vue="3d"]').click();
+assert.equal($('#cadre-3d').hidden, false, 'cadre 3D affiché');
+assert.equal($('#plan-cadre').hidden, true, 'plan masqué en 3D');
+const svg3d = $('#scene3d svg');
+assert.ok(svg3d, 'SVG 3D présent');
+const nbPoly3d = $$('#scene3d polygon').length;
+assert.ok(nbPoly3d >= 200, `polygones 3D (${nbPoly3d})`);
+assert.match($('#stats3d').textContent, /poteaux/);
+assert.match($('#scene3d').innerHTML, /<title>/, 'infobulles 3D');
+$('#scene3d').dispatchEvent(new window.MouseEvent('pointerdown', { clientX: 200, clientY: 150 }));
+window.dispatchEvent(new window.MouseEvent('pointermove', { clientX: 270, clientY: 130 }));
+await new Promise((r) => setTimeout(r, 40)); // rendu différé (rAF)
+assert.equal(erreurs.length, 0, `erreurs après rotation 3D : ${erreurs.join(' | ')}`);
+window.dispatchEvent(new window.MouseEvent('pointerup', {}));
+$('#btn-reset-3d').click();
+assert.match($('#scene3d').innerHTML, /<svg/, 'recentrage OK');
+$('#vue-switch button[data-vue="structure"]').click();
+assert.equal($('#plan-cadre').hidden, false, 'retour à la grille');
+assert.equal($('#cadre-3d').hidden, true);
+assert.equal(erreurs.length, 0, `erreurs après aller-retour 3D : ${erreurs.join(' | ')}`);
+
 // 3. Résultats de dimensionnement
 assert.match($('#resume-dim').textContent, /15 cm/);
 assert.match($('#detail-dim').textContent, /Poteau/);

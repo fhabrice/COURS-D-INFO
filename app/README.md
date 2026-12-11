@@ -86,7 +86,10 @@ poteaux **25 × 25 cm**, semelles jusqu'à **1,20 × 1,20 × 0,35 m**, environ *
    afficher le plan image d'origine, changer de niveau, modifier les travées/portées à la main
    (ajout/retrait de travées), le nombre de niveaux et la hauteur d'étage.
    La vue SVG affiche la grille, les poutres, les poteaux (survol = infobulle avec le dimensionnement)
-   et les numéros de pièces.
+   et les numéros de pièces. Le sélecteur propose aussi le **plan d'origine** et une
+   **Vue 3D isométrique** : bâtiment complet (semelles, poteaux, poutres, dalles),
+   **glisser pour pivoter** (azimut + élévation), bouton ↺ recentrer, infobulle par élément,
+   plancher bas translucide pour garder les semelles visibles.
 2. **Hypothèses & charges** — **choix de la norme (Eurocode 2 ⇄ BAEL 91)**, puis charges,
    matériaux, sol, coefficients. Tout est pré-rempli, tout est modifiable,
    tout se recalcule en direct.
@@ -164,6 +167,7 @@ app/
 │   ├── calculs.js              moteur de calcul pur, sans DOM (EC2 + BAEL)
 │   ├── dxf.js                  lecteur de plan DXF (axes, poteaux, niveaux, pièces)
 │   ├── plan.js                 rendu SVG de la grille de structure
+│   ├── visu3d.js               vue 3D isométrique (caméra, boîtes, peintre SVG)
 │   └── app.js                  état, saisie, résultats, exports, bascule de norme
 ├── desktop/main.mjs            fenêtre Electron + serveur local (application PC)
 ├── build/                      icônes (png/ico) et licence de l'installateur
@@ -171,6 +175,7 @@ app/
 ├── tests/
 │   ├── calculs.test.mjs        16 tests du moteur (régressions NaN, normes EC2/BAEL, flèche L/250)
 │   ├── dxf.test.mjs            8 tests : plan de démo + DXF synthétiques (calques FR, unités, MTEXT, INSERT, échec)
+│   ├── visu3d.test.mjs         4 tests : caméra orthonormée, projection, boîtes, rendu SVG
 │   └── ui.smoke.mjs            test d'intégration de l'interface (jsdom)
 ├── scripts/
 │   ├── generer-exemples.mjs    JSON / CSV / Markdown à partir du moteur
@@ -181,7 +186,7 @@ app/
 ## ✅ Tests
 
 ```bash
-npm test          # moteur de calcul + lecture DXF (24 tests, sans dépendance)
+npm test          # moteur + lecture DXF + vue 3D (28 tests, sans dépendance)
 npm install       # uniquement pour le test d'interface
 npm run smoke     # montage de l'UI, lecture DXF, saisie live, devis, exports
 npm run exemples  # régénère les livrables d'exemple (JSON, CSV, Markdown)

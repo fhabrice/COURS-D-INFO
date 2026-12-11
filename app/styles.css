@@ -210,6 +210,12 @@ textarea{resize:vertical;font-weight:400;line-height:1.5}
 .plan-cadre svg{display:block;width:100%;height:auto}
 #image-cadre{max-height:620px}
 #image-cadre img{display:block;width:100%;height:auto}
+/* --- vue 3D --- */
+#scene3d{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#scene3d:active{cursor:grabbing}
+#scene3d svg{display:block;width:100%;height:auto;border-radius:8px}
+.legend-3d{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.legend-3d i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;border:1px solid rgba(18,38,58,.35)}
 
 /* ------------------------------------------------------------ grille table */
 .grille-ligne{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
@@ -330,6 +336,7 @@ details[open] summary::before{content:"▾ "}
   .plan-cadre{border:0;padding:0;max-height:none;overflow:visible}
   .plan-cadre[hidden]{display:block !important}
   #image-cadre,#image-cadre[hidden]{display:none !important}
+  #cadre-3d,#cadre-3d[hidden]{display:none !important}
   .print-only{display:block;font-size:9pt;color:#444;margin-top:8pt;white-space:pre-wrap}
   input,select,textarea{border:0 !important;background:transparent !important;box-shadow:none !important;padding:0 !important;font-size:inherit}
   #notes-devis{display:none !important}
