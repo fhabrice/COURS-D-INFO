@@ -95,6 +95,26 @@ $('#chk-semelles').checked = false;
 $('#chk-semelles').dispatchEvent(new window.Event('change'));
 assert.equal(erreurs.length, 0, `erreurs après plan de fondations : ${erreurs.join(' | ')}`);
 
+// 3ter. Presets d'usage, combinaisons ELU/ELS et diagrammes M/T
+$('#usage-presets button[data-usage="commerce"]').click();
+assert.equal($('[data-path="charges.exploitation"]').value, '4', 'preset commerce → Q exploitation = 4');
+assert.ok($('#usage-presets button[data-usage="commerce"]').classList.contains('active'), 'preset actif');
+assert.equal(erreurs.length, 0, `erreurs après preset : ${erreurs.join(' | ')}`);
+assert.match($('#table-combos').textContent, /ELU fondamentale/);
+assert.match($('#table-combos').textContent, /ELS quasi-permanent/);
+assert.match($('#table-combos').textContent, /1,35/, 'γG en décimale française');
+assert.match($('#table-combos').textContent, /G \+ 0,3·Q/, 'formule quasi-permanente');
+const figs = $$('#detail-dim .diagramme');
+assert.ok(figs.length >= 2, `diagrammes M/T affichés (${figs.length})`);
+assert.match($('#detail-dim').textContent, /R appui/, 'réaction d’appui par famille');
+assert.match($('#detail-dim').textContent, /Réaction ELS/, 'colonne réaction par poteau');
+// saisie manuelle : le preset se désactive
+const inpExp = $('[data-path="charges.exploitation"]');
+inpExp.value = '2';
+inpExp.dispatchEvent(new window.Event('input', { bubbles: true }));
+assert.ok(!$('#usage-presets button[data-usage="commerce"]').classList.contains('active'), 'saisie manuelle → preset désactivé');
+assert.equal(erreurs.length, 0, `erreurs après combos/diagrammes : ${erreurs.join(' | ')}`);
+
 // 4. Devis complet, sans valeur « — »
 assert.match($('#resume-devis').textContent, /USD/);
 assert.ok($$('#table-devis [data-total]').every((e) => e.textContent !== '—'));

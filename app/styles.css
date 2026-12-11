@@ -216,6 +216,17 @@ textarea{resize:vertical;font-weight:400;line-height:1.5}
 #scene3d svg{display:block;width:100%;height:auto;border-radius:8px}
 .legend-3d{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--muted)}
 .legend-3d i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;border:1px solid rgba(18,38,58,.35)}
+/* --- presets d'usage + combinaisons + diagrammes M/T --- */
+#usage-presets button.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 3px 8px rgba(44,110,203,.25)}
+#usage-presets button{transition:all .15s}
+#table-combos code{background:#eef3f9;border-radius:5px;padding:2px 6px;font-size:11.5px;font-weight:700;color:var(--blue-dark)}
+.diagrammes{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:14px}
+.diagramme{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 10px 7px}
+.diagramme figcaption{font-size:11.5px;font-weight:700;color:var(--blue-dark);margin-bottom:6px}
+.diag-legend{display:flex;justify-content:space-between;gap:6px;font-size:11px;font-weight:600;margin-top:4px;flex-wrap:wrap}
+.diag-legend .c-m{color:#1d4f96}
+.diag-legend .c-t{color:#c26a12}
+.diag-legend .c-r{color:#1e9e6a}
 
 /* ------------------------------------------------------------ grille table */
 .grille-ligne{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
