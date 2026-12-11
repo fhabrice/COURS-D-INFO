@@ -4,6 +4,7 @@
 import { DEFAULTS, VERSION, calculer, geometrie, arrondi, CLASSES, ACIERS, valeurProche } from './calculs.js';
 import { lireDXF } from './dxf.js';
 import { renduPlanSVG } from './plan.js';
+import { boitesProjet, renduSVG3D, DEG } from './visu3d.js';
 
 const CLE = 'structo-projet-v1';
 const $ = (s, r = document) => r.querySelector(s);
@@ -212,6 +213,45 @@ function renderPlan() {
     semelles: $('#chk-semelles').checked, planMeta,
   });
 }
+
+/* -------------------------------------------------------------------- 3D */
+let theta3d = Math.PI / 4;   // azimut (rad)
+let elev3d = 28 * DEG;       // élévation (rad)
+let drag3d = null;
+let maj3dPrevue = false;
+
+function render3D() {
+  if (vue !== '3d') return;
+  const boites = boitesProjet(state, resultats);
+  $('#scene3d').innerHTML = renduSVG3D(boites, { theta: theta3d, elev: elev3d });
+  const g = resultats.geo;
+  const nSem = resultats.semelles.reduce((s, x) => s + x.nombre, 0);
+  const haut = (resultats.quantites.nDalles - 1) * state.geometrie.hauteurEtage + resultats.dalle.h;
+  $('#stats3d').textContent = `${g.nPoteaux} poteaux · ${g.nPoutresNiveau} travées × ${state.geometrie.niveaux} niv. · ${resultats.quantites.nDalles} dalles · ${nSem} semelles · hauteur ${f2(haut)} m`;
+}
+
+function planifier3D() {
+  if (maj3dPrevue) return;
+  maj3dPrevue = true;
+  requestAnimationFrame(() => { maj3dPrevue = false; render3D(); });
+}
+
+$('#scene3d').addEventListener('pointerdown', (e) => {
+  drag3d = { x: e.clientX, y: e.clientY, t: theta3d, el: elev3d / DEG };
+  e.preventDefault();
+});
+window.addEventListener('pointermove', (e) => {
+  if (!drag3d) return;
+  theta3d = drag3d.t + (e.clientX - drag3d.x) * 0.008;
+  elev3d = Math.max(8, Math.min(80, drag3d.el - (e.clientY - drag3d.y) * 0.25)) * DEG;
+  planifier3D();
+});
+window.addEventListener('pointerup', () => { drag3d = null; });
+$('#btn-reset-3d').addEventListener('click', () => {
+  theta3d = Math.PI / 4;
+  elev3d = 28 * DEG;
+  render3D();
+});
 
 /* -------------------------------------------------------------------- KPI */
 function renderEntete() {
@@ -439,6 +479,7 @@ function recalculer() {
     renderEntete();
     majGrilleResult();
     renderPlan();
+    render3D();
     renderDimensionnement();
     renderResumeDevis();
     majTableDevis();
@@ -523,7 +564,9 @@ $$('#vue-switch button').forEach((b) => b.addEventListener('click', () => {
   $$('#vue-switch button').forEach((x) => x.classList.toggle('active', x === b));
   $('#plan-cadre').hidden = vue !== 'structure';
   $('#image-cadre').hidden = vue !== 'image';
+  $('#cadre-3d').hidden = vue !== '3d';
   renderPlan();
+  render3D();
 }));
 
 $('#select-niveau').addEventListener('change', (e) => { niveau = Number(e.target.value); renderPlan(); });

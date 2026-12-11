@@ -108,6 +108,7 @@
               <div class="segmented no-print" id="vue-switch">
                 <button class="active" data-vue="structure">Grille BA</button>
                 <button data-vue="image">Plan d'origine</button>
+                <button data-vue="3d">Vue 3D</button>
               </div>
             </div>
             <div class="vue-outils no-print">
@@ -118,6 +119,15 @@
             </div>
             <div class="plan-cadre" id="plan-cadre"></div>
             <div class="plan-cadre" id="image-cadre" hidden><img id="img-plan" src="assets/plan_salamaua.png" alt="Plan architectural d'origine"></div>
+            <div class="plan-cadre cadre-3d" id="cadre-3d" hidden>
+              <div class="vue-outils no-print">
+                <span class="badge">🖱 glisser pour pivoter · molette non</span>
+                <button type="button" class="btn btn-small" id="btn-reset-3d">↺ Recentrer</button>
+                <span class="legend-3d"><i style="background:#e8a33d"></i> Semelles <i style="background:#17324f"></i> Poteaux <i style="background:#3f7cc0"></i> Poutres X <i style="background:#22527f"></i> Poutres Y <i style="background:#c7d3e2"></i> Dalles</span>
+              </div>
+              <div id="scene3d"></div>
+              <div id="stats3d" class="grille-result"></div>
+            </div>
             <p class="hint">Survolez un poteau ou une poutre pour voir son dimensionnement. Les couleurs indiquent le taux d'utilisation (vert &lt; 50 %, orange &lt; 80 %, rouge &gt; 80 %).</p>
           </div>
         </div>
