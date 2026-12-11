@@ -225,4 +225,27 @@ await new Promise((r) => setTimeout(r, 80));
 assert.match($('#detail-dim').textContent, /sol C \(S = 1,5\)/, 'sol tendre appliqué');
 assert.equal(erreurs.length, 0, `erreurs après vent/séisme : ${erreurs.join(' | ')}`);
 
-console.log('✓ Interface : montage, lecture DXF, SVG, dimensionnement, devis, saisie live, onglets, lots, nom du projet, norme EC2⇄BAEL, import/diagnostic, démo ⇄ vierge, vent/séisme');
+// 9. Note de calcul détaillée (impression → PDF)
+$('#btn-note').click();
+assert.equal($('#note-overlay').hidden, false, 'note affichée');
+assert.ok(document.body.classList.contains('note-open'), 'mode note actif');
+const note = $('#note-contenu').textContent;
+assert.match(note, /Note de calcul — Salamaua/, 'titre + nom du projet');
+assert.match(note, /Hypothèses de calcul/);
+assert.match(note, /Bloc de compression/, 'détail du calcul de dalle');
+assert.match(note, /ELU fondamentale/, 'combinaisons incluses');
+assert.match(note, /Flèche ELS/, 'flèche des poutres incluse');
+assert.match(note, /V_Ed/, 'vent/séisme inclus');
+assert.match(note, /Réaction ELS/, 'réactions des poteaux incluses');
+assert.match(note, /TOTAL GÉNÉRAL/, 'devis inclus');
+assert.match(note, /ingénieur structure/, 'mention de validation');
+assert.match(note, /Structo v/, 'version du générateur');
+assert.ok($('#note-contenu').querySelectorAll('.note-table').length >= 10, 'tableaux de la note');
+assert.ok($('#note-contenu').querySelectorAll('ol li').length >= 40, 'étapes de calcul détaillées');
+assert.equal(erreurs.length, 0, `erreurs note : ${erreurs.join(' | ')}`);
+$('#btn-note-close').click();
+assert.equal($('#note-overlay').hidden, true, 'note fermée');
+assert.ok(!document.body.classList.contains('note-open'));
+assert.equal(erreurs.length, 0, `erreurs après fermeture note : ${erreurs.join(' | ')}`);
+
+console.log('✓ Interface : montage, lecture DXF, SVG, dimensionnement, devis, saisie live, onglets, lots, nom du projet, norme EC2⇄BAEL, import/diagnostic, démo ⇄ vierge, vent/séisme, note de calcul');

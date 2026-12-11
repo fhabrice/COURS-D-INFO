@@ -107,6 +107,11 @@ poteaux **25 × 25 cm**, semelles jusqu'à **1,20 × 1,20 × 0,35 m**, environ *
    (`T₁`, `S_d`, `V_Ed`) avec taux d'utilisation du poids et verdict.
 4. **Devis & rapport** — prix unitaires éditables directement dans le tableau, lots complémentaires
    activables, aléas / honoraires / TVA, quantitatifs, export **CSV**, **JSON** et **impression PDF**.
+   Le bouton **📒 Note de calcul** ouvre la **note de calcul détaillée** : hypothèses (géométrie,
+   charges, combinaisons, matériaux, sol, vent/séisme), chaque élément avec ses **étapes de calcul
+   numérotées** (dalle, poutres, poteaux, semelles — formules et valeurs intermédiaires),
+   vérifications flèche/η/vent/séisme avec verdicts, quantités, devis complet et mention de
+   validation — **« Imprimer / Enregistrer en PDF »** produit le fichier PDF (Échap ferme).
 
 💾 Le projet est sauvegardé automatiquement dans le navigateur (`localStorage`).
 `⬇ Projet JSON` / `⬆ Importer` permettent de l'échanger ou de l'archiver.

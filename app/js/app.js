@@ -1,7 +1,7 @@
 /* ============================================================================
    STRUCTO — Interface utilisateur
    ========================================================================== */
-import { DEFAULTS, VERSION, calculer, geometrie, arrondi, CLASSES, ACIERS, valeurProche, combinaisons } from './calculs.js';
+import { DEFAULTS, VERSION, calculer, geometrie, arrondi, CLASSES, ACIERS, valeurProche, combinaisons, resistances } from './calculs.js';
 import { lireDXF } from './dxf.js';
 import { renduPlanSVG } from './plan.js';
 import { boitesProjet, renduSVG3D, DEG } from './visu3d.js';
@@ -854,6 +854,150 @@ if (zoneDepot) {
 }
 document.addEventListener('dragover', (e) => e.preventDefault());
 document.addEventListener('drop', (e) => e.preventDefault());
+
+/* ------------------------------------------------ note de calcul (PDF) */
+/** Génère la note de calcul détaillée (HTML imprimable → PDF via le navigateur). */
+function genererNote() {
+  const d = state, r = resultats, g = r.geo, q = r.quantites, dev = r.devis;
+  const R = resistances(d.materiaux, d.norme);
+  const normeLong = d.norme === 'BAEL' ? 'BAEL 91' : 'Eurocode 2';
+  const usageLabel = PRESETS.find((p) => p.k === d.charges.usage)?.l ?? 'Personnalisé';
+  const dateFr = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+  const sec = (n, titre, corps) => `<section class="note-sec"><h2>${n}. ${titre}</h2>${corps}</section>`;
+  const tr = (cells, nums = []) => `<tr>${cells.map((c, i) => `<td${nums.includes(i) ? ' class="num"' : ''}>${c}</td>`).join('')}</tr>`;
+  const tbl = (heads, rows, nums = []) => `<table class="note-table"><thead><tr>${heads.map((h, i) => `<th${nums.includes(i) ? ' class="num"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  const ol = (lignes) => `<ol class="note-calc">${lignes.map((l) => `<li>${esc(l)}</li>`).join('')}</ol>`;
+  const verdictTxt = (v) => v === 'ok' ? '<span class="note-verdict ok">✓ OK</span>' : v === 'limite' ? '<span class="note-verdict warn">⚠ limite</span>' : '<span class="note-verdict warn">⚠ à renforcer</span>';
+
+  // ---- 1. hypothèses ------------------------------------------------------
+  const hGeo = tbl(['Paramètre', 'Valeur'], [
+    tr(['Travées (sens X)', `${d.geometrie.traveesX.map((v) => f2(v)).join(' + ')} = <strong>${f2(g.longueur)} m</strong>`]),
+    tr(['Portées (sens Y)', `${d.geometrie.porteesY.map((v) => f2(v)).join(' + ')} = <strong>${f2(g.largeur)} m</strong>`]),
+    tr(['Niveaux × hauteur d’étage', `${d.geometrie.niveaux} × ${f2(d.geometrie.hauteurEtage)} m${d.geometrie.dalleToiture ? ' + dalle de toiture' : ''}`]),
+    tr(['Surface / niveau — SHON', `${f1(g.surface)} m² — ${f1(g.surfaceTotale)} m²`]),
+    tr(['Poteaux / poutres', `${g.nPoteaux} poteaux — ${g.nPoutresNiveau} travées par niveau`]),
+    tr(['Source du plan', esc(sourceNom)]),
+  ]);
+  const hCharges = tbl(['Charge', 'Symbole', 'Valeur'], [
+    tr(['Finitions / chape', 'G_fin', `${f2(d.charges.finitions)} kN/m²`]),
+    tr(['Cloisons (équivalent)', 'G_cl', `${f2(d.charges.cloisons)} kN/m²`]),
+    tr([`Exploitation (${usageLabel})`, 'Q', `${f2(d.charges.exploitation)} kN/m²`]),
+    tr(['Circulation / coursive', 'Q_c', `${f2(d.charges.circulation)} kN/m²`]),
+    tr(['Toiture — permanent / entretien', 'G_t / Q_t', `${f2(d.charges.toitureG)} / ${f2(d.charges.toitureQ)} kN/m²`]),
+    tr(['Façade (périphérie)', 'g_f', `${f2(d.charges.facade)} kN/ml`]),
+    tr(['Dalle courante — permanent / exploitation', 'G / Q', `${f2(r.dalle.G)} / ${f2(r.dalle.Q)} kN/m²`]),
+    tr(['Dalle courante — ELU / ELS', 'qᵤ / qₛ', `${f2(r.dalle.qu)} / ${f2(r.dalle.qs)} kN/m²`]),
+  ], [2]);
+  const hComb = tbl(['Combinaison', 'Formule', 'Résultat', 'Usage'],
+    combinaisons(d.charges, r.dalle).map((c) => tr([esc(c.nom), `<code>${esc(c.formule)}</code>`, `<strong>${f2(c.valeur)} kN/m²</strong>`, esc(c.usage)])), [2]);
+  const hMat = tbl(['Paramètre', 'Valeur'], [
+    tr(['Norme de calcul', `<strong>${normeLong}</strong>`]),
+    tr(['Béton', `fck = ${d.materiaux.fck} MPa → fcd = ${arrondi(R.fcd, 2)} MPa ; fctm = ${arrondi(R.fctm, 2)} MPa ; λ = ${R.lambda}, η = ${arrondi(R.eta, 2)}`]),
+    tr(['Acier d’armature', `fyk = ${d.materiaux.fyk} MPa → fyd = ${arrondi(R.fyd, 1)} MPa`]),
+    tr(['Enrobage / densité béton', `${d.materiaux.enrobage} mm — ${d.materiaux.densiteBeton} kN/m³`]),
+    tr(['Sol (portance / assise / propreté)', `${d.sol.portance} kPa — ${f2(d.sol.profondeur)} m — ${Math.round(d.sol.proprete * 100)} cm`]),
+    tr(['Vent & séisme', `v_b = ${d.horizontal.vb} m/s (EC1) — a_g = ${f1(d.horizontal.ag)} m/s², sol EC8 ${d.horizontal.sol} (EC8)`]),
+  ]);
+
+  // ---- 2. dalle -----------------------------------------------------------
+  const hDalle = tbl(['Élément', 'Valeur'], [
+    tr(['Épaisseur — longueur de calcul', `<strong>${Math.round(r.dalle.h * 100)} cm</strong> — Lx = ${f2(r.dalle.Lx)} m (h min Lx/30 = ${f2(r.dalle.hFlexion)} m)`]),
+    tr(['Ferraillage', `${esc(r.dalle.treillis.texte)} — Aₛ = ${nf(r.dalle.as, 0)} mm²/ml (min ${nf(r.dalle.asMin, 0)}) — ${f1(r.dalle.kgM2)} kg/m²`]),
+  ]);
+
+  // ---- 3. poutres ---------------------------------------------------------
+  const hPoutres = r.poutres.map((p) => `<h3>File ${esc(p.direction)} · portée ${f2(p.portee)} m · ${p.nombre} éléments / niveau · ${esc(p.texteSection)}</h3>` +
+    tbl(['q (kN/ml)', 'M (kNm)', 'V (kN)', 'Section', 'Armature', 'Cadres', 'V/V_Rd,s', 'Flèche δ / L/250'],
+      [tr([f2(p.q), f1(p.M), f1(p.V), `<strong>${esc(p.texteSection)}</strong>`, `${esc(p.section.barres.texte)} (${nf(p.section.as, 0)} mm²)`,
+        esc(p.section.cadre.texte), `${nf(p.section.utilisation * 100, 0)} %`, `${f1(p.fleche)} / ${f1(p.flecheLimite)} mm`],
+      [0, 1, 2, 7])], [0, 1, 2, 7]) + ol(p.methode)).join('');
+
+  // ---- 4. poteaux ---------------------------------------------------------
+  const hPoteaux = r.poteaux.map((p) => `<h3>${esc(p.type)} · ${p.nombre} poteaux (${esc(p.sectionTexte)}) — repères ${esc(p.positions.slice(0, 8).join(', '))}${p.positions.length > 8 ? '…' : ''}</h3>` +
+    tbl(['N_Ed (kN)', 'Réaction ELS (kN)', 'N_Rd (kN)', 'Taux', 'Armature', 'Cadres'],
+      [tr([nf(p.nEd, 0), nf(p.nS, 0), nf(p.nRd, 0), `${nf(p.utilisation * 100, 0)} %`, `${esc(p.barres.texte)} (${nf(p.asFourni, 0)} mm²)`, esc(p.cadres)], [0, 1, 2, 3])],
+      [0, 1, 2, 3]) + ol(p.methode)).join('');
+
+  // ---- 5. semelles --------------------------------------------------------
+  const hSemelles = r.semelles.map((s) => `<h3>Semelles ${esc(s.type)} · ${s.nombre} unités — ${esc(s.sectionTexte)}</h3>` +
+    tbl(['N_ser (kN)', 'A req. (m²)', 'σ sol (kPa)', 'Ferraillage', 'Contrôle'],
+      [tr([nf(s.nSer, 0), f2(s.aireReq), `${f1(s.contrainte)} / ${d.sol.portance}`, esc(s.treillis.texte),
+        s.risqueChevauchement ? '⚠ chevauchement → radier à étudier' : '✓ espacement OK'], [0, 1, 2])], [0, 1, 2]) + ol(s.methode)).join('');
+
+  // ---- 6. charges horizontales -------------------------------------------
+  const hHoriz = `<h3>🌬 Vent — EC1 (méthode simplifiée)</h3>` +
+    tbl(['Entrée / résultat', 'Valeur'], [
+      tr(['v_b — c_e — q_p', `${r.horizontal.vent.vb} m/s — ${f2(r.horizontal.vent.ce)} — <strong>${f1(r.horizontal.vent.qp)} kN/m²</strong>`]),
+      tr(['H_v — M_v — taux du poids', `<strong>${nf(r.horizontal.vent.hv, 0)} kN</strong> — ${nf(r.horizontal.vent.mv, 0)} kNm — ${f1(r.horizontal.vent.ratio * 100)} % ${verdictTxt(r.horizontal.vent.verdict)}`]),
+    ], [1]) + ol(r.horizontal.vent.methode) +
+    `<h3>🌋 Séisme — EC8 (statique équivalent)</h3>` +
+    tbl(['Entrée / résultat', 'Valeur'], [
+      tr(['a_g — sol — T₁', `${f1(r.horizontal.seisme.ag)} m/s² — ${esc(r.horizontal.seisme.sol)} (S = ${f1(r.horizontal.seisme.S)}) — T₁ = ${f2(r.horizontal.seisme.t1)} s`]),
+      tr(['S_e — S_d — V_Ed — taux', `${f2(r.horizontal.seisme.se)} — ${f2(r.horizontal.seisme.sd)} m/s² — <strong>${nf(r.horizontal.seisme.ved, 0)} kN</strong> — ${f1(r.horizontal.seisme.ratio * 100)} % ${verdictTxt(r.horizontal.seisme.verdict)}`]),
+    ], [1]) + ol(r.horizontal.seisme.methode) +
+    `<p class="note-small">Poids permanent de référence W = ${nf(r.horizontal.poids, 0)} kN (G · SHON + façades).</p>`;
+
+  // ---- 7. quantités -------------------------------------------------------
+  const hQuant = tbl(['Poste', 'Dalles', 'Poutres', 'Poteaux', 'Semelles', 'Total'], [
+    tr(['Béton (m³)', f1(q.betonDalles), f1(q.betonPoutres), f1(q.betonPoteaux), f1(q.betonSemelles), `<strong>${f1(q.betonTotal)}</strong>`], [1, 2, 3, 4, 5]),
+    tr(['Acier (kg)', nf(q.acierDalles, 0), nf(q.acierPoutres, 0), nf(q.acierPoteaux, 0), nf(q.acierSemelles, 0), `<strong>${nf(q.acierTotal, 0)}</strong>`], [1, 2, 3, 4, 5]),
+    tr(['Coffrage (m²)', f1(q.coffrageDalles), f1(q.coffragePoutres), f1(q.coffragePoteaux), f1(q.coffrageSemelles), `<strong>${f1(q.coffrageTotal)}</strong>`], [1, 2, 3, 4, 5]),
+    tr(['Terrassement (m³)', '—', '—', '—', f1(q.terrassement), `<strong>${f1(q.terrassement)}</strong>`], [1, 2, 3, 4, 5]),
+    tr(['Ratios', `${f2(q.betonParM2)} m³/m² SHON`, `${f2(q.acierParM2)} kg/m²`, '—', '—', `Béton ${f1(q.betonTotal)} m³ · acier ${f1(q.acierTotal / 1000)} t`], []),
+  ]);
+
+  // ---- 8. devis -----------------------------------------------------------
+  const lignesDevis = dev.lignes.map((l) => tr([
+    `<strong>${esc(l.poste)}</strong><br><small>${esc(l.detail)}</small>`,
+    `${f1(l.quantite)} ${l.unite}`, moneyPu(l.pu), `<strong>${money(l.total)}</strong>`], [1, 2, 3]));
+  const lotsDevis = dev.complementaires.map((l) => tr([
+    esc(l.poste), `${f1(l.quantite)} ${l.unite}`, moneyPu(l.pu), `<strong>${money(l.total)}</strong>`], [1, 2, 3]));
+  const hDevis = tbl(['Poste', 'Quantité', 'P.U.', 'Total'], lignesDevis.concat(lotsDevis), [1, 2, 3]) +
+    tbl([], [
+      tr(['Sous-total gros œuvre + lots', '', '', `<strong>${money(dev.sousTotal)}</strong>`], [3]),
+      tr([`Aléas & imprévus (${d.options.aleas} %)`, '', '', money(dev.aleas)], [3]),
+      tr([`Honoraires / études (${d.options.honoraires} %)`, '', '', money(dev.honoraires)], [3]),
+      tr([`TVA / taxes (${d.options.tva} %)`, '', '', money(dev.tva)], [3]),
+      tr(['<strong>TOTAL GÉNÉRAL HT</strong>', '', '', `<strong>${money(dev.total)}</strong>`], [3]),
+      tr(['Coût / m² SHON', '', '', money(dev.coutM2)], [3]),
+    ], [3]);
+
+  // ---- 9. observations ----------------------------------------------------
+  const hObs = `<ul class="note-calc">${r.alertes.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>
+    <p class="note-small">Note d’avant-projet établie selon une <strong>méthode simplifiée</strong> (Eurocodes 0/1/2 ou BAEL 91) :
+    répartitions de charges approximatives, poutres isostatiques équivalentes, vent et séisme en statique équivalent.
+    Toute construction doit faire l’objet d’une <strong>étude d’exécution validée par un ingénieur structure</strong>
+    (bureau d’études), des relevés de terrain et une étude géotechnique.</p>`;
+
+  return `<h1>Note de calcul — ${esc(d.projet.nom)}</h1>
+    <div class="note-meta">Réf. ${esc(d.projet.reference || '—')}${d.projet.lieu ? ` · ${esc(d.projet.lieu)}` : ''} · ${dateFr} · <strong>${normeLong}</strong> · plan : ${esc(sourceNom)}<br>
+    Dimensionnement béton armé, fondations & devis — généré par <strong>Structo v${VERSION}</strong></div>
+    ${sec(1, 'Hypothèses de calcul', hGeo + hCharges + hComb + hMat)}
+    ${sec(2, 'Dalle pleine', hDalle + ol(r.dalle.methode))}
+    ${sec(3, 'Poutres — par famille de portée', hPoutres)}
+    ${sec(4, 'Poteaux — descente de charges', hPoteaux)}
+    ${sec(5, 'Fondations — semelles isolées', hSemelles)}
+    ${sec(6, 'Charges horizontales — vent & séisme', hHoriz)}
+    ${sec(7, 'Quantités', hQuant)}
+    ${sec(8, 'Devis estimatif', hDevis)}
+    ${sec(9, 'Observations & validations', hObs)}
+    <div class="note-sign"><div>Établi par (nom, fonction)</div><div>Vérifié par</div><div>Visa ingénieur structure</div></div>`;
+}
+
+function fermerNote() {
+  $('#note-overlay').hidden = true;
+  document.body.classList.remove('note-open');
+}
+
+$('#btn-note').addEventListener('click', () => {
+  $('#note-contenu').innerHTML = genererNote();
+  $('#note-overlay').hidden = false;
+  document.body.classList.add('note-open');
+  $('#note-overlay').scrollTop = 0;
+});
+$('#btn-note-close').addEventListener('click', fermerNote);
+$('#btn-note-print').addEventListener('click', () => window.print());
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#note-overlay').hidden) fermerNote(); });
 
 $('#btn-export-json').addEventListener('click', exporterJSON);
 $('#btn-json2').addEventListener('click', exporterJSON);
