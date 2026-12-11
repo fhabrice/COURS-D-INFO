@@ -91,7 +91,7 @@ jobs:
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
           name: Structo ${{ steps.ver.outputs.tag }} — application Windows
-          target_commitish: ${{ github.ref_name }}
+          target_commitish: ${{ github.sha }}
           body: |
             ## Structo — application desktop pour Windows
 
