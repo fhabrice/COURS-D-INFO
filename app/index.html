@@ -209,7 +209,7 @@
       <section class="panel" id="panel-dimensionnement">
         <div class="panel-head">
           <div><h2>03 · Dimensionnement</h2><p>Sections, ferraillages et vérifications, élément par élément.</p></div>
-          <span class="badge badge-ok" id="badge-verif">✓ Calculs à jour</span>
+          <div class="no-print"><button class="btn" id="btn-xlsx3" title="Classeur Excel des résultats détaillés">⬇ Excel (.xlsx)</button><span class="badge badge-ok" id="badge-verif">✓ Calculs à jour</span></div>
         </div>
         <div id="resume-dim" class="resume-cards"></div>
         <div id="detail-dim"></div>
@@ -227,6 +227,8 @@
           <div><h2>04 · Devis estimatif</h2><p>Prix unitaires modifiables directement dans le tableau.</p></div>
           <div class="no-print">
             <button class="btn" id="btn-csv">⬇ Devis CSV</button>
+            <button class="btn" id="btn-csv-res" title="Toutes les sections : hypothèses, dalle, poutres, poteaux, semelles, vent/séisme, quantités, devis">⬇ Résultats CSV</button>
+            <button class="btn" id="btn-xlsx" title="Classeur Excel 8 feuilles (hypothèses → devis)">⬇ Excel (.xlsx)</button>
             <button class="btn btn-primary" id="btn-print2">🖨 Rapport / PDF</button>
           </div>
         </div>

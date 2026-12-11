@@ -248,4 +248,17 @@ assert.equal($('#note-overlay').hidden, true, 'note fermée');
 assert.ok(!document.body.classList.contains('note-open'));
 assert.equal(erreurs.length, 0, `erreurs après fermeture note : ${erreurs.join(' | ')}`);
 
-console.log('✓ Interface : montage, lecture DXF, SVG, dimensionnement, devis, saisie live, onglets, lots, nom du projet, norme EC2⇄BAEL, import/diagnostic, démo ⇄ vierge, vent/séisme, note de calcul');
+// 10. Exports Excel / CSV des résultats détaillés
+// Le realm page voit l'URL de Node (pas window.URL) : on stub côté interne.
+window.eval('URL.createObjectURL = () => "blob:structo-test"; URL.revokeObjectURL = () => {};');
+$('#btn-xlsx').click();
+assert.match($('#toast').textContent, /Classeur Excel téléchargé/, 'toast export XLSX');
+assert.match($('#toast').textContent, /8 feuilles/);
+$('#btn-xlsx3').click();
+assert.match($('#toast').textContent, /Classeur Excel/);
+$('#btn-csv-res').click();
+assert.match($('#toast').textContent, /Résultats CSV téléchargés/, 'toast export CSV résultats');
+assert.match($('#toast').textContent, /8 sections/);
+assert.equal(erreurs.length, 0, `erreurs exports : ${erreurs.join(' | ')}`);
+
+console.log('✓ Interface : montage, lecture DXF, SVG, dimensionnement, devis, saisie live, onglets, lots, nom du projet, norme EC2⇄BAEL, import/diagnostic, démo ⇄ vierge, vent/séisme, note de calcul, exports Excel/CSV');

@@ -107,6 +107,10 @@ poteaux **25 × 25 cm**, semelles jusqu'à **1,20 × 1,20 × 0,35 m**, environ *
    (`T₁`, `S_d`, `V_Ed`) avec taux d'utilisation du poids et verdict.
 4. **Devis & rapport** — prix unitaires éditables directement dans le tableau, lots complémentaires
    activables, aléas / honoraires / TVA, quantitatifs, export **CSV**, **JSON** et **impression PDF**.
+   **Exports détaillés des résultats** : **⬇ Excel (.xlsx)** — classeur **8 feuilles** (projet &
+   hypothèses, dalle, poutres, poteaux, semelles, charges horizontales, quantités, devis) généré
+   **sans dépendance** (`js/xlsx.js` : OPC minimal, ZIP stocké + CRC32) — et **⬇ Résultats CSV**
+   (les mêmes 8 sections, BOM UTF-8, séparateur `;`, décimale virgule FR) à côté du devis CSV.
    Le bouton **📒 Note de calcul** ouvre la **note de calcul détaillée** : hypothèses (géométrie,
    charges, combinaisons, matériaux, sol, vent/séisme), chaque élément avec ses **étapes de calcul
    numérotées** (dalle, poutres, poteaux, semelles — formules et valeurs intermédiaires),
@@ -188,6 +192,7 @@ app/
 │   ├── plan.js                 rendu SVG de la grille de structure
 │   ├── visu3d.js               vue 3D isométrique (caméra, boîtes, peintre SVG)
 │   ├── diagrammes.js           diagrammes M/T et réactions d'appui (SVG)
+│   ├── xlsx.js                 générateur XLSX sans dépendance (ZIP stocké + CRC32)
 │   └── app.js                  état, saisie, résultats, exports, bascule de norme
 ├── desktop/main.mjs            fenêtre Electron + serveur local (application PC)
 ├── build/                      icônes (png/ico) et licence de l'installateur
@@ -197,6 +202,7 @@ app/
 │   ├── dxf.test.mjs            8 tests : plan de démo + DXF synthétiques (calques FR, unités, MTEXT, INSERT, échec)
 │   ├── visu3d.test.mjs         4 tests : caméra orthonormée, projection, boîtes, rendu SVG
 │   ├── diagrammes.test.mjs     2 tests : réactions R = V, diagramme M/T des tableaux
+│   ├── xlsx.test.mjs           3 tests : CRC32, structure OPC + roundtrip ZIP, noms de feuilles
 │   └── ui.smoke.mjs            test d'intégration de l'interface (jsdom)
 ├── scripts/
 │   ├── generer-exemples.mjs    JSON / CSV / Markdown à partir du moteur
@@ -207,9 +213,9 @@ app/
 ## ✅ Tests
 
 ```bash
-npm test          # moteur + DXF + 3D + diagrammes + vent/séisme (32 tests)
+npm test          # moteur + DXF + 3D + diagrammes + vent/séisme + XLSX (35 tests)
 npm install       # uniquement pour le test d'interface
-npm run smoke     # montage de l'UI, lecture DXF, saisie live, devis, exports
+npm run smoke     # montage de l'UI, lecture DXF, saisie live, devis, exports Excel/CSV, note de calcul
 npm run exemples  # régénère les livrables d'exemple (JSON, CSV, Markdown)
 python3 scripts/generer_rapport_pdf.py   # puis : exemples/rapport_salamaua.pdf
 ```

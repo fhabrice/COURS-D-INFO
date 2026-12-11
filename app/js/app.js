@@ -6,6 +6,7 @@ import { lireDXF } from './dxf.js';
 import { renduPlanSVG } from './plan.js';
 import { boitesProjet, renduSVG3D, DEG } from './visu3d.js';
 import { renduDiagrammeMT } from './diagrammes.js';
+import { genererXLSX } from './xlsx.js';
 
 /** Presets d'usage (Eurocode 1, valeurs usuelles) — cliquer remplit la charge Q. */
 const PRESETS = [
@@ -617,6 +618,193 @@ function exporterJSON() {
   toast('Projet JSON téléchargé');
 }
 
+/* ------------------------------------- exports détaillés : Excel / CSV */
+/** Les 8 feuilles des résultats détaillées (partagées par XLSX et CSV). */
+function construireFeuilles() {
+  const d = state, r = resultats, g = r.geo, q = r.quantites, dev = r.devis;
+  const R = resistances(d.materiaux, d.norme);
+  const normeLong = d.norme === 'BAEL' ? 'BAEL 91' : 'Eurocode 2';
+  const usageLabel = PRESETS.find((p) => p.k === d.charges.usage)?.l ?? 'Personnalisé';
+  const dateFr = new Date().toLocaleDateString('fr-FR');
+
+  const projet = {
+    nom: 'Projet & hypothèses',
+    entetes: ['Rubrique', 'Paramètre', 'Valeur'],
+    lignes: [
+      ['Projet', 'Nom', d.projet.nom],
+      ['', 'Référence', d.projet.reference || ''],
+      ['', 'Lieu', d.projet.lieu || ''],
+      ['', 'Date', dateFr],
+      ['', 'Norme de calcul', normeLong],
+      ['', 'Plan source', sourceNom],
+      ['', 'Générateur', `Structo v${VERSION}`],
+      ['Géométrie', 'Travées X (m)', `${d.geometrie.traveesX.join(' + ')} = ${g.longueur}`],
+      ['', 'Portées Y (m)', `${d.geometrie.porteesY.join(' + ')} = ${g.largeur}`],
+      ['', 'Niveaux × hauteur étage', `${d.geometrie.niveaux} × ${d.geometrie.hauteurEtage} m`],
+      ['', 'Surface / niveau (m²)', g.surface],
+      ['', 'SHON (m²)', g.surfaceTotale],
+      ['', 'Poteaux', g.nPoteaux],
+      ['', 'Travées de poutres / niveau', g.nPoutresNiveau],
+      ['Charges', 'Finitions / chape (kN/m²)', d.charges.finitions],
+      ['', 'Cloisons (kN/m²)', d.charges.cloisons],
+      [`Exploitation (${usageLabel})`, 'Q (kN/m²)', d.charges.exploitation],
+      ['', 'Circulation (kN/m²)', d.charges.circulation],
+      ['', 'Toiture G / Q (kN/m²)', `${d.charges.toitureG} / ${d.charges.toitureQ}`],
+      ['', 'Façade (kN/ml)', d.charges.facade],
+      ['Dalle', 'G / Q (kN/m²)', `${r.dalle.G} / ${r.dalle.Q}`],
+      ['', 'qᵤ / qₛ (kN/m²)', `${r.dalle.qu} / ${r.dalle.qs}`],
+      ['Combinaisons', 'ELU fondamentale', `${r.dalle.qu} kN/m² (γG ${d.charges.gammaG} · γQ ${d.charges.gammaQ})`],
+      ['', 'ELS caractéristique', `${r.dalle.qs} kN/m² (G + Q)`],
+      ['', 'ELS quasi-permanent', `${r.dalle.G + 0.3 * r.dalle.Q} kN/m² (G + 0,3 Q)`],
+      ['Matériaux', 'fck (MPa)', d.materiaux.fck],
+      ['', 'fcd (MPa)', Math.round(R.fcd * 100) / 100],
+      ['', 'fyk (MPa)', d.materiaux.fyk],
+      ['', 'fyd (MPa)', Math.round(R.fyd * 10) / 10],
+      ['', 'Enrobage (mm)', d.materiaux.enrobage],
+      ['', 'Densité béton (kN/m³)', d.materiaux.densiteBeton],
+      ['Sol', 'Portance admissible (kPa)', d.sol.portance],
+      ['', 'Profondeur assise (m)', d.sol.profondeur],
+      ['', 'Béton de propreté (m)', d.sol.proprete],
+      ['Vent & séisme', 'v_b vent (m/s)', d.horizontal.vb],
+      ['', 'a_g séisme (m/s²)', d.horizontal.ag],
+      ['', 'Classe de sol EC8', d.horizontal.sol],
+      ['Devis', 'Devise', d.projet.devise],
+      ['', 'Aléas / honoraires / TVA (%)', `${d.options.aleas} / ${d.options.honoraires} / ${d.options.tva}`],
+    ],
+  };
+
+  const dalle = {
+    nom: 'Dalle',
+    entetes: ['Paramètre', 'Valeur', 'Unité'],
+    lignes: [
+      ['Épaisseur h', r.dalle.h, 'm'],
+      ['Épaisseur minimale Lx/30', r.dalle.hFlexion, 'm'],
+      ['Longueur de calcul Lx', r.dalle.Lx, 'm'],
+      ['Permanent G', r.dalle.G, 'kN/m²'],
+      ['Exploitation Q', r.dalle.Q, 'kN/m²'],
+      ['ELU qᵤ', r.dalle.qu, 'kN/m²'],
+      ['Moment M', r.dalle.M, 'kNm/ml'],
+      ['Aₛ calculé', Math.round(r.dalle.as), 'mm²/ml'],
+      ['Aₛ,min', Math.round(r.dalle.asMin), 'mm²/ml'],
+      ['Treillis', r.dalle.treillis.texte, ''],
+      ['Poids d’acier', r.dalle.kgM2, 'kg/m²'],
+    ],
+  };
+
+  const poutres = {
+    nom: 'Poutres',
+    entetes: ['Sens', 'Portée (m)', 'Nb / niv.', 'q (kN/ml)', 'M (kNm)', 'V (kN)', 'Section', 'Armature', 'Aₛ (mm²)', 'Cadres', 'V/V_Rd,s', 'Flèche δ (mm)', 'Limite L/250 (mm)', 'Taux flèche'],
+    lignes: r.poutres.map((p) => [
+      p.direction, p.portee, p.nombre, p.q, p.M, p.V, p.texteSection,
+      p.section.barres.texte, Math.round(p.section.as), p.section.cadre.texte,
+      Math.round(p.section.utilisation * 100) / 100, Math.round(p.fleche * 10) / 10,
+      Math.round(p.flecheLimite * 10) / 10, Math.round(p.flecheTaux * 100) / 100,
+    ]),
+  };
+
+  const poteaux = {
+    nom: 'Poteaux',
+    entetes: ['Type', 'Repères', 'Nb', 'Aire infl. (m²)', 'N_Ed (kN)', 'Réaction ELS (kN)', 'N_Rd (kN)', 'Taux', 'Section', 'Armature', 'Aₛ (mm²)', 'Cadres'],
+    lignes: r.poteaux.map((p) => [
+      p.type, p.positions.join(' '), p.nombre, p.aire, Math.round(p.nEd), Math.round(p.nS),
+      Math.round(p.nRd), Math.round(p.utilisation * 100) / 100, p.sectionTexte,
+      p.barres.texte, Math.round(p.asFourni), p.cadres,
+    ]),
+  };
+
+  const semelles = {
+    nom: 'Semelles',
+    entetes: ['Type', 'Nb', 'N_ser (kN)', 'A req. (m²)', 'B (m)', 'h (m)', 'σ sol (kPa)', 'Portance (kPa)', 'Ferraillage', 'Contrôle'],
+    lignes: r.semelles.map((s) => [
+      s.type, s.nombre, Math.round(s.nSer), Math.round(s.aireReq * 100) / 100,
+      Math.round(s.B * 100) / 100, Math.round(s.h * 100) / 100, Math.round(s.contrainte),
+      d.sol.portance, s.treillis.texte, s.risqueChevauchement ? '⚠ chevauchement → radier' : '✓ OK',
+    ]),
+  };
+
+  const horiz = {
+    nom: 'Charges horizontales',
+    entetes: ['Action', 'Paramètre', 'Valeur', 'Unité'],
+    lignes: [
+      ['Vent EC1', 'v_b', r.horizontal.vent.vb, 'm/s'],
+      ['', 'c_e (hauteur)', r.horizontal.vent.ce, '—'],
+      ['', 'q_p', Math.round(r.horizontal.vent.qp * 1000) / 1000, 'kN/m²'],
+      ['', 'A_façade', Math.round(r.horizontal.vent.aireFacade), 'm²'],
+      ['', 'H_v', Math.round(r.horizontal.vent.hv), 'kN'],
+      ['', 'M_v', Math.round(r.horizontal.vent.mv), 'kNm'],
+      ['', 'H_v / poids', Math.round(r.horizontal.vent.ratio * 1000) / 10, '%'],
+      ['', 'Verdict', r.horizontal.vent.verdict, ''],
+      ['Séisme EC8', 'a_g', r.horizontal.seisme.ag, 'm/s²'],
+      ['', 'Classe de sol / S', `${r.horizontal.seisme.sol} / ${r.horizontal.seisme.S}`, ''],
+      ['', 'T₁', Math.round(r.horizontal.seisme.t1 * 100) / 100, 's'],
+      ['', 'S_e', Math.round(r.horizontal.seisme.se * 100) / 100, 'm/s²'],
+      ['', 'S_d (λ/q)', Math.round(r.horizontal.seisme.sd * 100) / 100, 'm/s²'],
+      ['', 'V_Ed', Math.round(r.horizontal.seisme.ved), 'kN'],
+      ['', 'V_Ed / poids', Math.round(r.horizontal.seisme.ratio * 1000) / 10, '%'],
+      ['', 'Verdict', r.horizontal.seisme.verdict, ''],
+      ['', 'Poids permanent W', Math.round(r.horizontal.poids), 'kN'],
+    ],
+  };
+
+  const quantites = {
+    nom: 'Quantités',
+    entetes: ['Poste', 'Dalles', 'Poutres', 'Poteaux', 'Semelles', 'Total', 'Unité'],
+    lignes: [
+      ['Béton', q.betonDalles, q.betonPoutres, q.betonPoteaux, q.betonSemelles, q.betonTotal, 'm³'],
+      ['Acier', q.acierDalles, q.acierPoutres, q.acierPoteaux, q.acierSemelles, q.acierTotal, 'kg'],
+      ['Coffrage', q.coffrageDalles, q.coffragePoutres, q.coffragePoteaux, q.coffrageSemelles, q.coffrageTotal, 'm²'],
+      ['Terrassement', '', '', '', q.terrassement, q.terrassement, 'm³'],
+      ['Béton de propreté', '', '', '', q.betonProprete, q.betonProprete, 'm³'],
+      ['Ratio béton', '', '', '', '', Math.round(q.betonParM2 * 100) / 100, 'm³/m² SHON'],
+      ['Ratio acier', '', '', '', '', Math.round(q.acierParM2 * 100) / 100, 'kg/m² SHON'],
+    ],
+  };
+
+  const devis = {
+    nom: 'Devis',
+    entetes: ['Lot', 'Poste', 'Détail', 'Quantité', 'Unité', 'P.U.', 'Montant'],
+    lignes: [
+      ...[...dev.lignes, ...dev.complementaires].map((l) => [
+        l.lots || '', l.poste || l.libelle || '', l.detail || (l.base === 'emprise' ? 'Emprise au sol' : l.base === 'shon' ? 'Surface SHON' : ''),
+        Math.round(l.quantite * 100) / 100, l.unite, l.pu, Math.round(l.total * 100) / 100,
+      ]),
+      ['', 'Sous-total gros œuvre', '', '', '', '', Math.round(dev.sousTotalGO * 100) / 100],
+      ['', 'Sous-total général', '', '', '', '', Math.round(dev.sousTotal * 100) / 100],
+      ['', `Aléas (${d.options.aleas} %)`, '', '', '', '', Math.round(dev.aleas * 100) / 100],
+      ['', `Honoraires (${d.options.honoraires} %)`, '', '', '', '', Math.round(dev.honoraires * 100) / 100],
+      ['', `TVA (${d.options.tva} %)`, '', '', '', '', Math.round(dev.tva * 100) / 100],
+      ['', 'TOTAL GÉNÉRAL', '', '', '', '', Math.round(dev.total * 100) / 100],
+      ['', 'Coût / m² SHON', '', '', '', '', Math.round(dev.coutM2 * 100) / 100],
+      ['', 'Note', 'Estimation d’avant-projet — validation par un ingénieur structure requise.', '', '', '', ''],
+    ],
+  };
+
+  return [projet, dalle, poutres, poteaux, semelles, horiz, quantites, devis];
+}
+
+function exporterXLSX() {
+  const bytes = genererXLSX(construireFeuilles());
+  telecharger(`resultats_${state.projet.reference || 'projet'}.xlsx`, bytes,
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  toast('Classeur Excel téléchargé — 8 feuilles (hypothèses → devis)');
+}
+
+function exporterCSVResultats() {
+  const n = (v, digits = 2) => Number(v).toFixed(digits).replace('.', ',');
+  const cell = (c) => (typeof c === 'number' ? n(c) : c);
+  const sep = ';';
+  const blocs = [];
+  for (const f of construireFeuilles()) {
+    blocs.push([`— ${f.nom} —`]);
+    if (f.entetes) blocs.push(f.entetes);
+    for (const l of f.lignes) blocs.push(l.map(cell));
+    blocs.push([]);
+  }
+  const csv = '\uFEFF' + blocs.map((l) => l.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(sep)).join('\r\n');
+  telecharger(`resultats_${state.projet.reference || 'projet'}.csv`, csv, 'text/csv;charset=utf-8');
+  toast('Résultats CSV téléchargés — 8 sections détaillées');
+}
+
 /* --------------------------------------------------------------- événements */
 function activerOnglet(tab) {
   $$('.step').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
@@ -1003,6 +1191,9 @@ $('#btn-export-json').addEventListener('click', exporterJSON);
 $('#btn-json2').addEventListener('click', exporterJSON);
 $('#btn-csv').addEventListener('click', exporterCSV);
 $('#btn-csv2').addEventListener('click', exporterCSV);
+$('#btn-csv-res').addEventListener('click', exporterCSVResultats);
+$('#btn-xlsx').addEventListener('click', exporterXLSX);
+$('#btn-xlsx3').addEventListener('click', exporterXLSX);
 ['#btn-print', '#btn-print2', '#btn-print3'].forEach((s) => $(s).addEventListener('click', () => window.print()));
 $('#btn-import-json').addEventListener('click', () => $('#input-json').click());
 $('#input-json').addEventListener('change', async (e) => {
