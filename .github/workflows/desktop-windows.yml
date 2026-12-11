@@ -1,9 +1,13 @@
 name: Application Windows (Setup)
 
 # Construit l'installateur Windows de Structo (NSIS) sur un runner Windows,
-# le publie en artifact Actions et — optionnellement — sur la page Releases.
-# Déclenchement manuel : Actions → « Application Windows (Setup) » → Run workflow
-# ou : gh workflow run desktop-windows.yml --ref <branche> -f version=1.0.0
+# le publie en artifact Actions et, pour un tag v*, sur la page Releases.
+#
+# Déclenchements :
+#  - automatique : chaque poussée sur `main` (app/** ou le workflow lui-même)
+#  - automatique : poussée d'un tag v*  → publication sur *Releases*
+#  - manuel       : Actions → « Application Windows (Setup) » → Run workflow
+#                   (ou : gh workflow run desktop-windows.yml --ref main -f version=1.0.0)
 
 on:
   workflow_dispatch:
@@ -17,6 +21,9 @@ on:
         type: boolean
         required: false
         default: true
+  push:
+    branches: [main]
+    tags: ["v*"]
 
 permissions:
   contents: write
@@ -60,6 +67,16 @@ jobs:
           Get-ChildItem app\dist\*.exe | Format-Table Name, Length
           if (-not (Get-ChildItem app\dist\*.exe)) { throw "Aucun .exe produit" }
 
+      - name: Résoudre la version du release
+        id: ver
+        shell: bash
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            echo "tag=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=v${{ inputs.version || '1.0.0' }}" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Publier l'artifact
         uses: actions/upload-artifact@v4
         with:
@@ -69,16 +86,16 @@ jobs:
           retention-days: 30
 
       - name: Publier sur GitHub Releases
-        if: ${{ inputs.publier }}
+        if: ${{ github.ref_type == 'tag' || inputs.publier == true }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ inputs.version }}
-          name: Structo v${{ inputs.version }} — application Windows
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: Structo ${{ steps.ver.outputs.tag }} — application Windows
           target_commitish: ${{ github.ref_name }}
           body: |
             ## Structo — application desktop pour Windows
 
-            Installeur **x64** à télécharger : `Structo-Setup-${{ inputs.version }}.exe`
+            Installeur **x64** à télécharger : `Structo-Setup-1.0.0.exe` (fichier .exe du release)
             (double-clic → assistant d'installation, raccourci bureau créé).
 
             **Ce que fait l'application** — à partir d'un plan DXF :
