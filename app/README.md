@@ -105,6 +105,10 @@ poteaux **25 × 25 cm**, semelles jusqu'à **1,20 × 1,20 × 0,35 m**, environ *
    la **réaction d'appui** (ELS) colonne par colonne pour chaque poteau, et les
    **charges horizontales** : vent EC1 (`q_p`, `H_v`, `M_v`) et séisme EC8
    (`T₁`, `S_d`, `V_Ed`) avec taux d'utilisation du poids et verdict.
+   **Alternative poutres acier IPE** (EC3) : pour chaque famille, la **plus petite section
+   IPE** (EN 10034, S355) résistant aux mêmes `M` et `V` — flexion classe 1
+   (`W_pl ≈ 1,13 W_el`, `γ_M0 = 1`), cisaillement de l'âme (`V_Rd = h_v·t_w·f_y/√3`) et
+   flèche ELS ≤ L/250 (`E = 210 GPa`) — avec taux, `M_Rd`/`V_Rd`, flèche et masse linéaire.
 4. **Devis & rapport** — prix unitaires éditables directement dans le tableau, lots complémentaires
    activables, aléas / honoraires / TVA, quantitatifs, export **CSV**, **JSON** et **impression PDF**.
    **Exports détaillés des résultats** : **⬇ Excel (.xlsx)** — classeur **8 feuilles** (projet &
@@ -192,6 +196,7 @@ app/
 │   ├── plan.js                 rendu SVG de la grille de structure
 │   ├── visu3d.js               vue 3D isométrique (caméra, boîtes, peintre SVG)
 │   ├── diagrammes.js           diagrammes M/T et réactions d'appui (SVG)
+│   ├── ipe.js                  profilés IPE (EN 10034) : catalogue + dimensionnement EC3
 │   ├── xlsx.js                 générateur XLSX sans dépendance (ZIP stocké + CRC32)
 │   └── app.js                  état, saisie, résultats, exports, bascule de norme
 ├── desktop/main.mjs            fenêtre Electron + serveur local (application PC)
@@ -203,6 +208,7 @@ app/
 │   ├── visu3d.test.mjs         4 tests : caméra orthonormée, projection, boîtes, rendu SVG
 │   ├── diagrammes.test.mjs     2 tests : réactions R = V, diagramme M/T des tableaux
 │   ├── xlsx.test.mjs           3 tests : CRC32, structure OPC + roundtrip ZIP, noms de feuilles
+│   ├── ipe.test.mjs            5 tests : catalogue EN 10034, M_Rd/V_Rd/flèche, choix de section
 │   └── ui.smoke.mjs            test d'intégration de l'interface (jsdom)
 ├── scripts/
 │   ├── generer-exemples.mjs    JSON / CSV / Markdown à partir du moteur
@@ -213,7 +219,7 @@ app/
 ## ✅ Tests
 
 ```bash
-npm test          # moteur + DXF + 3D + diagrammes + vent/séisme + XLSX (35 tests)
+npm test          # moteur + DXF + 3D + diagrammes + vent/séisme + XLSX + IPE (40 tests)
 npm install       # uniquement pour le test d'interface
 npm run smoke     # montage de l'UI, lecture DXF, saisie live, devis, exports Excel/CSV, note de calcul
 npm run exemples  # régénère les livrables d'exemple (JSON, CSV, Markdown)

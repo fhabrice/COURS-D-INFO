@@ -83,6 +83,8 @@ assert.match($('#detail-dim').textContent, /Ø8 e \d+ mm/, 'cadres affichés');
 assert.match($('#detail-dim').textContent, /mm²\/ml/, 'ferraillage de dalle/semelle affiché');
 assert.match($('#detail-dim').textContent, /Flèche δ/, 'colonne de contrôle en flèche présente');
 assert.match($('#detail-dim').textContent, /Flèche ELS/, 'détail du calcul de flèche présent');
+assert.match($('#detail-dim').textContent, /Poutres en acier IPE/, 'carte alternative IPE affichée');
+assert.match($('#detail-dim').textContent, /IPE \d+/, 'section IPE retenue par famille');
 assert.match($('#methode-generale').textContent, /L\/250/);
 // plan de fondations : les semelles apparaissent sous les poteaux
 const titresAvant = $$('#plan-cadre svg g > title').length;
@@ -234,6 +236,7 @@ assert.match(note, /Note de calcul — Salamaua/, 'titre + nom du projet');
 assert.match(note, /Hypothèses de calcul/);
 assert.match(note, /Bloc de compression/, 'détail du calcul de dalle');
 assert.match(note, /ELU fondamentale/, 'combinaisons incluses');
+assert.match(note, /Alternative acier/, 'alternative IPE dans la note');
 assert.match(note, /Flèche ELS/, 'flèche des poutres incluse');
 assert.match(note, /V_Ed/, 'vent/séisme inclus');
 assert.match(note, /Réaction ELS/, 'réactions des poteaux incluses');

@@ -1,3 +1,5 @@
+import { dimensionnerIPE } from './ipe.js';
+
 /* ============================================================================
    STRUCTO — Moteur de calcul (avant-projet béton armé)
    ----------------------------------------------------------------------------
@@ -439,6 +441,8 @@ export function dimensionnerPoutres(d, dalle) {
     resultats.push({
       ...gr, q, qS, M, V, section: sec, Lnet,
       fleche, flecheLimite, flecheTaux,
+      // Alternative acier EC3 : plus petite IPE pour les mêmes M, V et flèche ELS
+      ipe: dimensionnerIPE({ M, V, portee: gr.portee, qSLS: qS }),
       texteSection: `${Math.round(sec.b * 100)}×${Math.round(sec.h * 100)} cm`,
       volumeBeton: b * max(0, h - dalle.h) * Lnet * gr.nombre * d.geometrie.niveaux,
       masseAcier: (masseLong + masseCadres) * gr.nombre * d.geometrie.niveaux,
