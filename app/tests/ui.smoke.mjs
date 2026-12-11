@@ -121,4 +121,25 @@ await new Promise((r) => setTimeout(r, 80));
 assert.equal($('#badge-norme').textContent, 'Eurocode 2');
 assert.equal(erreurs.length, 0, `erreurs après retour EC2 : ${erreurs.join(' | ')}`);
 
-console.log('✓ Interface : montage, lecture DXF, SVG, dimensionnement, devis, saisie live, onglets, lots, nom du projet, norme EC2⇄BAEL');
+// 10. Zone d'import : diagnostic affiché, boutons démo / vierge présents
+const diag = $('#diag-box');
+assert.ok(diag && !diag.hidden, 'le diagnostic d’analyse doit être visible');
+assert.match(diag.textContent, /Axes lus sur le calque/);
+assert.ok($('#zone-depot'), 'zone de glisser-déposer présente');
+assert.ok($('#btn-demo') && $('#btn-vierge'), 'boutons démonstration / vierge présents');
+
+// 11. Nouveau projet vierge puis retour démonstration
+$('#btn-vierge').dispatchEvent(new window.Event('click', { bubbles: true }));
+await new Promise((r) => setTimeout(r, 80));
+assert.equal($('#side-nom').textContent, 'Nouveau projet');
+assert.match($('#grille-result').textContent, /64,0 m² \/ niveau/); // grille vierge 8 × 8 m
+assert.equal($('#badge-plan').textContent, 'Grille manuelle');
+assert.equal(erreurs.length, 0, `erreurs après vierge : ${erreurs.join(' | ')}`);
+
+$('#btn-demo').dispatchEvent(new window.Event('click', { bubbles: true }));
+await new Promise((r) => setTimeout(r, 150));
+assert.match($('#grille-result').textContent, /249,5 m² \/ niveau/);
+assert.equal($('#side-nom').textContent, 'Salamaua Guest House');
+assert.equal(erreurs.length, 0, `erreurs après démo : ${erreurs.join(' | ')}`);
+
+console.log('✓ Interface : montage, lecture DXF, SVG, dimensionnement, devis, saisie live, onglets, lots, nom du projet, norme EC2⇄BAEL, import/diagnostic, démo ⇄ vierge');

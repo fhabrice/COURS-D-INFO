@@ -605,35 +605,121 @@ $('#grille-table').addEventListener('click', (e) => {
   toast(ajout ? 'Travée ajoutée' : 'Travée retirée');
 });
 
-$('#input-plan').addEventListener('change', async (e) => {
-  const f = e.target.files?.[0]; if (!f) return;
-  if (f.name.toLowerCase().endsWith('.dxf')) {
+/* ---------------------------------------------------- import de plans */
+function afficherDiagnostics(diag, erreur = null) {
+  const box = $('#diag-box');
+  if (!box) return;
+  if (!diag && !erreur) { box.hidden = true; box.innerHTML = ''; return; }
+  const hyp = (diag?.hypothese || []).map((h) => `<li class="ok">✓ ${esc(h)}</li>`).join('');
+  const calques = (diag?.calques || []).slice(0, 10)
+    .map((c) => `<li><code>${esc(c.nom)}</code> <small>× ${c.n}</small></li>`).join('');
+  box.hidden = false;
+  box.innerHTML = `
+    <div class="diag-titre">${erreur ? '⚠ Analyse incomplète' : '✓ Analyse du plan'}</div>
+    <ul class="diag-liste">${hyp}${erreur ? `<li class="err">${esc(erreur)}</li>` : ''}</ul>
+    <details><summary>Calques détectés (${(diag?.calques || []).length}) · ${diag?.entites ?? '?'} entités · unités : ${esc(diag?.unite || '?')} (${esc(diag?.sourceUnite || '')})</summary>
+      <ul class="diag-calques">${calques}</ul></details>`;
+}
+
+/** Compresse une image (max 1600 px, JPEG) pour ne pas saturer la sauvegarde locale. */
+function compresserImage(file, maxDim = 1600) {
+  return new Promise((resolve, reject) => {
+    const lecteur = new FileReader();
+    lecteur.onerror = () => reject(new Error('lecture du fichier impossible'));
+    lecteur.onload = () => {
+      const img = new Image();
+      img.onerror = () => resolve(lecteur.result);
+      img.onload = () => {
+        try {
+          const s = Math.min(1, maxDim / Math.max(img.width, img.height));
+          if (s === 1 && String(lecteur.result).length < 900000) { resolve(lecteur.result); return; }
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * s));
+          c.height = Math.max(1, Math.round(img.height * s));
+          const ctx = c.getContext('2d');
+          if (!ctx) { resolve(lecteur.result); return; }
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', 0.85));
+        } catch { resolve(lecteur.result); }
+      };
+      img.src = lecteur.result;
+    };
+    lecteur.readAsDataURL(file);
+  });
+}
+
+async function importerFichier(f) {
+  const nom = f.name.toLowerCase();
+  if (nom.endsWith('.dwg')) {
+    toast('DWG non lisible directement : ouvrez-le dans AutoCAD / LibreCAD / BricsCAD et enregistrez-le en DXF (Fichier → Enregistrer sous → DXF), puis réimportez.', true);
+    return;
+  }
+  if (nom.endsWith('.dxf')) {
     try {
       const plan = lireDXF(await f.text());
-      if (!plan) throw new Error('Aucune grille d’axes exploitable (calques A-GRID / A-COLS attendus).');
+      if (!plan) throw new Error('Fichier non reconnu comme DXF (section ENTITIES absente).');
+      sourceNom = f.name;
+      if (plan.ok === false) {
+        sourceResume = plan.message;
+        afficherDiagnostics(plan.diagnostics, plan.message);
+        $('#badge-plan').textContent = 'Analyse incomplète';
+        $('#badge-plan').classList.remove('badge-ok');
+        $('#badge-plan').classList.add('badge-warn');
+        renderStatique(); renderEntete();
+        toast(plan.message, true);
+        return;
+      }
       state.geometrie = { ...state.geometrie, ...plan.geometrie, source: `Plan DXF « ${f.name} »` };
-      planMeta = plan.meta; sourceNom = f.name; sourceResume = plan.resume;
-      niveau = 1;
+      planMeta = plan.meta; sourceResume = plan.resume; niveau = 1;
       $('#badge-plan').textContent = 'Plan DXF importé';
+      $('#badge-plan').classList.add('badge-ok');
+      $('#badge-plan').classList.remove('badge-warn');
+      afficherDiagnostics(plan.diagnostics);
       renderStatique(); recalculer();
       toast(`Plan importé : ${plan.resume}`);
     } catch (err) { toast(`Import impossible : ${err.message}`, true); }
-  } else {
-    const lecteur = new FileReader();
-    lecteur.onload = () => {
-      state.projet.imagePlan = lecteur.result;
-      $('#img-plan').src = lecteur.result;
-      sourceNom = f.name; sourceResume = `Image « ${f.name} » chargée comme référence visuelle (géométrie conservée).`;
-      $('#source-nom').textContent = sourceNom;
-      vue = 'image'; $$('#vue-switch button').forEach((x) => x.classList.toggle('active', x.dataset.vue === 'image'));
-      $('#plan-cadre').hidden = true; $('#image-cadre').hidden = false;
-      renderEntete(); sauvegarder();
-      toast('Plan image affiché');
-    };
-    lecteur.readAsDataURL(f);
+    return;
   }
+  if (/\.(png|jpe?g|webp)$/.test(nom)) {
+    try {
+      const dataUrl = await compresserImage(f);
+      state.projet.imagePlan = dataUrl;
+      sourceNom = f.name;
+      sourceResume = `Image « ${f.name} » affichée comme référence — si ce n'est pas un DXF, saisissez la grille (travées / portées) dans le tableau ci-dessous.`;
+      afficherDiagnostics(null);
+      vue = 'image';
+      $$('#vue-switch button').forEach((x) => x.classList.toggle('active', x.dataset.vue === 'image'));
+      $('#plan-cadre').hidden = true; $('#image-cadre').hidden = false;
+      renderStatique(); renderEntete(); sauvegarder();
+      toast('Plan image affiché — géométrie à saisir manuellement si besoin');
+    } catch (err) { toast(`Image illisible : ${err.message}`, true); }
+    return;
+  }
+  toast('Format non pris en charge : utilisez un .dxf ou une image (.png / .jpg / .webp). Pour un .dwg, exportez-le d’abord en DXF.', true);
+}
+
+$('#input-plan').addEventListener('change', (e) => {
+  const f = e.target.files?.[0];
   e.target.value = '';
+  if (f) importerFichier(f);
 });
+
+/* glisser-déposer */
+const zoneDepot = $('#zone-depot');
+if (zoneDepot) {
+  ['dragenter', 'dragover'].forEach((ev) => zoneDepot.addEventListener(ev, (e) => {
+    e.preventDefault(); zoneDepot.classList.add('survol');
+  }));
+  ['dragleave', 'drop'].forEach((ev) => zoneDepot.addEventListener(ev, (e) => {
+    e.preventDefault(); zoneDepot.classList.remove('survol');
+  }));
+  zoneDepot.addEventListener('drop', (e) => {
+    const f = e.dataTransfer?.files?.[0];
+    if (f) importerFichier(f);
+  });
+}
+document.addEventListener('dragover', (e) => e.preventDefault());
+document.addEventListener('drop', (e) => e.preventDefault());
 
 $('#btn-export-json').addEventListener('click', exporterJSON);
 $('#btn-json2').addEventListener('click', exporterJSON);
@@ -655,26 +741,61 @@ $('#input-json').addEventListener('change', async (e) => {
   } catch (err) { toast(`Import impossible : ${err.message}`, true); }
   e.target.value = '';
 });
+$('#btn-demo').addEventListener('click', async () => {
+  await chargerDemo(true);
+  renderStatique(); recalculer();
+  toast('Plan de démonstration rechargé (Salamaua Guest House)');
+});
+
+$('#btn-vierge').addEventListener('click', () => {
+  if (!confirm('Partir sur un nouveau projet vierge ? Le plan de démonstration sera retiré (vos prix et norme sont conservés).')) return;
+  state.geometrie = {
+    ...structuredClone(DEFAULTS.geometrie),
+    traveesX: [4, 4], porteesY: [4, 4], axesX: ['1', '2', '3'], axesY: ['A', 'B', 'C'],
+    source: 'Saisie manuelle', surfaceNiveauDXF: null,
+  };
+  state.projet = { ...structuredClone(DEFAULTS.projet), nom: 'Nouveau projet', reference: '', lieu: '' };
+  planMeta = null;
+  sourceNom = 'Aucun plan importé';
+  sourceResume = 'Déposez un fichier .dxf (ou une image) ci-dessous, ou saisissez la grille à la main.';
+  niveau = 1;
+  afficherDiagnostics(null);
+  $('#badge-plan').textContent = 'Grille manuelle';
+  $('#badge-plan').classList.remove('badge-ok', 'badge-warn');
+  renderStatique(); recalculer();
+  toast('Nouveau projet vierge — saisissez votre grille');
+});
+
 $('#btn-reset').addEventListener('click', () => {
   if (!confirm('Revenir au projet de démonstration (Salamaua Guest House) ? Vos modifications seront perdues.')) return;
   state = structuredClone(DEFAULTS);
   localStorage.removeItem(CLE);
   sourceNom = 'Salamaua_Guest_House_500m2_Archicad27.dxf';
-  chargerDemo().then(() => { renderStatique(); recalculer(); toast('Projet de démonstration restauré'); });
+  chargerDemo(true).then(() => { renderStatique(); recalculer(); toast('Projet de démonstration restauré'); });
 });
 
 /* ------------------------------------------------------------ initialisation */
-async function chargerDemo() {
+async function chargerDemo(forcer = false) {
   try {
     const rep = await fetch('assets/plan_salamaua.dxf');
     if (!rep.ok) throw new Error('fichier introuvable');
     const plan = lireDXF(await rep.text());
-    if (!plan) throw new Error('analyse DXF impossible');
+    if (!plan || plan.ok === false) throw new Error('analyse DXF impossible');
     planMeta = plan.meta;
+    sourceNom = 'Salamaua_Guest_House_500m2_Archicad27.dxf';
     sourceResume = plan.resume;
-    // Sur une session neuve, on applique la géométrie réellement lue dans le plan
-    if (!sauvegarde) state.geometrie = { ...state.geometrie, ...plan.geometrie, source: `Plan DXF « ${sourceNom} »` };
+    afficherDiagnostics(plan.diagnostics);
+    // Session neuve ou rechargement volontaire : on applique la géométrie lue dans le plan
+    if (forcer || !sauvegarde) {
+      state.geometrie = { ...state.geometrie, ...plan.geometrie, source: `Plan DXF « ${sourceNom} »` };
+      if (forcer) {
+        state.projet = structuredClone(DEFAULTS.projet);
+        niveau = 1;
+      }
+    }
     $('#badge-plan').textContent = 'Plan DXF chargé';
+    $('#badge-plan').classList.add('badge-ok');
+    $('#badge-plan').classList.remove('badge-warn');
   } catch (e) {
     console.warn('Plan de démonstration indisponible :', e);
     sourceResume = 'Plan DXF non chargé — grille de démonstration saisie manuellement.';
