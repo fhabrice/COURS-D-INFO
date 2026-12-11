@@ -1,0 +1,124 @@
+/* Test d'intégration de l'interface (nécessite : npm install)
+   Vérifie que la page se monte, que le plan DXF est lu, que les résultats
+   s'affichent et que la saisie recalcule bien le dimensionnement et le devis. */
+import { JSDOM } from 'jsdom';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import assert from 'node:assert/strict';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
+const dom = new JSDOM(html, { url: 'http://localhost:4173/', pretendToBeVisual: true });
+const { window } = dom;
+
+global.window = window;
+global.document = window.document;
+global.localStorage = window.localStorage;
+global.Blob = window.Blob;
+global.FileReader = window.FileReader;
+global.requestAnimationFrame = (cb) => setTimeout(cb, 0);
+window.print = () => {};
+window.scrollTo = () => {};
+global.confirm = () => true;
+global.fetch = async (url) => {
+  const f = join(ROOT, String(url));
+  return { ok: true, text: async () => readFileSync(f, 'utf8') };
+};
+
+const erreurs = [];
+window.addEventListener('error', (e) => erreurs.push(e.message));
+const origError = console.error;
+console.error = (...a) => { erreurs.push(a.map(String).join(' ')); origError(...a); };
+
+await import(`../js/app.js?t=${Date.now()}`);
+await new Promise((r) => setTimeout(r, 120));
+
+const $ = (s) => window.document.querySelector(s);
+const $$ = (s) => [...window.document.querySelectorAll(s)];
+assert.equal(erreurs.length, 0, `erreurs JS : ${erreurs.join(' | ')}`);
+
+// 1. Le plan DXF de démonstration est bien lu
+assert.match($('#source-resume').textContent, /8 axes X × 4 axes Y/);
+assert.match($('#plan-stats').textContent, /249,5 m²/);
+assert.match($('#grille-result').textContent, /32 poteaux/);
+
+// 2. Vue de structure SVG
+const svg = $('#plan-cadre svg');
+assert.ok(svg, 'le SVG du plan doit être présent');
+assert.match(svg.textContent, /NIVEAU 1/);
+assert.ok($$('#plan-cadre svg g > title').length >= 21, 'panneaux, poutres et poteaux avec infobulles');
+
+// 3. Résultats de dimensionnement
+assert.match($('#resume-dim').textContent, /15 cm/);
+assert.match($('#detail-dim').textContent, /Poteau/);
+assert.match($('#detail-dim').textContent, /Semelles/);
+assert.match($('#methode-generale').textContent, /fcd/);
+
+// 4. Devis complet, sans valeur « — »
+assert.match($('#resume-devis').textContent, /USD/);
+assert.ok($$('#table-devis [data-total]').every((e) => e.textContent !== '—'));
+assert.match($('#table-quantites').textContent, /TOTAL béton/);
+assert.equal($$('#lots-liste .lot').length, 6);
+
+const totalInitial = $('#kpis .kpi.accent strong').textContent;
+assert.match(totalInitial, /USD/);
+
+// 5. Modifier une charge recalcule le projet
+const champ = $('[data-path="charges.exploitation"]');
+champ.value = '5';
+champ.dispatchEvent(new window.Event('input', { bubbles: true }));
+await new Promise((r) => setTimeout(r, 80));
+assert.equal(erreurs.length, 0, `erreurs après saisie : ${erreurs.join(' | ')}`);
+assert.notEqual($('#kpis .kpi.accent strong').textContent, totalInitial, 'le devis doit évoluer avec les charges');
+
+// 6. Modifier un prix unitaire recalcule le devis
+const avant = $('#kpis .kpi.accent strong').textContent;
+const pu = $('[data-price="beton"]');
+pu.value = '500';
+pu.dispatchEvent(new window.Event('input', { bubbles: true }));
+await new Promise((r) => setTimeout(r, 80));
+assert.notEqual($('#kpis .kpi.accent strong').textContent, avant, 'le devis doit évoluer avec les prix');
+
+// 7. Onglets, ajout de travée et lots
+$$('.step')[3].dispatchEvent(new window.Event('click', { bubbles: true }));
+assert.ok($('#panel-devis').classList.contains('active'));
+$$('.step')[0].dispatchEvent(new window.Event('click', { bubbles: true }));
+const nbAvant = $$('[data-travee-x]').length;
+$('[data-add="travee-x"]').dispatchEvent(new window.Event('click', { bubbles: true }));
+assert.equal($$('[data-travee-x]').length, nbAvant + 1);
+assert.match($('#grille-result').textContent, /m² \/ niveau/);
+const totalAvantLot = $('#kpis .kpi.accent strong').textContent;
+$$('[data-lot-actif]').forEach((c) => { c.checked = false; c.dispatchEvent(new window.Event('input', { bubbles: true })); });
+await new Promise((r) => setTimeout(r, 80));
+assert.notEqual($('#kpis .kpi.accent strong').textContent, totalAvantLot);
+assert.equal(erreurs.length, 0, `erreurs finales : ${erreurs.join(' | ')}`);
+
+// 8. Nom du projet éditable depuis l'en-tête
+const nom = $('#titre-projet-input');
+assert.ok(nom, 'champ nom du projet présent');
+nom.value = 'Hôtel Test Kivu';
+nom.dispatchEvent(new window.Event('input', { bubbles: true }));
+await new Promise((r) => setTimeout(r, 60));
+assert.equal($('#side-nom').textContent, 'Hôtel Test Kivu');
+assert.equal($('#titre-projet-input').value, 'Hôtel Test Kivu');
+
+// 9. Bascule Eurocode ⇄ BAEL
+assert.equal($('#badge-norme').textContent, 'Eurocode 2');
+$('#norme-switch [data-norme="BAEL"]').dispatchEvent(new window.Event('click', { bubbles: true }));
+await new Promise((r) => setTimeout(r, 80));
+assert.equal(erreurs.length, 0, `erreurs après bascule BAEL : ${erreurs.join(' | ')}`);
+assert.equal($('#badge-norme').textContent, 'BAEL 91');
+assert.equal($('#badge-norme2').textContent, 'BAEL 91');
+assert.match($('#champs-materiaux').textContent, /B30/);
+assert.match($('#norme-notes').textContent, /BAEL 91/);
+assert.match($('#methode-generale').textContent, /BAEL/);
+assert.match($('#detail-dim').textContent, /BAEL/);
+assert.ok($('[data-path="materiaux.fck"]').value === '25.5');
+// retour Eurocode
+$('#norme-switch [data-norme="EC2"]').dispatchEvent(new window.Event('click', { bubbles: true }));
+await new Promise((r) => setTimeout(r, 80));
+assert.equal($('#badge-norme').textContent, 'Eurocode 2');
+assert.equal(erreurs.length, 0, `erreurs après retour EC2 : ${erreurs.join(' | ')}`);
+
+console.log('✓ Interface : montage, lecture DXF, SVG, dimensionnement, devis, saisie live, onglets, lots, nom du projet, norme EC2⇄BAEL');

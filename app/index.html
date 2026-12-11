@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Structo — Dimensionnement &amp; devis à partir d'un plan</title>
+  <meta name="description" content="Application simple de prédimensionnement en béton armé et d'estimation de devis à partir d'un plan DXF ou d'une grille de poteaux.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <!-- ======================================================= barre latérale -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">S<span>◆</span></div>
+      <div>
+        <strong>STRUCTO</strong>
+        <small>Structure, simplement</small>
+      </div>
+    </div>
+
+    <div class="side-project">
+      <span class="side-label">PROJET EN COURS</span>
+      <strong id="side-nom">Salamaua Guest House</strong>
+      <span id="side-ref">Réf. LKT-SGH-2026</span>
+      <div class="side-chips">
+        <span id="side-niveaux">2 niveaux</span>
+        <span id="side-surface">499 m²</span>
+      </div>
+    </div>
+
+    <nav class="steps" aria-label="Étapes">
+      <button class="step active" data-tab="plan"><b>01</b><span>Plan &amp; géométrie</span></button>
+      <button class="step" data-tab="hypotheses"><b>02</b><span>Hypothèses &amp; charges</span></button>
+      <button class="step" data-tab="dimensionnement"><b>03</b><span>Dimensionnement</span></button>
+      <button class="step" data-tab="devis"><b>04</b><span>Devis &amp; rapport</span></button>
+    </nav>
+
+    <div class="side-bottom">
+      <div class="live"><span class="dot"></span> Calcul en direct</div>
+      <p class="side-note">Outil d'<strong>avant-projet</strong>. Les résultats doivent être validés par un ingénieur structure (vent, séisme, contreventement non calculés).</p>
+      <button class="btn btn-ghost btn-small" id="btn-reset">↺ Réinitialiser la démo</button>
+      <span class="version">v1.0 · EC2 simplifié · Structo</span>
+    </div>
+  </aside>
+
+  <!-- =============================================================== corps -->
+  <main class="main">
+    <div id="print-header">
+      <h1>Rapport de prédimensionnement &amp; devis estimatif</h1>
+      <p id="print-meta"></p>
+    </div>
+
+    <header class="topbar">
+      <div class="topbar-titre">
+        <span class="eyebrow">ÉTUDE STRUCTURE · AVANT-PROJET <span class="badge" id="badge-norme">Eurocode 2</span></span>
+        <h1><input id="titre-projet-input" class="titre-projet" type="text" data-path="projet.nom" value="Salamaua Guest House"
+                  placeholder="Nom du projet…" aria-label="Nom du projet" title="Cliquez pour renommer le projet"></h1>
+        <p id="sous-titre">Dimensionnement béton armé &amp; devis à partir du plan DXF</p>
+      </div>
+      <div class="topbar-actions no-print">
+        <button class="btn" id="btn-export-json" title="Télécharger le projet complet">⬇ Projet JSON</button>
+        <button class="btn" id="btn-import-json" title="Ouvrir un projet enregistré">⬆ Importer</button>
+        <button class="btn btn-primary" id="btn-print">🖨 Rapport / PDF</button>
+      </div>
+    </header>
+
+    <div class="kpis" id="kpis"></div>
+    <div id="alertes" class="alertes"></div>
+
+    <div class="content">
+      <!-- ============================================== 01 PLAN -->
+      <section class="panel active" id="panel-plan">
+        <div class="panel-head">
+          <div><h2>01 · Le plan et sa grille</h2><p>Le plan est lu automatiquement ; vous pouvez modifier la grille à la main ou importer un autre plan.</p></div>
+          <span class="badge badge-ok" id="badge-plan">Plan DXF chargé</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Source du plan</h3>
+            <div class="source-box" id="source-box">
+              <div class="source-icon">▦</div>
+              <div>
+                <strong id="source-nom">Salamaua_Guest_House_500m2_Archicad27.dxf</strong>
+                <p id="source-resume">Lecture des axes, poteaux et niveaux…</p>
+              </div>
+            </div>
+            <label class="upload no-print">
+              <input type="file" id="input-plan" accept=".dxf,.png,.jpg,.jpeg,.webp">
+              <span>📂 Importer mon plan <small>(.dxf ou image)</small></span>
+            </label>
+            <p class="hint">Le DXF est analysé dans votre navigateur : axes, travées, portées, poteaux, niveaux et pièces sont extraits automatiquement. Aucun fichier n'est envoyé sur un serveur.</p>
+            <div class="divider"></div>
+            <h3>Le projet</h3>
+            <div id="champs-projet" class="champs"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Vue du plan</h3>
+              <div class="segmented no-print" id="vue-switch">
+                <button class="active" data-vue="structure">Grille BA</button>
+                <button data-vue="image">Plan d'origine</button>
+              </div>
+            </div>
+            <div class="vue-outils no-print">
+              <label>Niveau <select id="select-niveau"></select></label>
+              <label class="check"><input type="checkbox" id="chk-colorer"> Colorer les poteaux</label>
+              <label class="check"><input type="checkbox" id="chk-pieces" checked> N° des pièces</label>
+            </div>
+            <div class="plan-cadre" id="plan-cadre"></div>
+            <div class="plan-cadre" id="image-cadre" hidden><img id="img-plan" src="assets/plan_salamaua.png" alt="Plan architectural d'origine"></div>
+            <p class="hint">Survolez un poteau ou une poutre pour voir son dimensionnement. Les couleurs indiquent le taux d'utilisation (vert &lt; 50 %, orange &lt; 80 %, rouge &gt; 80 %).</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Grille de poteaux <small>(modifiable)</small></h3>
+            <p class="hint">Travées horizontales (axe 1 → 8) et portées verticales (axe A → D), en mètres.</p>
+            <div id="grille-table"></div>
+            <div class="grille-result" id="grille-result"></div>
+          </div>
+          <div class="card">
+            <h3>Bâtiment</h3>
+            <div class="champs" id="champs-batiment"></div>
+            <div class="divider"></div>
+            <h3>Ce que le plan nous a donné</h3>
+            <div id="plan-stats" class="stats"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================== 02 HYPOTHÈSES -->
+      <section class="panel" id="panel-hypotheses">
+        <div class="panel-head">
+          <div><h2>02 · Quelques données seulement</h2><p>Tout est pré-rempli : modifiez uniquement ce que vous connaissez. Les résultats se recalculent instantanément.</p></div>
+          <span class="badge">1,35 G + 1,5 Q</span>
+        </div>
+
+        <div class="card card-norme">
+          <div class="card-head">
+            <h3>⚖️ Norme de calcul</h3>
+            <span class="badge badge-ok" id="badge-norme2">Eurocode 2</span>
+          </div>
+          <p class="hint">Basculez d'une norme à l'autre : les classes de matériaux et toutes les formules suivent, le projet reste identique.</p>
+          <div class="segmented norme-switch" id="norme-switch">
+            <button data-norme="EC2" class="active">🏛️ Eurocode 2 (EN 1992)</button>
+            <button data-norme="BAEL">📜 BAEL 91 (France / Afrique francophone)</button>
+          </div>
+          <div class="norme-notes" id="norme-notes"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card"><h3>⚖️ Charges d'exploitation</h3><p class="hint">Valeurs usuelles Eurocode 1 pour un hôtel (kN/m²).</p><div class="champs" id="champs-charges"></div></div>
+          <div class="card"><h3>🧱 Matériaux</h3><p class="hint">Béton et acier : modifiez la classe pour voir l'impact immédiatement.</p><div class="champs" id="champs-materiaux"></div></div>
+          <div class="card"><h3>⛏️ Sol &amp; fondations</h3><p class="hint">Contrainte admissible donnée par l'étude géotechnique (à confirmer).</p><div class="champs" id="champs-sol"></div></div>
+          <div class="card"><h3>🔬 Réglages avancés</h3><p class="hint">Coefficients de sécurité et règles de prédimensionnement.</p><div class="champs" id="champs-avances"></div></div>
+        </div>
+        <div class="card card-info">
+          <h3>Comment ça marche ?</h3>
+          <ol class="explications">
+            <li><strong>Le plan</strong> donne la grille, les portées, le nombre de niveaux et la surface.</li>
+            <li><strong>Les charges</strong> (poids propre + finitions + personnes) descendent dans les dalles → poutres → poteaux → semelles.</li>
+            <li><strong>Le dimensionnement</strong> choisit la plus petite section admissible en flexion, cisaillement et flèche (Eurocode 2 simplifié).</li>
+            <li><strong>Le devis</strong> multiplie les quantités (béton, acier, coffrage, terrassement) par vos prix unitaires.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ============================================== 03 DIMENSIONNEMENT -->
+      <section class="panel" id="panel-dimensionnement">
+        <div class="panel-head">
+          <div><h2>03 · Dimensionnement</h2><p>Sections, ferraillages et vérifications, élément par élément.</p></div>
+          <span class="badge badge-ok" id="badge-verif">✓ Calculs à jour</span>
+        </div>
+        <div id="resume-dim" class="resume-cards"></div>
+        <div id="detail-dim"></div>
+        <div class="card card-info">
+          <details open>
+            <summary><strong>Méthode de calcul et limites</strong></summary>
+            <div class="methode" id="methode-generale"></div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ============================================== 04 DEVIS -->
+      <section class="panel" id="panel-devis">
+        <div class="panel-head">
+          <div><h2>04 · Devis estimatif</h2><p>Prix unitaires modifiables directement dans le tableau.</p></div>
+          <div class="no-print">
+            <button class="btn" id="btn-csv">⬇ Devis CSV</button>
+            <button class="btn btn-primary" id="btn-print2">🖨 Rapport / PDF</button>
+          </div>
+        </div>
+        <div id="resume-devis" class="resume-cards"></div>
+        <div class="card">
+          <div class="card-head"><h3>Détail des postes</h3><span class="badge" id="devis-devise">USD</span></div>
+          <div class="table-wrap"><table class="table" id="table-devis"></table></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Lots complémentaires <small>(forfaits au m²)</small></h3>
+            <p class="hint">Estimations forfaitaires pour un chiffrage complet du projet. Décochez pour un devis « gros œuvre seul ».</p>
+            <div id="lots-liste" class="lots"></div>
+          </div>
+          <div class="card">
+            <h3>Marges, honoraires &amp; options</h3>
+            <div class="champs" id="champs-options"></div>
+            <h3 class="mt">Quantitatifs extraits du plan</h3>
+            <div class="table-wrap"><table class="table table-compact" id="table-quantites"></table></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Conditions du devis</h3>
+          <textarea id="notes-devis" rows="3" placeholder="Validité, exclusions, hypothèses de prix…"></textarea>
+          <p id="notes-imprimees" class="print-only"></p>
+          <div class="no-print devis-actions">
+            <button class="btn" id="btn-csv2">⬇ Exporter en CSV</button>
+            <button class="btn" id="btn-json2">⬇ Exporter le projet</button>
+            <button class="btn btn-primary" id="btn-print3">🖨 Imprimer / PDF</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <span>Structo · outil d'aide au prédimensionnement — ne remplace pas une étude d'exécution.</span>
+      <span>Données du plan : LK-TECH · Salamaua Guest House · réf. LKT-SGH-2026</span>
+    </footer>
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+<input type="file" id="input-json" accept=".json,application/json" hidden>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

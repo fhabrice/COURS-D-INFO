@@ -1,0 +1,1596 @@
+{
+  "donnees": {
+    "norme": "EC2",
+    "projet": {
+      "nom": "Salamaua Guest House",
+      "reference": "LKT-SGH-2026",
+      "lieu": "Salamaua (Papouasie-Nouvelle-Guinée)",
+      "devise": "USD",
+      "auteur": "Étude préliminaire — Structo"
+    },
+    "geometrie": {
+      "traveesX": [
+        3.6,
+        3.6,
+        3.6,
+        3.6,
+        3.6,
+        3.6,
+        3.6
+      ],
+      "porteesY": [
+        4.2,
+        1.5,
+        4.2
+      ],
+      "niveaux": 2,
+      "hauteurEtage": 3.2,
+      "dalleToiture": false,
+      "axesX": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "axesY": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "source": "Plan DXF importé",
+      "surfaceNiveauDXF": 249.5
+    },
+    "charges": {
+      "finitions": 1.2,
+      "cloisons": 1,
+      "exploitation": 2,
+      "circulation": 3,
+      "toitureG": 0.8,
+      "toitureQ": 0.6,
+      "facade": 8,
+      "gammaG": 1.35,
+      "gammaQ": 1.5
+    },
+    "materiaux": {
+      "fck": 25,
+      "fyk": 500,
+      "enrobage": 30,
+      "densiteBeton": 25,
+      "dalleMin": 0.15,
+      "poteauMin": 0.25,
+      "coefContinuite": 10,
+      "pctPoteau": 0.01,
+      "etaBAEL": 0.75
+    },
+    "sol": {
+      "portance": 200,
+      "profondeur": 1.2,
+      "proprete": 0.05
+    },
+    "prix": {
+      "beton": 190,
+      "acier": 1.8,
+      "coffrage": 22,
+      "terrassement": 14,
+      "proprete": 160
+    },
+    "lots": [
+      {
+        "id": "couverture",
+        "libelle": "Charpente + couverture (toiture légère)",
+        "base": "emprise",
+        "pu": 55,
+        "actif": true
+      },
+      {
+        "id": "maconnerie",
+        "libelle": "Maçonnerie & cloisons",
+        "base": "shon",
+        "pu": 45,
+        "actif": true
+      },
+      {
+        "id": "menuiserie",
+        "libelle": "Menuiseries, vitrages & quincaillerie",
+        "base": "shon",
+        "pu": 60,
+        "actif": true
+      },
+      {
+        "id": "plomberie",
+        "libelle": "Plomberie & sanitaires (25 salles d’eau)",
+        "base": "shon",
+        "pu": 75,
+        "actif": true
+      },
+      {
+        "id": "electricite",
+        "libelle": "Électricité & courants faibles",
+        "base": "shon",
+        "pu": 45,
+        "actif": true
+      },
+      {
+        "id": "finitions",
+        "libelle": "Peinture, revêtements & finitions",
+        "base": "shon",
+        "pu": 55,
+        "actif": true
+      }
+    ],
+    "options": {
+      "aleas": 10,
+      "honoraires": 8,
+      "tva": 0
+    }
+  },
+  "plan": {
+    "geometrie": {
+      "traveesX": [
+        3.6,
+        3.6,
+        3.6,
+        3.6,
+        3.6,
+        3.6,
+        3.6
+      ],
+      "porteesY": [
+        4.2,
+        1.5,
+        4.2
+      ],
+      "niveaux": 2,
+      "hauteurEtage": 3.2,
+      "dalleToiture": false,
+      "axesX": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "axesY": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "surfaceNiveauDXF": 249.5,
+      "source": "Plan DXF importé"
+    },
+    "meta": {
+      "nbEntites": 666,
+      "nbPoteaux": 32,
+      "taillePoteau": 0.25,
+      "nbPieces": 25,
+      "axesXmm": [
+        0,
+        3600,
+        7200,
+        10800,
+        14400,
+        18000,
+        21600,
+        25200
+      ],
+      "axesYmm": [
+        0,
+        4200,
+        5700,
+        9900
+      ],
+      "positionsPoteaux": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 4.2
+        },
+        {
+          "x": 0,
+          "y": 5.7
+        },
+        {
+          "x": 0,
+          "y": 9.9
+        },
+        {
+          "x": 3.6,
+          "y": 0
+        },
+        {
+          "x": 3.6,
+          "y": 4.2
+        },
+        {
+          "x": 3.6,
+          "y": 5.7
+        },
+        {
+          "x": 3.6,
+          "y": 9.9
+        },
+        {
+          "x": 7.2,
+          "y": 0
+        },
+        {
+          "x": 7.2,
+          "y": 4.2
+        },
+        {
+          "x": 7.2,
+          "y": 5.7
+        },
+        {
+          "x": 7.2,
+          "y": 9.9
+        },
+        {
+          "x": 10.8,
+          "y": 0
+        },
+        {
+          "x": 10.8,
+          "y": 4.2
+        },
+        {
+          "x": 10.8,
+          "y": 5.7
+        },
+        {
+          "x": 10.8,
+          "y": 9.9
+        },
+        {
+          "x": 14.4,
+          "y": 0
+        },
+        {
+          "x": 14.4,
+          "y": 4.2
+        },
+        {
+          "x": 14.4,
+          "y": 5.7
+        },
+        {
+          "x": 14.4,
+          "y": 9.9
+        },
+        {
+          "x": 18,
+          "y": 0
+        },
+        {
+          "x": 18,
+          "y": 4.2
+        },
+        {
+          "x": 18,
+          "y": 5.7
+        },
+        {
+          "x": 18,
+          "y": 9.9
+        },
+        {
+          "x": 21.6,
+          "y": 0
+        },
+        {
+          "x": 21.6,
+          "y": 4.2
+        },
+        {
+          "x": 21.6,
+          "y": 5.7
+        },
+        {
+          "x": 21.6,
+          "y": 9.9
+        },
+        {
+          "x": 25.2,
+          "y": 0
+        },
+        {
+          "x": 25.2,
+          "y": 4.2
+        },
+        {
+          "x": 25.2,
+          "y": 5.7
+        },
+        {
+          "x": 25.2,
+          "y": 9.9
+        }
+      ],
+      "pieces": [
+        {
+          "nom": "G-01",
+          "x": 0.72,
+          "y": 7.15,
+          "niveau": 1
+        },
+        {
+          "nom": "G-02",
+          "x": 5.9,
+          "y": 7.15,
+          "niveau": 1
+        },
+        {
+          "nom": "G-03",
+          "x": 7.9,
+          "y": 7.15,
+          "niveau": 1
+        },
+        {
+          "nom": "G-04",
+          "x": 13.1,
+          "y": 7.15,
+          "niveau": 1
+        },
+        {
+          "nom": "G-05",
+          "x": 15.1,
+          "y": 7.15,
+          "niveau": 1
+        },
+        {
+          "nom": "G-06",
+          "x": -14.7,
+          "y": 7.15,
+          "niveau": 2
+        },
+        {
+          "nom": "G-07",
+          "x": -12.72,
+          "y": 7.15,
+          "niveau": 2
+        },
+        {
+          "nom": "G-08",
+          "x": 4.3,
+          "y": 2.65,
+          "niveau": 1
+        },
+        {
+          "nom": "G-09",
+          "x": 9.5,
+          "y": 2.65,
+          "niveau": 1
+        },
+        {
+          "nom": "G-10",
+          "x": 15.1,
+          "y": 2.65,
+          "niveau": 1
+        },
+        {
+          "nom": "G-11",
+          "x": -14.7,
+          "y": 2.65,
+          "niveau": 2
+        },
+        {
+          "nom": "G-12",
+          "x": -12.72,
+          "y": 2.65,
+          "niveau": 2
+        },
+        {
+          "nom": "F-01",
+          "x": 0.72,
+          "y": 7.15,
+          "niveau": 2
+        },
+        {
+          "nom": "F-02",
+          "x": 5.9,
+          "y": 7.15,
+          "niveau": 2
+        },
+        {
+          "nom": "F-03",
+          "x": 7.9,
+          "y": 7.15,
+          "niveau": 2
+        },
+        {
+          "nom": "F-04",
+          "x": 13.1,
+          "y": 7.15,
+          "niveau": 2
+        },
+        {
+          "nom": "F-05",
+          "x": 15.1,
+          "y": 7.15,
+          "niveau": 2
+        },
+        {
+          "nom": "F-06",
+          "x": 20.3,
+          "y": 7.15,
+          "niveau": 2
+        },
+        {
+          "nom": "F-07",
+          "x": 22.28,
+          "y": 7.15,
+          "niveau": 2
+        },
+        {
+          "nom": "F-08",
+          "x": 4.3,
+          "y": 2.65,
+          "niveau": 2
+        },
+        {
+          "nom": "F-09",
+          "x": 9.5,
+          "y": 2.65,
+          "niveau": 2
+        },
+        {
+          "nom": "F-10",
+          "x": 11.5,
+          "y": 2.65,
+          "niveau": 2
+        },
+        {
+          "nom": "F-11",
+          "x": 16.7,
+          "y": 2.65,
+          "niveau": 2
+        },
+        {
+          "nom": "F-12",
+          "x": 18.7,
+          "y": 2.65,
+          "niveau": 2
+        },
+        {
+          "nom": "F-13",
+          "x": 23.88,
+          "y": 2.65,
+          "niveau": 2
+        }
+      ],
+      "enveloppe": {
+        "x0": -100,
+        "y0": -1800,
+        "x1": 25300,
+        "y1": 10000
+      },
+      "longueur": 25.200000000000003,
+      "largeur": 9.9,
+      "surfaceCalculee": 249.5,
+      "altitudes": [
+        0.45,
+        3.65
+      ],
+      "decalageNiveau2": 35,
+      "titres": [
+        "GROUND FLOOR PLAN (LEVEL 01 · +0.450 · 249.5 m2)",
+        "FIRST FLOOR PLAN (LEVEL 02 · +3.650 · 249.5 m2)"
+      ]
+    },
+    "resume": "8 axes X × 4 axes Y · 7 travées · 25.20 × 9.90 m · 249.5 m²/niveau · 2 niveau(x) · 32 poteaux · 25 pièces"
+  },
+  "resultats": {
+    "date": "2026-12-11T14:51:31.399Z",
+    "version": "1.0.0",
+    "norme": "EC2",
+    "geo": {
+      "x": [
+        0,
+        3.6,
+        7.2,
+        10.8,
+        14.4,
+        18,
+        21.6,
+        25.200000000000003
+      ],
+      "y": [
+        0,
+        4.2,
+        5.7,
+        9.9
+      ],
+      "longueur": 25.200000000000003,
+      "largeur": 9.9,
+      "surface": 249.48000000000005,
+      "surfaceTotale": 498.9600000000001,
+      "nPoteaux": 32,
+      "nTraveesX": 7,
+      "nPorteesY": 3,
+      "nPoutresNiveau": 52,
+      "longueurPoutresNiveau": 180
+    },
+    "dalle": {
+      "h": 0.15,
+      "hFlexion": 0.12000000000000001,
+      "Lx": 3.6,
+      "G": 5.95,
+      "Q": 3,
+      "qu": 12.5325,
+      "qs": 8.95,
+      "d": 113.99999999999999,
+      "M": 16.242120000000003,
+      "z": 108.72763967051225,
+      "norme": "EC2",
+      "asFlex": 343.58214813828494,
+      "asMin": 152.05106117849186,
+      "as": 343.58214813828494,
+      "treillis": {
+        "d": 10,
+        "s": 200,
+        "as": 392.69908169872417,
+        "texte": "Ø10 e 200 mm (393 mm²/ml)"
+      },
+      "kgM2": 12.330751165339938,
+      "volumeUnitaire": 0.15,
+      "methode": [
+        "Flèche : h ≥ Lx/30 = 3.60/30 = 0.12 m ; minimum pratique 0.15 m → h = 0.15 m",
+        "G = 0.15×25 + 1.2 + 1 = 5.95 kN/m² ; Q = 3 kN/m²",
+        "qᵤ = 1.35 G + 1.5 Q = 12.53 kN/m²",
+        "M = qᵤ Lx²/10 = 16.24 kNm/ml ; d = 114 mm",
+        "Bloc de compression (EC2, η = 1, λ = 0,8) → z = 109 mm",
+        "Aₛ = M/(z·fyd) = 344 mm²/ml ; Aₛ,min = 152 mm²/ml → Ø10 e 200 mm (393 mm²/ml)"
+      ]
+    },
+    "poutres": [
+      {
+        "direction": "Y",
+        "portee": 4.2,
+        "nombre": 16,
+        "qMax": 0,
+        "files": [
+          {
+            "indexFile": 0,
+            "indexSpan": 0,
+            "qHorsPoids": 20.72925
+          },
+          {
+            "indexFile": 0,
+            "indexSpan": 2,
+            "qHorsPoids": 20.72925
+          },
+          {
+            "indexFile": 1,
+            "indexSpan": 0,
+            "qHorsPoids": 19.858500000000003
+          },
+          {
+            "indexFile": 1,
+            "indexSpan": 2,
+            "qHorsPoids": 19.858500000000003
+          },
+          {
+            "indexFile": 2,
+            "indexSpan": 0,
+            "qHorsPoids": 19.858500000000003
+          },
+          {
+            "indexFile": 2,
+            "indexSpan": 2,
+            "qHorsPoids": 19.858500000000003
+          },
+          {
+            "indexFile": 3,
+            "indexSpan": 0,
+            "qHorsPoids": 19.858500000000003
+          },
+          {
+            "indexFile": 3,
+            "indexSpan": 2,
+            "qHorsPoids": 19.858500000000003
+          },
+          {
+            "indexFile": 4,
+            "indexSpan": 0,
+            "qHorsPoids": 19.858500000000003
+          },
+          {
+            "indexFile": 4,
+            "indexSpan": 2,
+            "qHorsPoids": 19.858500000000003
+          },
+          {
+            "indexFile": 5,
+            "indexSpan": 0,
+            "qHorsPoids": 19.858500000000003
+          },
+          {
+            "indexFile": 5,
+            "indexSpan": 2,
+            "qHorsPoids": 19.858500000000003
+          },
+          {
+            "indexFile": 6,
+            "indexSpan": 0,
+            "qHorsPoids": 19.858500000000003
+          },
+          {
+            "indexFile": 6,
+            "indexSpan": 2,
+            "qHorsPoids": 19.858500000000003
+          },
+          {
+            "indexFile": 7,
+            "indexSpan": 0,
+            "qHorsPoids": 20.72925
+          },
+          {
+            "indexFile": 7,
+            "indexSpan": 2,
+            "qHorsPoids": 20.72925
+          }
+        ],
+        "exemples": [],
+        "q": 21.74175,
+        "M": 38.352447,
+        "V": 45.657675000000005,
+        "section": {
+          "b": 0.2,
+          "h": 0.3,
+          "d": 252,
+          "K": 0.1207875,
+          "z": 221.4354290483731,
+          "asFlex": 398.3582414028704,
+          "asMin": 67.22257441575432,
+          "as": 398.3582414028704,
+          "norme": "EC2",
+          "barres": {
+            "d": 16,
+            "n": 2,
+            "as": 402.1238596594935,
+            "nMax": 4,
+            "texte": "2Ø16",
+            "ok": true
+          },
+          "vRdc": 30.917288516911928,
+          "vRds": 161.31244455486902,
+          "cadre": {
+            "d": 8,
+            "s": 150,
+            "texte": "Ø8 e 150 mm"
+          },
+          "utilisation": 0.28303876446723825,
+          "methode": [
+            "Norme Eurocode 2 — fcd = 14.17 MPa, fyd = 434.8 MPa (fck 25, fyk 500)",
+            "h ≥ L/15 = 4.20/15 = 0.28 m → section 20×30 cm",
+            "d = 252 mm ; K = M/(b d² fck) = 0.1208 (limite 0.167 → pas d'aciers comprimés)",
+            "Bloc de compression η = 1 · λ = 0,8 → z = 221 mm ; Aₛ = M/(z·fyd) = 398 mm² ; Aₛ,min = 67 mm²",
+            "Armature retenue : 2Ø16 = 402 mm²",
+            "V_Ed = 45.7 kN ; V_Rd,c = 30.9 kN → cadres Ø8 e 150 (V_Rd,s = 161.3 kN)"
+          ]
+        },
+        "Lnet": 3.95,
+        "texteSection": "20×30 cm",
+        "volumeBeton": 3.792,
+        "masseAcier": 891.327015496137,
+        "coffrage": 37.92,
+        "methode": [
+          "Répartition simplifiée : 50 % des charges de dalle vers chaque direction (dalle bidirectionnelle)",
+          "q = 21.74 kN/ml (dalle + poids propre + façade éventuelle)",
+          "M = q L²/10 = 38.4 kNm ; V = q L/2 = 45.7 kN",
+          "Norme Eurocode 2 — fcd = 14.17 MPa, fyd = 434.8 MPa (fck 25, fyk 500)",
+          "h ≥ L/15 = 4.20/15 = 0.28 m → section 20×30 cm",
+          "d = 252 mm ; K = M/(b d² fck) = 0.1208 (limite 0.167 → pas d'aciers comprimés)",
+          "Bloc de compression η = 1 · λ = 0,8 → z = 221 mm ; Aₛ = M/(z·fyd) = 398 mm² ; Aₛ,min = 67 mm²",
+          "Armature retenue : 2Ø16 = 402 mm²",
+          "V_Ed = 45.7 kN ; V_Rd,c = 30.9 kN → cadres Ø8 e 150 (V_Rd,s = 161.3 kN)"
+        ]
+      },
+      {
+        "direction": "X",
+        "portee": 3.6,
+        "nombre": 28,
+        "qMax": 0,
+        "files": [
+          {
+            "indexFile": 0,
+            "indexSpan": 0,
+            "qHorsPoids": 22.384125000000004
+          },
+          {
+            "indexFile": 0,
+            "indexSpan": 1,
+            "qHorsPoids": 22.384125000000004
+          },
+          {
+            "indexFile": 0,
+            "indexSpan": 2,
+            "qHorsPoids": 22.384125000000004
+          },
+          {
+            "indexFile": 0,
+            "indexSpan": 3,
+            "qHorsPoids": 22.384125000000004
+          },
+          {
+            "indexFile": 0,
+            "indexSpan": 4,
+            "qHorsPoids": 22.384125000000004
+          },
+          {
+            "indexFile": 0,
+            "indexSpan": 5,
+            "qHorsPoids": 22.384125000000004
+          },
+          {
+            "indexFile": 0,
+            "indexSpan": 6,
+            "qHorsPoids": 22.384125000000004
+          },
+          {
+            "indexFile": 1,
+            "indexSpan": 0,
+            "qHorsPoids": 16.283812500000003
+          },
+          {
+            "indexFile": 1,
+            "indexSpan": 1,
+            "qHorsPoids": 16.283812500000003
+          },
+          {
+            "indexFile": 1,
+            "indexSpan": 2,
+            "qHorsPoids": 16.283812500000003
+          },
+          {
+            "indexFile": 1,
+            "indexSpan": 3,
+            "qHorsPoids": 16.283812500000003
+          },
+          {
+            "indexFile": 1,
+            "indexSpan": 4,
+            "qHorsPoids": 16.283812500000003
+          },
+          {
+            "indexFile": 1,
+            "indexSpan": 5,
+            "qHorsPoids": 16.283812500000003
+          },
+          {
+            "indexFile": 1,
+            "indexSpan": 6,
+            "qHorsPoids": 16.283812500000003
+          },
+          {
+            "indexFile": 2,
+            "indexSpan": 0,
+            "qHorsPoids": 16.283812500000003
+          },
+          {
+            "indexFile": 2,
+            "indexSpan": 1,
+            "qHorsPoids": 16.283812500000003
+          },
+          {
+            "indexFile": 2,
+            "indexSpan": 2,
+            "qHorsPoids": 16.283812500000003
+          },
+          {
+            "indexFile": 2,
+            "indexSpan": 3,
+            "qHorsPoids": 16.283812500000003
+          },
+          {
+            "indexFile": 2,
+            "indexSpan": 4,
+            "qHorsPoids": 16.283812500000003
+          },
+          {
+            "indexFile": 2,
+            "indexSpan": 5,
+            "qHorsPoids": 16.283812500000003
+          },
+          {
+            "indexFile": 2,
+            "indexSpan": 6,
+            "qHorsPoids": 16.283812500000003
+          },
+          {
+            "indexFile": 3,
+            "indexSpan": 0,
+            "qHorsPoids": 22.384125000000004
+          },
+          {
+            "indexFile": 3,
+            "indexSpan": 1,
+            "qHorsPoids": 22.384125000000004
+          },
+          {
+            "indexFile": 3,
+            "indexSpan": 2,
+            "qHorsPoids": 22.384125000000004
+          },
+          {
+            "indexFile": 3,
+            "indexSpan": 3,
+            "qHorsPoids": 22.384125000000004
+          },
+          {
+            "indexFile": 3,
+            "indexSpan": 4,
+            "qHorsPoids": 22.384125000000004
+          },
+          {
+            "indexFile": 3,
+            "indexSpan": 5,
+            "qHorsPoids": 22.384125000000004
+          },
+          {
+            "indexFile": 3,
+            "indexSpan": 6,
+            "qHorsPoids": 22.384125000000004
+          }
+        ],
+        "exemples": [],
+        "q": 23.396625000000004,
+        "M": 30.322026000000005,
+        "V": 42.11392500000001,
+        "section": {
+          "b": 0.2,
+          "h": 0.3,
+          "d": 252,
+          "K": 0.09549642857142858,
+          "z": 228.59168696972534,
+          "asFlex": 305.0883464945794,
+          "asMin": 67.22257441575432,
+          "as": 305.0883464945794,
+          "norme": "EC2",
+          "barres": {
+            "d": 14,
+            "n": 2,
+            "as": 307.8760800517997,
+            "nMax": 4,
+            "texte": "2Ø14",
+            "ok": true
+          },
+          "vRdc": 28.286898775161067,
+          "vRds": 166.52567291728388,
+          "cadre": {
+            "d": 8,
+            "s": 150,
+            "texte": "Ø8 e 150 mm"
+          },
+          "utilisation": 0.2528974917934648,
+          "methode": [
+            "Norme Eurocode 2 — fcd = 14.17 MPa, fyd = 434.8 MPa (fck 25, fyk 500)",
+            "h ≥ L/15 = 3.60/15 = 0.24 m → section 20×30 cm",
+            "d = 252 mm ; K = M/(b d² fck) = 0.0955 (limite 0.167 → pas d'aciers comprimés)",
+            "Bloc de compression η = 1 · λ = 0,8 → z = 229 mm ; Aₛ = M/(z·fyd) = 305 mm² ; Aₛ,min = 67 mm²",
+            "Armature retenue : 2Ø14 = 308 mm²",
+            "V_Ed = 42.1 kN ; V_Rd,c = 28.3 kN → cadres Ø8 e 150 (V_Rd,s = 166.5 kN)"
+          ]
+        },
+        "Lnet": 3.35,
+        "texteSection": "20×30 cm",
+        "volumeBeton": 5.627999999999999,
+        "masseAcier": 1114.6948450069585,
+        "coffrage": 56.279999999999994,
+        "methode": [
+          "Répartition simplifiée : 50 % des charges de dalle vers chaque direction (dalle bidirectionnelle)",
+          "q = 23.4 kN/ml (dalle + poids propre + façade éventuelle)",
+          "M = q L²/10 = 30.3 kNm ; V = q L/2 = 42.1 kN",
+          "Norme Eurocode 2 — fcd = 14.17 MPa, fyd = 434.8 MPa (fck 25, fyk 500)",
+          "h ≥ L/15 = 3.60/15 = 0.24 m → section 20×30 cm",
+          "d = 252 mm ; K = M/(b d² fck) = 0.0955 (limite 0.167 → pas d'aciers comprimés)",
+          "Bloc de compression η = 1 · λ = 0,8 → z = 229 mm ; Aₛ = M/(z·fyd) = 305 mm² ; Aₛ,min = 67 mm²",
+          "Armature retenue : 2Ø14 = 308 mm²",
+          "V_Ed = 42.1 kN ; V_Rd,c = 28.3 kN → cadres Ø8 e 150 (V_Rd,s = 166.5 kN)"
+        ]
+      },
+      {
+        "direction": "Y",
+        "portee": 1.5,
+        "nombre": 8,
+        "qMax": 0,
+        "files": [
+          {
+            "indexFile": 0,
+            "indexSpan": 1,
+            "qHorsPoids": 22.079250000000002
+          },
+          {
+            "indexFile": 1,
+            "indexSpan": 1,
+            "qHorsPoids": 22.558500000000002
+          },
+          {
+            "indexFile": 2,
+            "indexSpan": 1,
+            "qHorsPoids": 22.558500000000002
+          },
+          {
+            "indexFile": 3,
+            "indexSpan": 1,
+            "qHorsPoids": 22.558500000000002
+          },
+          {
+            "indexFile": 4,
+            "indexSpan": 1,
+            "qHorsPoids": 22.558500000000002
+          },
+          {
+            "indexFile": 5,
+            "indexSpan": 1,
+            "qHorsPoids": 22.558500000000002
+          },
+          {
+            "indexFile": 6,
+            "indexSpan": 1,
+            "qHorsPoids": 22.558500000000002
+          },
+          {
+            "indexFile": 7,
+            "indexSpan": 1,
+            "qHorsPoids": 22.079250000000002
+          }
+        ],
+        "exemples": [],
+        "q": 23.571,
+        "M": 5.303475000000001,
+        "V": 17.678250000000002,
+        "section": {
+          "b": 0.2,
+          "h": 0.3,
+          "d": 252,
+          "K": 0.016702806122448982,
+          "z": 239.39999999999998,
+          "asFlex": 50.95234962406016,
+          "asMin": 67.22257441575432,
+          "as": 67.22257441575432,
+          "norme": "EC2",
+          "barres": {
+            "d": 10,
+            "n": 2,
+            "as": 157.07963267948966,
+            "nMax": 4,
+            "texte": "2Ø10",
+            "ok": true
+          },
+          "vRdc": 17.08500761920482,
+          "vRds": 174.39936956971508,
+          "cadre": {
+            "d": 8,
+            "s": 150,
+            "texte": "Ø8 e 150 mm"
+          },
+          "utilisation": 0.10136647881019564,
+          "methode": [
+            "Norme Eurocode 2 — fcd = 14.17 MPa, fyd = 434.8 MPa (fck 25, fyk 500)",
+            "h ≥ L/15 = 1.50/15 = 0.1 m → section 20×30 cm",
+            "d = 252 mm ; K = M/(b d² fck) = 0.0167 (limite 0.167 → pas d'aciers comprimés)",
+            "Bloc de compression η = 1 · λ = 0,8 → z = 239 mm ; Aₛ = M/(z·fyd) = 51 mm² ; Aₛ,min = 67 mm²",
+            "Armature retenue : 2Ø10 = 157 mm²",
+            "V_Ed = 17.7 kN ; V_Rd,c = 17.1 kN → cadres Ø8 e 150 (V_Rd,s = 174.4 kN)"
+          ]
+        },
+        "Lnet": 1.25,
+        "texteSection": "20×30 cm",
+        "volumeBeton": 0.6,
+        "masseAcier": 83.32484016268648,
+        "coffrage": 6,
+        "methode": [
+          "Répartition simplifiée : 50 % des charges de dalle vers chaque direction (dalle bidirectionnelle)",
+          "q = 23.57 kN/ml (dalle + poids propre + façade éventuelle)",
+          "M = q L²/10 = 5.3 kNm ; V = q L/2 = 17.7 kN",
+          "Norme Eurocode 2 — fcd = 14.17 MPa, fyd = 434.8 MPa (fck 25, fyk 500)",
+          "h ≥ L/15 = 1.50/15 = 0.1 m → section 20×30 cm",
+          "d = 252 mm ; K = M/(b d² fck) = 0.0167 (limite 0.167 → pas d'aciers comprimés)",
+          "Bloc de compression η = 1 · λ = 0,8 → z = 239 mm ; Aₛ = M/(z·fyd) = 51 mm² ; Aₛ,min = 67 mm²",
+          "Armature retenue : 2Ø10 = 157 mm²",
+          "V_Ed = 17.7 kN ; V_Rd,c = 17.1 kN → cadres Ø8 e 150 (V_Rd,s = 174.4 kN)"
+        ]
+      }
+    ],
+    "poteaux": [
+      {
+        "aire": 10.26,
+        "nU": 331.0688103896104,
+        "nS": 239.39215584415584,
+        "nombre": 12,
+        "positions": [
+          "2B",
+          "2C",
+          "3B",
+          "3C",
+          "4B",
+          "4C",
+          "5B",
+          "5C",
+          "6B",
+          "6C",
+          "7B",
+          "7C"
+        ],
+        "type": "Intérieur",
+        "i": 1,
+        "j": 1,
+        "nEd": 344.5688103896104,
+        "a": 0.25,
+        "ac": 62500,
+        "as": 625,
+        "asFourni": 804.247719318987,
+        "nRd": 1058.0062547763712,
+        "utilisation": 0.32567747953667936,
+        "barres": {
+          "n": 4,
+          "d": 16,
+          "as": 804.247719318987,
+          "texte": "4Ø16"
+        },
+        "cadres": "Ø8 e 200 mm",
+        "sectionTexte": "25×25 cm",
+        "volumeBeton": 4.800000000000001,
+        "masseAcier": 725.8326142248734,
+        "coffrage": 76.80000000000001,
+        "methode": [
+          "Aire d'influence = 10.26 m² ; Σ quarts de panneaux adjacents",
+          "N_Ed = 345 kN (2 niveaux + toiture + poids propre)",
+          "A_c,req = N_Ed / (0.8 fcd + 1 % fyd) = 21973 mm² ; élancement h/25 = 0.128 m",
+          "Section 25×25 cm ; Aₛ = 1 % A_c → 4Ø16 = 804 mm²",
+          "N_Rd = 0.8 A_c fcd + Aₛ fyd = 1058 kN → taux d'utilisation 33 %"
+        ]
+      },
+      {
+        "aire": 7.5600000000000005,
+        "nU": 237.9770181818182,
+        "nS": 172.41527272727274,
+        "nombre": 12,
+        "positions": [
+          "2A",
+          "2D",
+          "3A",
+          "3D",
+          "4A",
+          "4D",
+          "5A",
+          "5D",
+          "6A",
+          "6D",
+          "7A",
+          "7D"
+        ],
+        "type": "Rive",
+        "i": 1,
+        "j": 0,
+        "nEd": 251.4770181818182,
+        "a": 0.25,
+        "ac": 62500,
+        "as": 625,
+        "asFourni": 804.247719318987,
+        "nRd": 1058.0062547763712,
+        "utilisation": 0.2376895382674013,
+        "barres": {
+          "n": 4,
+          "d": 16,
+          "as": 804.247719318987,
+          "texte": "4Ø16"
+        },
+        "cadres": "Ø8 e 200 mm",
+        "sectionTexte": "25×25 cm",
+        "volumeBeton": 4.800000000000001,
+        "masseAcier": 725.8326142248734,
+        "coffrage": 76.80000000000001,
+        "methode": [
+          "Aire d'influence = 7.56 m² ; Σ quarts de panneaux adjacents",
+          "N_Ed = 251 kN (2 niveaux + toiture + poids propre)",
+          "A_c,req = N_Ed / (0.8 fcd + 1 % fyd) = 16037 mm² ; élancement h/25 = 0.128 m",
+          "Section 25×25 cm ; Aₛ = 1 % A_c → 4Ø16 = 804 mm²",
+          "N_Rd = 0.8 A_c fcd + Aₛ fyd = 1058 kN → taux d'utilisation 24 %"
+        ]
+      },
+      {
+        "aire": 5.130000000000001,
+        "nU": 165.5344051948052,
+        "nS": 119.69607792207792,
+        "nombre": 4,
+        "positions": [
+          "1B",
+          "1C",
+          "8B",
+          "8C"
+        ],
+        "type": "Rive",
+        "i": 0,
+        "j": 1,
+        "nEd": 179.0344051948052,
+        "a": 0.25,
+        "ac": 62500,
+        "as": 625,
+        "asFourni": 804.247719318987,
+        "nRd": 1058.0062547763712,
+        "utilisation": 0.1692186642437642,
+        "barres": {
+          "n": 4,
+          "d": 16,
+          "as": 804.247719318987,
+          "texte": "4Ø16"
+        },
+        "cadres": "Ø8 e 200 mm",
+        "sectionTexte": "25×25 cm",
+        "volumeBeton": 1.6,
+        "masseAcier": 241.94420474162447,
+        "coffrage": 25.6,
+        "methode": [
+          "Aire d'influence = 5.13 m² ; Σ quarts de panneaux adjacents",
+          "N_Ed = 179 kN (2 niveaux + toiture + poids propre)",
+          "A_c,req = N_Ed / (0.8 fcd + 1 % fyd) = 11417 mm² ; élancement h/25 = 0.128 m",
+          "Section 25×25 cm ; Aₛ = 1 % A_c → 4Ø16 = 804 mm²",
+          "N_Rd = 0.8 A_c fcd + Aₛ fyd = 1058 kN → taux d'utilisation 17 %"
+        ]
+      },
+      {
+        "aire": 3.7800000000000002,
+        "nU": 118.9885090909091,
+        "nS": 86.20763636363637,
+        "nombre": 4,
+        "positions": [
+          "1A",
+          "1D",
+          "8A",
+          "8D"
+        ],
+        "type": "Angle",
+        "i": 0,
+        "j": 0,
+        "nEd": 132.4885090909091,
+        "a": 0.25,
+        "ac": 62500,
+        "as": 625,
+        "asFourni": 804.247719318987,
+        "nRd": 1058.0062547763712,
+        "utilisation": 0.12522469360912517,
+        "barres": {
+          "n": 4,
+          "d": 16,
+          "as": 804.247719318987,
+          "texte": "4Ø16"
+        },
+        "cadres": "Ø8 e 200 mm",
+        "sectionTexte": "25×25 cm",
+        "volumeBeton": 1.6,
+        "masseAcier": 241.94420474162447,
+        "coffrage": 25.6,
+        "methode": [
+          "Aire d'influence = 3.78 m² ; Σ quarts de panneaux adjacents",
+          "N_Ed = 132 kN (2 niveaux + toiture + poids propre)",
+          "A_c,req = N_Ed / (0.8 fcd + 1 % fyd) = 8449 mm² ; élancement h/25 = 0.128 m",
+          "Section 25×25 cm ; Aₛ = 1 % A_c → 4Ø16 = 804 mm²",
+          "N_Rd = 0.8 A_c fcd + Aₛ fyd = 1058 kN → taux d'utilisation 13 %"
+        ]
+      }
+    ],
+    "semelles": [
+      {
+        "aire": 10.26,
+        "nU": 331.0688103896104,
+        "nS": 239.39215584415584,
+        "nombre": 12,
+        "positions": [
+          "2B",
+          "2C",
+          "3B",
+          "3C",
+          "4B",
+          "4C",
+          "5B",
+          "5C",
+          "6B",
+          "6C",
+          "7B",
+          "7C"
+        ],
+        "type": "Intérieur",
+        "i": 1,
+        "j": 1,
+        "nEd": 344.5688103896104,
+        "a": 0.25,
+        "ac": 62500,
+        "as": 392.6000000000001,
+        "asFourni": 804.247719318987,
+        "nRd": 1058.0062547763712,
+        "utilisation": 0.32567747953667936,
+        "barres": {
+          "n": 4,
+          "d": 16,
+          "as": 804.247719318987,
+          "texte": "4Ø16"
+        },
+        "cadres": "Ø8 e 200 mm",
+        "sectionTexte": "1,2×1,2×0,35 m",
+        "volumeBeton": 6.048000000000003,
+        "masseAcier": 88.78140839044758,
+        "coffrage": 10.080000000000002,
+        "methode": [
+          "N_ser = 274 kN (charges de service + 10 % poids propre semelle)",
+          "A_req = N_ser / q_adm = 274/200 = 1.37 m² → B = 1.2 m",
+          "Contrainte réelle = 191 kPa ≤ 200 kPa",
+          "Console c = (B − a)/2 = 0.48 m ; M = qᵤ c²/2 = 29.7 kNm/ml",
+          "Aₛ = 393 mm²/ml → nappe basse 2 sens : Ø10 e 200 mm (393 mm²/ml)",
+          "Semelles espacées : pas de chevauchement"
+        ],
+        "B": 1.2000000000000002,
+        "h": 0.35000000000000003,
+        "dF": 302.00000000000006,
+        "aireReq": 1.371656857142857,
+        "nSer": 274.3313714285714,
+        "qUlt": 263.21228571428566,
+        "M": 29.69363598214286,
+        "treillis": {
+          "d": 10,
+          "s": 200,
+          "as": 392.69908169872417,
+          "texte": "Ø10 e 200 mm (393 mm²/ml)"
+        },
+        "contrainte": 190.50789682539676,
+        "risqueChevauchement": false,
+        "terrassement": 41.61600000000001,
+        "volumeProprete": 1.1760000000000004
+      },
+      {
+        "aire": 7.5600000000000005,
+        "nU": 237.9770181818182,
+        "nS": 172.41527272727274,
+        "nombre": 12,
+        "positions": [
+          "2A",
+          "2D",
+          "3A",
+          "3D",
+          "4A",
+          "4D",
+          "5A",
+          "5D",
+          "6A",
+          "6D",
+          "7A",
+          "7D"
+        ],
+        "type": "Rive",
+        "i": 1,
+        "j": 0,
+        "nEd": 251.4770181818182,
+        "a": 0.25,
+        "ac": 62500,
+        "as": 392.6000000000001,
+        "asFourni": 804.247719318987,
+        "nRd": 1058.0062547763712,
+        "utilisation": 0.2376895382674013,
+        "barres": {
+          "n": 4,
+          "d": 16,
+          "as": 804.247719318987,
+          "texte": "4Ø16"
+        },
+        "cadres": "Ø8 e 200 mm",
+        "sectionTexte": "1,1×1,1×0,35 m",
+        "volumeBeton": 5.082000000000001,
+        "masseAcier": 81.3829576912436,
+        "coffrage": 9.240000000000002,
+        "methode": [
+          "N_ser = 201 kN (charges de service + 10 % poids propre semelle)",
+          "A_req = N_ser / q_adm = 201/200 = 1 m² → B = 1.1 m",
+          "Contrainte réelle = 166 kPa ≤ 200 kPa",
+          "Console c = (B − a)/2 = 0.43 m ; M = qᵤ c²/2 = 20.6 kNm/ml",
+          "Aₛ = 393 mm²/ml → nappe basse 2 sens : Ø10 e 200 mm (393 mm²/ml)",
+          "Semelles espacées : pas de chevauchement"
+        ],
+        "B": 1.1,
+        "h": 0.35000000000000003,
+        "dF": 302.00000000000006,
+        "aireReq": 1.003284,
+        "nSer": 200.6568,
+        "qUlt": 228.61547107438014,
+        "M": 20.64683473140496,
+        "treillis": {
+          "d": 10,
+          "s": 200,
+          "as": 392.69908169872417,
+          "texte": "Ø10 e 200 mm (393 mm²/ml)"
+        },
+        "contrainte": 165.83206611570245,
+        "risqueChevauchement": false,
+        "terrassement": 36.864000000000004,
+        "volumeProprete": 1.0140000000000002
+      },
+      {
+        "aire": 5.130000000000001,
+        "nU": 165.5344051948052,
+        "nS": 119.69607792207792,
+        "nombre": 4,
+        "positions": [
+          "1B",
+          "1C",
+          "8B",
+          "8C"
+        ],
+        "type": "Rive",
+        "i": 0,
+        "j": 1,
+        "nEd": 179.0344051948052,
+        "a": 0.25,
+        "ac": 62500,
+        "as": 392.6000000000001,
+        "asFourni": 804.247719318987,
+        "nRd": 1058.0062547763712,
+        "utilisation": 0.1692186642437642,
+        "barres": {
+          "n": 4,
+          "d": 16,
+          "as": 804.247719318987,
+          "texte": "4Ø16"
+        },
+        "cadres": "Ø8 e 200 mm",
+        "sectionTexte": "0,9×0,9×0,35 m",
+        "volumeBeton": 1.1340000000000001,
+        "masseAcier": 22.195352097611888,
+        "coffrage": 2.5200000000000005,
+        "methode": [
+          "N_ser = 143 kN (charges de service + 10 % poids propre semelle)",
+          "A_req = N_ser / q_adm = 143/200 = 0.71 m² → B = 0.9 m",
+          "Contrainte réelle = 176 kPa ≤ 200 kPa",
+          "Console c = (B − a)/2 = 0.33 m ; M = qᵤ c²/2 = 12.8 kNm/ml",
+          "Aₛ = 393 mm²/ml → nappe basse 2 sens : Ø10 e 200 mm (393 mm²/ml)",
+          "Semelles espacées : pas de chevauchement"
+        ],
+        "B": 0.9,
+        "h": 0.35000000000000003,
+        "dF": 302.00000000000006,
+        "aireReq": 0.7133284285714285,
+        "nSer": 142.6656857142857,
+        "qUlt": 243.13314285714284,
+        "M": 12.840469107142857,
+        "treillis": {
+          "d": 10,
+          "s": 200,
+          "as": 392.69908169872417,
+          "texte": "Ø10 e 200 mm (393 mm²/ml)"
+        },
+        "contrainte": 176.13047619047617,
+        "risqueChevauchement": false,
+        "terrassement": 9.407999999999998,
+        "volumeProprete": 0.24200000000000005
+      },
+      {
+        "aire": 3.7800000000000002,
+        "nU": 118.9885090909091,
+        "nS": 86.20763636363637,
+        "nombre": 4,
+        "positions": [
+          "1A",
+          "1D",
+          "8A",
+          "8D"
+        ],
+        "type": "Angle",
+        "i": 0,
+        "j": 0,
+        "nEd": 132.4885090909091,
+        "a": 0.25,
+        "ac": 62500,
+        "as": 392.6000000000001,
+        "asFourni": 804.247719318987,
+        "nRd": 1058.0062547763712,
+        "utilisation": 0.12522469360912517,
+        "barres": {
+          "n": 4,
+          "d": 16,
+          "as": 804.247719318987,
+          "texte": "4Ø16"
+        },
+        "cadres": "Ø8 e 200 mm",
+        "sectionTexte": "0,8×0,8×0,35 m",
+        "volumeBeton": 0.8960000000000002,
+        "masseAcier": 19.729201864543903,
+        "coffrage": 2.24,
+        "methode": [
+          "N_ser = 106 kN (charges de service + 10 % poids propre semelle)",
+          "A_req = N_ser / q_adm = 106/200 = 0.53 m² → B = 0.8 m",
+          "Contrainte réelle = 165 kPa ≤ 200 kPa",
+          "Console c = (B − a)/2 = 0.28 m ; M = qᵤ c²/2 = 8.6 kNm/ml",
+          "Aₛ = 393 mm²/ml → nappe basse 2 sens : Ø10 e 200 mm (393 mm²/ml)",
+          "Semelles espacées : pas de chevauchement"
+        ],
+        "B": 0.8,
+        "h": 0.35000000000000003,
+        "dF": 302.00000000000006,
+        "aireReq": 0.529142,
+        "nSer": 105.8284,
+        "qUlt": 227.71462499999998,
+        "M": 8.6104592578125,
+        "treillis": {
+          "d": 10,
+          "s": 200,
+          "as": 392.69908169872417,
+          "texte": "Ø10 e 200 mm (393 mm²/ml)"
+        },
+        "contrainte": 165.35687499999997,
+        "risqueChevauchement": false,
+        "terrassement": 8.112,
+        "volumeProprete": 0.2
+      }
+    ],
+    "quantites": {
+      "nDalles": 2,
+      "betonDalles": 74.84400000000001,
+      "betonPoutres": 10.019999999999998,
+      "betonPoteaux": 12.8,
+      "betonSemelles": 13.160000000000004,
+      "betonProprete": 2.6320000000000006,
+      "betonTotal": 110.82400000000001,
+      "acierDalles": 6152.551601458017,
+      "acierPoutres": 2089.346700665782,
+      "acierPoteaux": 1935.5536379329956,
+      "acierSemelles": 212.08892004384697,
+      "acierTotal": 10389.54086010064,
+      "coffrageDalles": 498.9600000000001,
+      "coffragePoutres": 100.19999999999999,
+      "coffragePoteaux": 204.8,
+      "coffrageSemelles": 24.080000000000005,
+      "coffrageTotal": 828.0400000000001,
+      "terrassement": 96.00000000000001,
+      "surface": 249.48000000000005,
+      "surfaceTotale": 498.9600000000001,
+      "betonParM2": 0.22210998877665541,
+      "acierParM2": 20.822392296177327
+    },
+    "devis": {
+      "lignes": [
+        {
+          "id": "beton",
+          "poste": "Béton armé C25/30 prêt à l'emploi, fourni et mis en œuvre",
+          "detail": "dalles 74.8 + poutres 10 + poteaux 12.8 + semelles 13.2 m³",
+          "quantite": 110.82400000000001,
+          "unite": "m³",
+          "pu": 190,
+          "lots": "Gros œuvre",
+          "total": 21056.56
+        },
+        {
+          "id": "acier",
+          "poste": "Aciers HA 500 B, façonnage et pose",
+          "detail": "dalles 6153 + poutres 2089 + poteaux 1936 + semelles 212 kg",
+          "quantite": 10389.54086010064,
+          "unite": "kg",
+          "pu": 1.8,
+          "lots": "Gros œuvre",
+          "total": 18701.173548181152
+        },
+        {
+          "id": "coffrage",
+          "poste": "Coffrages et étaiements (dalles, poutres, poteaux, semelles)",
+          "detail": "828 m² de parement coffré",
+          "quantite": 828.0400000000001,
+          "unite": "m²",
+          "pu": 22,
+          "lots": "Gros œuvre",
+          "total": 18216.88
+        },
+        {
+          "id": "terrassement",
+          "poste": "Fouilles en rigole / semelles, remblai et évacuation",
+          "detail": "fouilles à 1.2 m, 32 semelles",
+          "quantite": 96.00000000000001,
+          "unite": "m³",
+          "pu": 14,
+          "lots": "Terrassement",
+          "total": 1344.0000000000002
+        },
+        {
+          "id": "proprete",
+          "poste": "Béton de propreté sous semelles",
+          "detail": "ép. 5 cm",
+          "quantite": 2.6320000000000006,
+          "unite": "m³",
+          "pu": 160,
+          "lots": "Gros œuvre",
+          "total": 421.1200000000001
+        }
+      ],
+      "complementaires": [
+        {
+          "id": "couverture",
+          "libelle": "Charpente + couverture (toiture légère)",
+          "base": "emprise",
+          "pu": 55,
+          "actif": true,
+          "quantite": 249.48000000000005,
+          "unite": "m²",
+          "total": 13721.400000000003,
+          "lots": "Lots complémentaires (forfait)"
+        },
+        {
+          "id": "maconnerie",
+          "libelle": "Maçonnerie & cloisons",
+          "base": "shon",
+          "pu": 45,
+          "actif": true,
+          "quantite": 498.9600000000001,
+          "unite": "m²",
+          "total": 22453.200000000004,
+          "lots": "Lots complémentaires (forfait)"
+        },
+        {
+          "id": "menuiserie",
+          "libelle": "Menuiseries, vitrages & quincaillerie",
+          "base": "shon",
+          "pu": 60,
+          "actif": true,
+          "quantite": 498.9600000000001,
+          "unite": "m²",
+          "total": 29937.600000000006,
+          "lots": "Lots complémentaires (forfait)"
+        },
+        {
+          "id": "plomberie",
+          "libelle": "Plomberie & sanitaires (25 salles d’eau)",
+          "base": "shon",
+          "pu": 75,
+          "actif": true,
+          "quantite": 498.9600000000001,
+          "unite": "m²",
+          "total": 37422.00000000001,
+          "lots": "Lots complémentaires (forfait)"
+        },
+        {
+          "id": "electricite",
+          "libelle": "Électricité & courants faibles",
+          "base": "shon",
+          "pu": 45,
+          "actif": true,
+          "quantite": 498.9600000000001,
+          "unite": "m²",
+          "total": 22453.200000000004,
+          "lots": "Lots complémentaires (forfait)"
+        },
+        {
+          "id": "finitions",
+          "libelle": "Peinture, revêtements & finitions",
+          "base": "shon",
+          "pu": 55,
+          "actif": true,
+          "quantite": 498.9600000000001,
+          "unite": "m²",
+          "total": 27442.800000000007,
+          "lots": "Lots complémentaires (forfait)"
+        }
+      ],
+      "sousTotalGO": 59739.73354818115,
+      "sousTotal": 213169.9335481812,
+      "aleas": 21316.99335481812,
+      "honoraires": 18758.954152239945,
+      "baseHT": 253245.88105523927,
+      "tva": 0,
+      "total": 253245.88105523927,
+      "coutM2": 507.5474608290028,
+      "coutM2GO": 119.72850238131542
+    },
+    "alertes": [
+      "Étude d’avant-projet : vent, séisme, contreventement et tassements non calculés — validation par un ingénieur obligatoire."
+    ]
+  },
+  "genereLe": "2026-12-11T14:51:31.416Z"
+}
