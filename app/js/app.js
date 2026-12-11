@@ -1,10 +1,23 @@
 /* ============================================================================
    STRUCTO — Interface utilisateur
    ========================================================================== */
-import { DEFAULTS, VERSION, calculer, geometrie, arrondi, CLASSES, ACIERS, valeurProche } from './calculs.js';
+import { DEFAULTS, VERSION, calculer, geometrie, arrondi, CLASSES, ACIERS, valeurProche, combinaisons } from './calculs.js';
 import { lireDXF } from './dxf.js';
 import { renduPlanSVG } from './plan.js';
 import { boitesProjet, renduSVG3D, DEG } from './visu3d.js';
+import { renduDiagrammeMT } from './diagrammes.js';
+
+/** Presets d'usage (Eurocode 1, valeurs usuelles) — cliquer remplit la charge Q. */
+const PRESETS = [
+  { k: 'hotel', l: '🏨 Hôtel', q: 2.0 },
+  { k: 'habitation', l: '🏠 Habitation', q: 1.5 },
+  { k: 'bureau', l: '💼 Bureau', q: 2.0 },
+  { k: 'classe', l: '🏫 Classe', q: 2.5 },
+  { k: 'commerce', l: '🏪 Commerce', q: 4.0 },
+  { k: 'parking', l: '🚗 Parking', q: 2.5 },
+  { k: 'combles', l: '🪜 Combles', q: 1.0 },
+  { k: 'entrepot', l: '📦 Entrepôt', q: 5.0 },
+];
 
 const CLE = 'structo-projet-v1';
 const $ = (s, r = document) => r.querySelector(s);
@@ -57,7 +70,7 @@ function sauvegarder() {
 const AIDE = {
   finitions: 'Chape, carrelage, faux plafond : charge permanente rapportée au m².',
   cloisons: 'Cloisons légères transformées en charge uniforme équivalente.',
-  exploitation: 'EC1 catégorie A : chambres d’hôtel ≈ 2 kN/m². Bureaux 2,5 ; commerce 4.',
+  exploitation: 'Surcharge d’exploitation Q des locaux — l’un des presets ci-dessus remplit ce champ (valeurs usuelles EC1).',
   circulation: 'Coursives, halls et escaliers : EC1 catégorie C ≈ 3 à 4 kN/m².',
   toitureG: 'Charpente + couverture légère. Ajoutez la dalle si « dalle pleine » est cochée.',
   toitureQ: 'Charge d’entretien de toiture (non accessible au public).',
@@ -159,6 +172,35 @@ function schemasCourants() {
   };
 }
 
+/* ------------------------------------------------- presets d'usage (EC1) */
+function majPresets() {
+  const usage = state.charges.usage;
+  $$('#usage-presets button').forEach((b) => b.classList.toggle('active', b.dataset.usage === usage));
+}
+
+$('#usage-presets').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-usage]');
+  if (!b) return;
+  const q = Number(b.dataset.q);
+  state.charges.exploitation = q;
+  state.charges.usage = b.dataset.usage;
+  const inp = $('[data-path="charges.exploitation"]');
+  if (inp) inp.value = String(q);
+  majPresets();
+  demanderMAJ();
+  const qRetenue = Math.max(q, state.charges.circulation);
+  toast(`Usage ${b.textContent.trim()} : Q exploitation = ${String(q).replace('.', ',')} kN/m² — Q retenu au calcul = ${String(qRetenue).replace('.', ',')} kN/m² (max avec la circulation)`);
+});
+
+/* --------------------------------------------- combinaisons ELU / ELS */
+function renderCombinaisons() {
+  const rows = combinaisons(state.charges, resultats.dalle);
+  $('#table-combos').innerHTML = `<thead><tr><th>Combinaison</th><th>Formule</th><th class="num">G</th><th class="num">Q</th><th class="num">Résultat</th><th>Sert à</th></tr></thead><tbody>${rows.map((c) => `<tr${c.id === 'elu' ? ' class="sous-total"' : ''}>
+    <td><strong>${esc(c.nom)}</strong></td><td><code>${esc(c.formule)}</code></td>
+    <td class="num">${f2(resultats.dalle.G)}</td><td class="num">${f2(resultats.dalle.Q)}</td>
+    <td class="num"><strong>${f2(c.valeur)} kN/m²</strong></td><td><small>${esc(c.usage)}</small></td></tr>`).join('')}</tbody>`;
+}
+
 function champHtml(c) {
   const v = getPath(state, c.p);
   const info = c.aide ? `<i class="info" title="${esc(c.aide)}">ⓘ</i>` : '';
@@ -170,6 +212,7 @@ function champHtml(c) {
 
 function renderStatique() {
   for (const [sel, champs] of Object.entries(schemasCourants())) $(sel).innerHTML = champs.map(champHtml).join('');
+  majPresets();
   renderGrille();
   renderLots();
   construireTableDevis();
@@ -323,12 +366,20 @@ function renderDimensionnement() {
       <td class="col-detail">${detailHtml(p.methode)}</td></tr>`).join('')}
     </tbody></table></div></div>`;
 
+  const diagrammes = `<div class="card"><div class="card-head"><h3>📈 Diagrammes M / T &amp; réactions d'appui</h3><span class="badge">schéma isostatique équivalent · R = qL/2</span></div>
+    <div class="diagrammes">${r.poutres.map((p) => `<figure class="diagramme">
+      <figcaption>File ${esc(p.direction)} · ${f2(p.portee)} m · ${esc(p.texteSection)} ×${p.nombre} / niv.</figcaption>
+      ${renduDiagrammeMT(p)}
+      <div class="diag-legend"><span class="c-m">M<sub>max</sub> = ${f1(p.M)} kNm</span><span class="c-t">T = ${f1(p.V)} kN</span><span class="c-r">R appui = ${f1(p.V)} kN</span></div>
+    </figure>`).join('')}</div>
+    <p class="hint">Parabole de moment (maximum = M du tableau) et tranchant linéaire (de +V à −V) pour la famille de portée la plus chargée. <strong>Réaction par appui R = qL/2 = V</strong> ; cumulée par aire d'influence, elle devient N<sub>Ed</sub> (ELU) puis N<sub>ser</sub> du poteau et enfin la charge de la semelle.</p></div>`;
+
   const tableauPoteaux = `<div class="card"><div class="card-head"><h3>Poteaux — par aire d'influence</h3><span class="badge">${r.poteaux.reduce((s, p) => s + p.nombre, 0)} poteaux / niveau</span></div>
-    <div class="table-wrap"><table class="table"><thead><tr><th>Type</th><th>Repères</th><th class="num">Nb</th><th class="num">Aire infl.</th><th class="num">N<sub>Ed</sub></th><th class="num">N<sub>Rd</sub></th><th>Section</th><th>Armature</th><th>Cadres</th><th class="num">Taux</th><th class="col-detail">Détail</th></tr></thead><tbody>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Type</th><th>Repères</th><th class="num">Nb</th><th class="num">Aire infl.</th><th class="num">N<sub>Ed</sub></th><th class="num">Réaction ELS</th><th class="num">N<sub>Rd</sub></th><th>Section</th><th>Armature</th><th>Cadres</th><th class="num">Taux</th><th class="col-detail">Détail</th></tr></thead><tbody>
     ${r.poteaux.map((p) => `<tr>
       <td><span class="tag ${p.type === 'Intérieur' ? '' : 'warn'}">${esc(p.type)}</span></td>
       <td><small>${esc(p.positions.slice(0, 6).join(', '))}${p.positions.length > 6 ? '…' : ''}</small></td>
-      <td class="num">${p.nombre}</td><td class="num">${f2(p.aire)} m²</td><td class="num">${nf(p.nEd, 0)} kN</td><td class="num">${nf(p.nRd, 0)} kN</td>
+      <td class="num">${p.nombre}</td><td class="num">${f2(p.aire)} m²</td><td class="num">${nf(p.nEd, 0)} kN</td><td class="num"><span class="tag ok">${nf(p.nS, 0)} kN</span></td><td class="num">${nf(p.nRd, 0)} kN</td>
       <td><strong>${esc(p.sectionTexte)}</strong></td><td>${esc(p.barres.texte)} <small>(${nf(p.asFourni, 0)} mm²)</small></td><td>${esc(p.cadres)}</td>
       <td class="num"><span class="tag ${p.utilisation > 0.8 ? 'warn' : 'ok'}">${nf(p.utilisation * 100, 0)} %</span></td>
       <td class="col-detail">${detailHtml(p.methode)}</td></tr>`).join('')}
@@ -353,7 +404,7 @@ function renderDimensionnement() {
       <tr><td>Poids d'acier</td><td class="num">${f1(dalle.kgM2)} kg/m²</td><td>Volume de béton</td><td class="num">${f2(dalle.h)} m³/m²</td></tr>
     </tbody></table></div>${detailHtml(dalle.methode)}</div>`;
 
-  $('#detail-dim').innerHTML = dalleCard + tableauPoutres + tableauPoteaux + tableauSemelles;
+  $('#detail-dim').innerHTML = dalleCard + tableauPoutres + diagrammes + tableauPoteaux + tableauSemelles;
   $('#badge-verif').textContent = `✓ ${r.poutres.length + r.poteaux.length + r.semelles.length + 1} familles calculées`;
   const bael = state.norme === 'BAEL';
   const coefPot = bael ? '1,00' : '0,80';
@@ -362,7 +413,7 @@ function renderDimensionnement() {
       ? '<code>fcd = fck/1,5</code> (γc = 1,5, sans αcc), <code>fyd = fyk/1,15</code>, bloc de compression <code>η = 0,75</code> (coefficient net 0,6) et <code>λ = 0,8</code>, classes <strong>B20 → B45</strong> avec <code>fck = 0,85 × fc28</code>.'
       : '<code>fcd = 0,85 fck/1,5</code> (αcc = 0,85), <code>fyd = fyk/1,15</code>, bloc de compression <code>η = 1</code> et <code>λ = 0,8</code>, classes <strong>C20/25 → C45/55</strong>.'}</li>
     <li><strong>Descente de charges</strong> : chaque panneau de dalle transmet <code>50 %</code> de sa charge à chaque direction (dalle bidirectionnelle) ; les poteaux reprennent les quarts de panneaux adjacents par aire d'influence.</li>
-    <li><strong>Combinaison ELU</strong> : <code>qᵤ = ${state.charges.gammaG} G + ${state.charges.gammaQ} Q</code> (identique des deux normes) ; ELS : <code>qₛ = G + Q</code> (fondations).</li>
+    <li><strong>Combinaisons</strong> : ELU <code>qᵤ = ${state.charges.gammaG} G + ${state.charges.gammaQ} Q</code> (dimensionnement) ; ELS caractéristique <code>qₛ = G + Q</code> (semelles, flèches) ; quasi-permanent <code>G + 0,3 Q</code> (tassements, fluage) — tableau de l'écran 02.</li>
     <li><strong>Dalle & poutres</strong> : <code>h ≥ Lx/30</code> (flèche), <code>h ≥ L/15</code> (poutres), <code>M = q L²/${state.materiaux.coefContinuite}</code>, résolution <code>M = η fcd b d² u (1 − u/2)</code>, <code>Aₛ = M/(z·fyd)</code>, <code>Aₛ,min = max(0,26 fctm/fyk · b · d ; 0,0013 b d)</code>, cadres calculés avec <code>cot θ = 2,5</code>.</li>
     <li><strong>Flèche des poutres (ELS)</strong> : <code>δ = 5 qₛ L⁴/(384 Ecm I_eff)</code> en poutre isostatique, inertie fissurée simplifiée <code>I_eff = 0,35 I</code>, <code>Ecm = 22000 (fck/10)^0,3</code> — contrôle <code>δ ≤ L/250</code> colonne par colonne du tableau.</li>
     <li><strong>Poteaux</strong> : <code>A_c ≥ N_Ed/(${coefPot} fcd + 1 % fyd)</code>, élancement <code>h/25</code> sans effets du second ordre, <code>N_Rd = ${coefPot} A_c fcd + Aₛ fyd</code>.</li>
@@ -481,6 +532,7 @@ function recalculer() {
     renderPlan();
     render3D();
     renderDimensionnement();
+    renderCombinaisons();
     renderResumeDevis();
     majTableDevis();
     renderQuantites();
@@ -592,6 +644,10 @@ document.addEventListener('input', (e) => {
     if (v === null) return;
     if (t.dataset.path === 'geometrie.niveaux') v = Math.max(1, Math.min(12, Math.round(v)));
     setPath(state, t.dataset.path, v);
+    if (t.dataset.path === 'charges.exploitation') {
+      state.charges.usage = 'custom'; // saisie manuelle : plus de preset actif
+      majPresets();
+    }
     if (t.dataset.path === 'geometrie.niveaux') {
       const sel = $('#select-niveau');
       sel.innerHTML = Array.from({ length: v }, (_, i) => `<option value="${i + 1}">${i === 0 ? 'RDC' : 'R+' + i} · niveau ${i + 1}</option>`).join('');

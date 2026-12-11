@@ -92,9 +92,15 @@ poteaux **25 × 25 cm**, semelles jusqu'à **1,20 × 1,20 × 0,35 m**, environ *
    plancher bas translucide pour garder les semelles visibles.
 2. **Hypothèses & charges** — **choix de la norme (Eurocode 2 ⇄ BAEL 91)**, puis charges,
    matériaux, sol, coefficients. Tout est pré-rempli, tout est modifiable,
-   tout se recalcule en direct.
+   tout se recalcule en direct. Un bandeau de **presets d'usage** (hôtel, habitation,
+   bureau, classe, commerce, parking, combles, entrepôt — valeurs usuelles EC1) remplit
+   la charge d'exploitation en un clic, et le tableau des **combinaisons** affiche
+   ELU `1,35·G + 1,5·Q`, ELS caractéristique `G + Q` et quasi-permanent `G + 0,3·Q`
+   avec les valeurs en kN/m² et leur usage.
 3. **Dimensionnement** — synthèse + tableaux détaillés par famille (poutres, poteaux, semelles)
-   avec le **détail du calcul** dépliable pour chaque ligne.
+   avec le **détail du calcul** dépliable pour chaque ligne, **diagrammes de moments M
+   et tranchants T** par famille de portée (schéma isostatique équivalent, `R = qL/2`),
+   et la **réaction d'appui** (ELS) colonne par colonne pour chaque poteau.
 4. **Devis & rapport** — prix unitaires éditables directement dans le tableau, lots complémentaires
    activables, aléas / honoraires / TVA, quantitatifs, export **CSV**, **JSON** et **impression PDF**.
 
@@ -168,14 +174,16 @@ app/
 │   ├── dxf.js                  lecteur de plan DXF (axes, poteaux, niveaux, pièces)
 │   ├── plan.js                 rendu SVG de la grille de structure
 │   ├── visu3d.js               vue 3D isométrique (caméra, boîtes, peintre SVG)
+│   ├── diagrammes.js           diagrammes M/T et réactions d'appui (SVG)
 │   └── app.js                  état, saisie, résultats, exports, bascule de norme
 ├── desktop/main.mjs            fenêtre Electron + serveur local (application PC)
 ├── build/                      icônes (png/ico) et licence de l'installateur
 ├── assets/                     plan DXF + planche PNG du projet
 ├── tests/
-│   ├── calculs.test.mjs        16 tests du moteur (régressions NaN, normes EC2/BAEL, flèche L/250)
+│   ├── calculs.test.mjs        17 tests du moteur (NaN, normes EC2/BAEL, flèche L/250, combinaisons)
 │   ├── dxf.test.mjs            8 tests : plan de démo + DXF synthétiques (calques FR, unités, MTEXT, INSERT, échec)
 │   ├── visu3d.test.mjs         4 tests : caméra orthonormée, projection, boîtes, rendu SVG
+│   ├── diagrammes.test.mjs     2 tests : réactions R = V, diagramme M/T des tableaux
 │   └── ui.smoke.mjs            test d'intégration de l'interface (jsdom)
 ├── scripts/
 │   ├── generer-exemples.mjs    JSON / CSV / Markdown à partir du moteur
@@ -186,7 +194,7 @@ app/
 ## ✅ Tests
 
 ```bash
-npm test          # moteur + lecture DXF + vue 3D (28 tests, sans dépendance)
+npm test          # moteur + DXF + 3D + diagrammes (31 tests, sans dépendance)
 npm install       # uniquement pour le test d'interface
 npm run smoke     # montage de l'UI, lecture DXF, saisie live, devis, exports
 npm run exemples  # régénère les livrables d'exemple (JSON, CSV, Markdown)

@@ -40,6 +40,7 @@ export const DEFAULTS = {
     cloisons: 1.0,       // kN/m²  équivalent répartition cloisons
     exploitation: 2.0,   // kN/m²  chambres d'hôtel (EC1 cat. A)
     circulation: 3.0,    // kN/m²  coursive / dégagement (EC1 cat. C)
+    usage: 'hotel',      // preset d'usage appliqué (voir PRESETS dans app.js)
     toitureG: 0.8,       // kN/m²  charpente + couverture légère
     toitureQ: 0.6,       // kN/m²  entretien
     facade: 8.0,         // kN/ml  façade maçonnée sur files périphériques
@@ -669,6 +670,23 @@ export function devis(d, q) {
 function geoInfo(d) {
   const g = geometrie(d.geometrie);
   return `fouilles à ${d.sol.profondeur} m, ${g.nPoteaux} semelles`;
+}
+
+/* ----------------------------------------------------- combinaisons EC0 */
+/**
+ * Combinaisons de charges d'avant-projet (EC0 / EC1) pour la dalle courante :
+ *  - ELU fondamentale : γG·G + γQ·Q → dimensionnement
+ *  - ELS caractéristique : G + Q → fondations (N_ser), flèches
+ *  - ELS quasi-permanent : G + ψ₂·Q (ψ₂ = 0,3) → tassements, fluage
+ */
+export function combinaisons(charges, dalle) {
+  const g = String(charges.gammaG).replace('.', ',');
+  const q = String(charges.gammaQ).replace('.', ',');
+  return [
+    { id: 'elu', nom: 'ELU fondamentale', formule: `${g}·G + ${q}·Q`, valeur: dalle.qu, usage: 'Dalle, poutres, poteaux — dimensionnement' },
+    { id: 'els', nom: 'ELS caractéristique', formule: 'G + Q', valeur: dalle.qs, usage: 'Semelles (N_ser), flèches L/250' },
+    { id: 'qp', nom: 'ELS quasi-permanent', formule: 'G + 0,3·Q', valeur: dalle.G + 0.3 * dalle.Q, usage: 'Tassements, fluage, flèches longue durée' },
+  ];
 }
 
 /* ------------------------------------------------------------ orchestration */

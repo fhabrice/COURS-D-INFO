@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULTS, geometrie, calculer, dimensionnerDalle, dimensionnerPoutre, resistances, CLASSES, ACIERS, valeurProche } from '../js/calculs.js';
+import { DEFAULTS, geometrie, calculer, dimensionnerDalle, dimensionnerPoutre, resistances, CLASSES, ACIERS, valeurProche, combinaisons } from '../js/calculs.js';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
@@ -186,4 +186,19 @@ test('flèche des poutres : contrôle ELS L/250 documenté', () => {
   const r2 = calculer(sursize);
   assert.ok(r2.poutres.some((p) => p.flecheTaux > 1), 'grande portée + surcharge → dépassement');
   assert.ok(r2.alertes.some((a) => a.includes('L/250')), 'alerte de flèche émise');
+});
+
+test('combinaisons ELU / ELS / quasi-permanent (EC0)', () => {
+  const d = structuredClone(DEFAULTS);
+  const dalle = dimensionnerDalle(d);
+  const rows = combinaisons(d.charges, dalle);
+  assert.equal(rows.length, 3);
+  assert.equal(rows[0].id, 'elu');
+  assert.ok(rows[0].formule.includes('1,35') && rows[0].formule.includes('1,5'), 'γ dynamiques en décimale française');
+  assert.ok(Math.abs(rows[0].valeur - (d.charges.gammaG * dalle.G + d.charges.gammaQ * dalle.Q)) < 1e-9, 'qᵤ = γG·G + γQ·Q');
+  assert.equal(rows[1].id, 'els');
+  assert.ok(Math.abs(rows[1].valeur - (dalle.G + dalle.Q)) < 1e-9, 'qₛ = G + Q');
+  assert.equal(rows[2].id, 'qp');
+  assert.ok(Math.abs(rows[2].valeur - (dalle.G + 0.3 * dalle.Q)) < 1e-9, 'quasi-permanent = G + 0,3·Q');
+  assert.ok(rows.every((r) => r.nom && r.usage && r.valeur > 0), 'chaque combinaison est documentée');
 });

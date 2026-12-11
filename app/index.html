@@ -170,11 +170,28 @@
         </div>
 
         <div class="grid-2">
-          <div class="card"><h3>⚖️ Charges d'exploitation</h3><p class="hint">Valeurs usuelles Eurocode 1 pour un hôtel (kN/m²).</p><div class="champs" id="champs-charges"></div></div>
+          <div class="card"><h3>⚖️ Charges d'exploitation</h3><p class="hint">Cliquez un usage pour remplir Q (valeurs usuelles Eurocode 1, kN/m²) — ou saisissez directement.</p>
+            <div class="btn-row" id="usage-presets">
+              <button type="button" class="btn btn-small" data-usage="hotel" data-q="2">🏨 Hôtel</button>
+              <button type="button" class="btn btn-small" data-usage="habitation" data-q="1.5">🏠 Habitation</button>
+              <button type="button" class="btn btn-small" data-usage="bureau" data-q="2">💼 Bureau</button>
+              <button type="button" class="btn btn-small" data-usage="classe" data-q="2.5">🏫 Classe</button>
+              <button type="button" class="btn btn-small" data-usage="commerce" data-q="4">🏪 Commerce</button>
+              <button type="button" class="btn btn-small" data-usage="parking" data-q="2.5">🚗 Parking</button>
+              <button type="button" class="btn btn-small" data-usage="combles" data-q="1">🪜 Combles</button>
+              <button type="button" class="btn btn-small" data-usage="entrepot" data-q="5">📦 Entrepôt</button>
+            </div>
+            <div class="champs" id="champs-charges"></div></div>
           <div class="card"><h3>🧱 Matériaux</h3><p class="hint">Béton et acier : modifiez la classe pour voir l'impact immédiatement.</p><div class="champs" id="champs-materiaux"></div></div>
           <div class="card"><h3>⛏️ Sol &amp; fondations</h3><p class="hint">Contrainte admissible donnée par l'étude géotechnique (à confirmer).</p><div class="champs" id="champs-sol"></div></div>
           <div class="card"><h3>🔬 Réglages avancés</h3><p class="hint">Coefficients de sécurité et règles de prédimensionnement.</p><div class="champs" id="champs-avances"></div></div>
         </div>
+        <div class="card">
+          <div class="card-head"><h3>🧮 Combinaisons de charges <small>(EC0 / EC1)</small></h3><span class="badge">ψ₂ = 0,3</span></div>
+          <div class="table-wrap"><table class="table table-compact" id="table-combos"></table></div>
+          <p class="hint">G = permanent (béton + finitions + cloisons), Q = exploitation retenue. <strong>ELU</strong> → dimensionnement (dalles, poutres, poteaux) ; <strong>ELS caractéristique</strong> → semelles (N<sub>ser</sub>) et contrôles de flèche ; <strong>quasi-permanent</strong> (ψ₂ = 0,3) → tassements et fluage.</p>
+        </div>
+
         <div class="card card-info">
           <h3>Comment ça marche ?</h3>
           <ol class="explications">
