@@ -20,6 +20,11 @@ python3 -m http.server 4173 --bind 0.0.0.0
 Puis ouvrir `http://localhost:4173`. Voir [`app/README.md`](app/README.md) pour le mode d'emploi,
 les formules de calcul, les tests et les limites (outil d'avant-projet, validation par un ingénieur requise).
 
+### 📦 Téléchargement direct (installateur prêt)
+
+**https://github.com/fhabrice/COURS-D-INFO/releases/tag/v1.0.0** → `Structo-Setup-1.0.0.exe`
+(double-clic, raccourci bureau créé — Windows x64).
+
 ### Application Windows installable
 
 ```powershell

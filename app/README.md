@@ -48,6 +48,9 @@ L'installateur crée le raccourci bureau, le menu Démarrer et la désinstallati
 standard de Windows. Ressources : `build/icon.ico`, `build/licence.txt`
 (générés par `npm run icone`).
 
+**Téléchargement direct (v1.0.0)** :
+<https://github.com/fhabrice/COURS-D-INFO/releases/tag/v1.0.0> → `Structo-Setup-1.0.0.exe`
+
 ## 📐 Le projet de démonstration
 
 Les fichiers du « plan réalisé » proviennent de votre Google Drive et sont fournis dans `assets/` :
