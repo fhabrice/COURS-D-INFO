@@ -227,7 +227,7 @@ export const EN = {
   "Intérieur": "Interior",
   "Le devis": "The estimate",
   "Le dimensionnement": "The design",
-  "Le DXF est analysé dans votre navigateur (axes, travées, portées, poteaux, niveaux, pièces) — calques reconnus par alias (A-GRID, GRID, AXES, TRAME…), unités mm/m détectées, blocs INSERT développés. Aucun fichier n'est envoyé sur un serveur. Si l'analyse échoue, le diagnostic s'affiche et la grille reste saisissable à la main.": "The DXF is analysed in your browser (axes, bays, spans, columns, levels, rooms) — layers recognised by alias (A-GRID, GRID, AXES, TRAME…), mm/m units detected, INSERT blocks expanded. No file is sent to a server. If the analysis fails, the diagnosis is shown and the grid remains manually editable.",
+  "Le DXF est analysé dans votre navigateur (axes, travées, portées, poteaux, niveaux, pièces) — calques reconnus par alias (A-GRID, GRID, AXES, TRAME…), unités mm/m détectées, blocs INSERT développés ; à défaut, la grille est déduite des poteaux. Aucun fichier n'est envoyé sur un serveur. Si l'analyse échoue, le diagnostic s'affiche et la grille reste saisissable à la main.": "The DXF is analysed in your browser (axes, bays, spans, columns, levels, rooms) — layers recognised by alias (A-GRID, GRID, AXES, TRAME…), mm/m units detected, INSERT blocks expanded; otherwise the grid is derived from columns. No file is sent to a server. If the analysis fails, the diagnostics are shown and the grid can still be entered by hand.",
   "Le plan": "The plan",
   "Le plan est lu automatiquement ; vous pouvez modifier la grille à la main ou importer un autre plan.": "The plan is read automatically; you can edit the grid by hand or import another plan.",
   "Le projet": "The project",

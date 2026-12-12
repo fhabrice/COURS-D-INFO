@@ -282,4 +282,14 @@ export const MOTIFS = [
     (s) => s.replace(/^(\S.*?) · réf\.\s*(.*?)\s*·\s*(.*?)\s*·\s*([0-9.,]+) m² · (\d+) niveaux · norme : (.*?) · édité le ([0-9\/]+) · devise : (.+)$/,
       (m, nom, ref, lieu, surf, niv, norme, date, dev) =>
         `${nom} · ref. ${ref} · ${lieu} · ${surf} m² GFA · ${niv} levels · code: ${norme} · edited ${date} · currency ${dev}`)],
+  // —— v1.11 : repli grille (poteaux/XLINE) ——
+  [new RegExp(`^Grille déduite des ${N} poteau\\(x\\) \\(calque d'axes absent\\)$`),
+    "Grid derived from $1 column(s) (no axis layer found)"],
+  [/^Grille d’axes introuvable dans « ce fichier » : (.+?) Calques détectés : (.+)$/,
+    (s) => s.replace('Grille d’axes introuvable', 'Grid axes not found')
+      .replace('ni calque d’axes', 'neither an axis layer')
+      .replace('ni lignes orthogonales suffisamment longues', 'nor sufficiently long orthogonal lines')
+      .replace('Calques détectés :', 'Detected layers:')
+      .replace('→ Saisissez les travées/portées manuellement (écran 01) ou exportez le plan avec un calque d’axes (ou de colonnes).',
+        '→ Enter the bays/spans manually (screen 01) or export the plan with an axis (or column) layer.')],
 ];

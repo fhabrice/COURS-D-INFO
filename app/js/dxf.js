@@ -142,7 +142,7 @@ function developperInserts(entites, blocs, prof = 0) {
         ty: Number((e.codes['20'] || [0])[0]) || 0,
       };
       const contenu = def
-        .filter((b) => ['LINE', 'LWPOLYLINE', 'TEXT', 'MTEXT', 'CIRCLE'].includes(b.type))
+        .filter((b) => ['LINE', 'XLINE', 'LWPOLYLINE', 'TEXT', 'MTEXT', 'CIRCLE'].includes(b.type))
         .map((b) => transformer(b, mat));
       out.push(...developperInserts(contenu, blocs, prof + 1));
     } else if (e.type !== 'INSERT') {
@@ -170,8 +170,8 @@ function resoudreUnite(header, entites) {
     for (const k of CODES_POINT) for (const v of e.codes[k] || []) max = Math.max(max, Math.abs(Number(v) || 0));
     for (const v of e.codes['40'] || []) max = Math.max(max, Math.abs(Number(v) || 0));
   }
-  if (max > 500) return { echelle: 1, unite: 'millimètres', source: 'déduction (coordinnées grandes)' };
-  return { echelle: 1000, unite: 'mètres', source: 'déduction (coordinnées petites)' };
+  if (max > 500) return { echelle: 1, unite: 'millimètres', source: 'déduction (coordonnées grandes)' };
+  return { echelle: 1000, unite: 'mètres', source: 'déduction (coordonnées petites)' };
 }
 
 function appliquerEchelle(entites, s) {
@@ -197,7 +197,7 @@ function calqueCorrespond(nom, aliases) {
 }
 
 const ALIAS = {
-  grille: ['a grid', 'grid', 'grille', 'grilles', 'axes', 'axe', 'axis', 'trame', 'references', 'reference', 'repere', 'reperes', 'gridlines', 'structure grid', 'datum', 'datums'],
+  grille: ['a grid', 'grid', 'grille', 'grilles', 'axes', 'axe', 'axis', 'trame', 'references', 'reference', 'repere', 'reperes', 'gridlines', 'structure grid', 'structural grid', 'a axes', 'grille d axes', 'axes batiment', 'datum', 'datums'],
   colonnes: ['a cols', 'cols', 'col', 'columns', 'column', 'poteaux', 'poteau', 'colonnes', 'colonne', 'struct cols', 'piers', 'columns concrete'],
   murs: ['a wall ext', 'wall ext', 'walls', 'wall', 'murs', 'mur', 'enveloppe', 'exterior walls', 'facade', 'facades'],
   textes: ['a text', 'text', 'textes', 'texts', 'annotation', 'annotations', 'labels', 'etiquette', 'etiquettes'],
@@ -212,17 +212,43 @@ const uniques = (a, tol = 20) => {
   return out;
 };
 
-/** Segments (orthogonaux) extraits des entités. */
+/** Segments (orthogonaux) extraits des entités — tolère les tracés légèrement
+    pivotés (≤ ~2,3°) et les XLINE (lignes infinies, courantes pour les axes). */
 function segments(entites) {
+  // bornes du contenu : servent à couper les XLINE
+  let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+  for (const e of entites) {
+    for (const [kx, ky] of [['10', '20'], ['11', '21']]) {
+      const xs = e.liste(kx), ys = e.liste(ky);
+      for (let i = 0; i < xs.length; i++) {
+        if (!Number.isFinite(xs[i]) || !Number.isFinite(ys[i])) continue;
+        bx0 = Math.min(bx0, xs[i]); bx1 = Math.max(bx1, xs[i]);
+        by0 = Math.min(by0, ys[i]); by1 = Math.max(by1, ys[i]);
+      }
+    }
+  }
+  const M = Number.isFinite(bx0) ? Math.max(1000, Math.hypot(bx1 - bx0, by1 - by0)) : 1e6;
   const vert = [], horiz = [];
   const push = (x1, y1, x2, y2, couche) => {
-    if (Math.abs(x2 - x1) <= 5 && Math.abs(y2 - y1) > 20) vert.push({ x: (x1 + x2) / 2, y1: Math.min(y1, y2), y2: Math.max(y1, y2), couche });
-    else if (Math.abs(y2 - y1) <= 5 && Math.abs(x2 - x1) > 20) horiz.push({ y: (y1 + y2) / 2, x1: Math.min(x1, x2), x2: Math.max(x1, x2), couche });
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    if (Math.abs(dy) > 20 && Math.abs(dx) <= Math.max(5, len * 0.04)) vert.push({ x: (x1 + x2) / 2, y1: Math.min(y1, y2), y2: Math.max(y1, y2), couche });
+    else if (Math.abs(dx) > 20 && Math.abs(dy) <= Math.max(5, len * 0.04)) horiz.push({ y: (y1 + y2) / 2, x1: Math.min(x1, x2), x2: Math.max(x1, x2), couche });
   };
   for (const e of entites) {
     if (e.type === 'LINE') push(e.num('10'), e.num('20'), e.num('11'), e.num('21'), e.couche);
+    if (e.type === 'XLINE') {
+      const bx = e.num('10'), by = e.num('20');
+      let dx = e.num('11'), dy = e.num('21');
+      const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
+      push(bx - dx * M, by - dy * M, bx + dx * M, by + dy * M, e.couche);
+    }
     if (e.type === 'LWPOLYLINE') {
       const xs = e.liste('10'), ys = e.liste('20');
+      const fermee = ((e.codes['70'] || [0])[0] & 1) === 1;
+      if (fermee && xs.length) {
+        const l = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+        if (l <= 1600 && h <= 1600) continue; // poteau / mobilier : ce n'est pas un axe
+      }
       for (let i = 1; i < xs.length; i++) push(xs[i - 1], ys[i - 1], xs[i], ys[i], e.couche);
       if (xs.length === 2 && (e.codes['70'] || [])[0] === '1') { /* fermé mais 2 pts : ignoré */ }
     }
@@ -327,6 +353,16 @@ export function lireDXF(texte) {
   const hypothese = (m) => hypothese.liste.push(m);
   hypothese.liste = [];
 
+  // ---- poteaux : candidats (avant la grille — sert aussi de repli) ---------
+  const calqueColonnes = listeCalques.find((c) => calqueCorrespond(c.nom, ALIAS.colonnes))?.nom || null;
+  const estIgnorable = (c) => ALIAS.ignorer.some((a) => calqueCorrespond(c, [a]));
+  const boitesCand = E
+    .filter((e) => (e.type === 'LWPOLYLINE' || e.type === 'CIRCLE')
+      && (calqueColonnes ? e.couche === calqueColonnes : !estIgnorable(e.couche)))
+    .map((e) => bounding(e))
+    .filter((b) => b && (b.x1 - b.x0) >= 120 && (b.x1 - b.x0) <= 1600 && (b.y1 - b.y0) >= 120 && (b.y1 - b.y0) <= 1600
+      && (b.x1 - b.x0) / Math.max(1, b.y1 - b.y0) <= 4 && (b.y1 - b.y0) / Math.max(1, b.x1 - b.x0) <= 4);
+
   // ---- axes -----------------------------------------------------------------
   const { vert, horiz } = segments(E);
   const calqueGrille = listeCalques.find((c) => calqueCorrespond(c.nom, ALIAS.grille))?.nom || null;
@@ -338,10 +374,21 @@ export function lireDXF(texte) {
   else if (axesXmm.length >= 2) hypothese('Aucun calque d’axes : grille déduite des longues lignes du plan');
 
   if (axesXmm.length < 2 || axesYmm.length < 2) {
+    // —— repli : grille déduite des poteaux posés aux intersections ——
+    const cxs = uniques(boitesCand.map((b) => (b.x0 + b.x1) / 2), 300);
+    const cys = uniques(boitesCand.map((b) => (b.y0 + b.y1) / 2), 300);
+    if (cxs.length >= 2 && cys.length >= 2
+      && cxs[cxs.length - 1] - cxs[0] >= 2000 && cys[cys.length - 1] - cys[0] >= 2000
+      && (cxs[cxs.length - 1] - cxs[0]) * (cys[cys.length - 1] - cys[0]) >= 6e6) {
+      axesXmm = cxs; axesYmm = cys;
+      hypothese(`Grille déduite des ${boitesCand.length} poteau(x) (calque d'axes absent)`);
+    }
+  }
+  if (axesXmm.length < 2 || axesYmm.length < 2) {
     const vus = listeCalques.slice(0, 10).map((c) => `${c.nom} (${c.n})`).join(' · ') || 'aucun';
     return {
       ok: false,
-      message: `Grille d’axes introuvable dans « ${'ce fichier'} » : ni calque d’axes (A-GRID, GRID, AXES, TRAME…), ni lignes orthogonales suffisamment longues. Calques détectés : ${vus}. → Saisissez les travées/portées manuellement (écran 01) ou exportez le plan depuis votre logiciel avec un calque d’axes.`,
+      message: `Grille d’axes introuvable dans « ${'ce fichier'} » : ni calque d’axes (A-GRID, GRID, AXES, TRAME…), ni lignes orthogonales suffisamment longues. Calques détectés : ${vus}. → Saisissez les travées/portées manuellement (écran 01) ou exportez le plan avec un calque d’axes (ou de colonnes).`,
       diagnostics: {
         unite, echelle, sourceUnite: source, entites: E.length,
         calques: listeCalques, segments: { verticaux: vert.length, horizontaux: horiz.length },
@@ -378,15 +425,7 @@ export function lireDXF(texte) {
   if (titres.length) hypothese(`${titres.length} titre(s) de niveau détecté(s)${altitudes.length ? ` — altitudes ${altitudes.join(' / ')}` : ''}`);
 
   // ---- poteaux --------------------------------------------------------------
-  const calqueColonnes = listeCalques.find((c) => calqueCorrespond(c.nom, ALIAS.colonnes))?.nom || null;
-  const estIgnorable = (c) => ALIAS.ignorer.some((a) => calqueCorrespond(c, [a]));
-  const boites = E
-    .filter((e) => (e.type === 'LWPOLYLINE' || e.type === 'CIRCLE')
-      && (calqueColonnes ? e.couche === calqueColonnes : !estIgnorable(e.couche)))
-    .map((e) => ({ e, b: bounding(e) }))
-    .filter(({ b }) => b && (b.x1 - b.x0) >= 120 && (b.x1 - b.x0) <= 1600 && (b.y1 - b.y0) >= 120 && (b.y1 - b.y0) <= 1600
-      && (b.x1 - b.x0) / Math.max(1, b.y1 - b.y0) <= 4 && (b.y1 - b.y0) / Math.max(1, b.x1 - b.x0) <= 4)
-    .map(({ b }) => b)
+  const boites = boitesCand
     .filter((b) => b.x0 >= xmin - 900 && b.x1 <= xmax + 900 && b.y0 >= ymin - 900 && b.y1 <= ymax + 900);
   const taille = boites.length ? Math.round((boites[0].x1 - boites[0].x0) / 10) / 100 : 0.25;
   const positionsPoteaux = boites.map((b) => ({

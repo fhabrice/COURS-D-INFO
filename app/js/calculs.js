@@ -12,7 +12,7 @@ import { dimensionnerIPE } from './ipe.js';
       Un ingénieur structure doit valider avant exécution.
    ========================================================================== */
 
-export const VERSION = '1.10.0';
+export const VERSION = '1.11.0';
 
 /** Jeu du plan d'exemple (Salamaua) — tests + bouton « Plan d'exemple ».
     Le démarrage vierge est construit dans app.js (partirVierge()). */

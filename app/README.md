@@ -244,7 +244,7 @@ Architecture (moteur maison, `js/i18n.js` + `js/i18n-dict-*.js`, ~600 traduction
 ## ✅ Tests
 
 ```bash
-npm test          # moteur + DXF + 3D + diagrammes + vent/séisme + XLSX + IPE (40 tests)
+npm test          # moteur + DXF + 3D + diagrammes + vent/séisme + XLSX + IPE (43 tests)
 node tests/check-i18n.mjs   # couverture FR→EN (0 non traduite attendu)
 node tests/i18n.smoke.mjs    # bascule 🇬🇧/🇫🇷 aller-retour
 npm install       # uniquement pour le test d'interface
@@ -264,8 +264,8 @@ Ce que le lecteur accepte maintenant :
 | --- | --- |
 | Noms de calques | reconnus par **alias, insensible casse/accents** : `A-GRID`, `GRID`, `AXES`, `TRAME`, `REPÈRES`… · `POTEaux/POTEAUX/COLS/COLUMNS` · `WALLS/MURS` · `TEXT/TEXTES` |
 | Unités | `$INSUNITS` (mm, cm, m, pouces, pieds) ; sinon **déduction** par l'ordre de grandeur (mm vs m) — tout est converti en mm |
-| Entités | `LINE`, `LWPOLYLINE`, `TEXT`, **`MTEXT`**, `CIRCLE` + **`INSERT` de blocs** (translation, échelle, rotation, imbrication ≤ 3) |
-| Grille | calque d'axes si présent, sinon **longues lignes regroupées par couverture** (tolère les axes dessinés par segments et les plans irréguliers) |
+| Entités | `LINE`, **`XLINE`**, `LWPOLYLINE`, `TEXT`, **`MTEXT`**, `CIRCLE` + **`INSERT` de blocs** (translation, échelle, rotation, imbrication ≤ 3) |
+| Grille | calque d'axes si présent, sinon **longues lignes regroupées par couverture** (tolère segments, pivot ≤ ~2°, `XLINE`), sinon **repli sur les poteaux** : la grille est déduite de leurs positions aux intersections |
 | Deux niveaux côte à côte | seul le groupe d'axes le plus à gauche est retenu (comme le plan de démo) |
 | Pièces | `G-01`, `F-13`, `RM 101`, `CH-01`… + titres `PLAN DE NIVEAU`, `FLOOR PLAN`, altitudes `+3,20` |
 
