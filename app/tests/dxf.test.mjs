@@ -127,3 +127,44 @@ test('plan sans grille exploitable : ok=false + diagnostic des calques', () => {
   assert.match(plan.message, /MOBILIER/);
   assert.ok(Array.isArray(plan.diagnostics.calques) && plan.diagnostics.calques.length >= 1);
 });
+
+test('sans calque d’axes : grille déduite des poteaux', () => {
+  const xs = [0, 3.6, 7.2], ys = [0, 4.2, 5.7];
+  const ent = [];
+  for (const x of xs) for (const y of ys) ent.push(carre(x - 0.125, y - 0.125, 0.25, 'POTEAUX'));
+  // segments trop courts pour servir de grille (mobilier), en mètres
+  for (let i = 0; i < 6; i++) ent.push(ligne(i * 0.03, 0, i * 0.03, 0.12, 'MOBILIER'));
+  ent.push(txt('PLAN DE NIVEAU (RDC · +0.000 · 20.3 m2)', -1, 7, 'TEXTES', 350));
+  const plan = lireDXF(construireDXF({ insunits: 6, entites: ent }));
+  assert.ok(plan && plan.ok, plan?.message);
+  assert.deepEqual(plan.geometrie.traveesX, [3.6, 3.6]);
+  assert.deepEqual(plan.geometrie.porteesY, [4.2, 1.5]);
+  assert.equal(plan.meta.nbPoteaux, 9);
+  assert.ok(plan.diagnostics.hypothese.some((h) => /poteau/i.test(h)),
+    'hypothèse poteaux attendue : ' + plan.diagnostics.hypothese.join(' | '));
+});
+
+test('grille dessinée en XLINE (lignes infinies)', () => {
+  const xs = [0, 3.6, 7.2], ys = [0, 4.2, 5.7];
+  const ent = [];
+  for (const x of xs) ent.push([0, 'XLINE', 8, 'AXES', 10, x, 20, 0, 11, 0, 21, 1]);
+  for (const y of ys) ent.push([0, 'XLINE', 8, 'AXES', 10, 0, 20, y, 11, 1, 21, 0]);
+  ent.push(txt('PLAN DE NIVEAU (RDC · +0.000 · 20.3 m2)', -1, 7, 'TEXTES', 350));
+  const plan = lireDXF(construireDXF({ insunits: 6, entites: ent }));
+  assert.ok(plan && plan.ok, plan?.message);
+  assert.deepEqual(plan.geometrie.traveesX, [3.6, 3.6]);
+  assert.deepEqual(plan.geometrie.porteesY, [4.2, 1.5]);
+});
+
+test('grille légèrement pivotée (2°) toujours détectée', () => {
+  const a = (2 * Math.PI) / 180, c = Math.cos(a), sn = Math.sin(a);
+  const rot = (x, y) => [x * c - y * sn, x * sn + y * c];
+  const ent = [];
+  for (const x of [0, 3.6, 7.2]) { const [x1, y1] = rot(x, 0), [x2, y2] = rot(x, 5.7); ent.push(ligne(x1, y1, x2, y2, 'AXES')); }
+  for (const y of [0, 4.2, 5.7]) { const [x1, y1] = rot(0, y), [x2, y2] = rot(7.2, y); ent.push(ligne(x1, y1, x2, y2, 'AXES')); }
+  ent.push(txt('PLAN DE NIVEAU (RDC · +0.000 · 20.3 m2)', -1, 9, 'TEXTES', 350));
+  const plan = lireDXF(construireDXF({ insunits: 6, entites: ent }));
+  assert.ok(plan && plan.ok, plan?.message);
+  assert.equal(plan.geometrie.traveesX.length, 2);
+  assert.equal(plan.geometrie.porteesY.length, 2);
+});
