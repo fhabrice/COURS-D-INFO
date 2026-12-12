@@ -6,6 +6,7 @@
 
 Application web **100 % locale** (HTML/CSS/JavaScript, aucun build, aucun backend, aucune donnée envoyée sur un serveur).
 Elle fonctionne hors connexion une fois les fichiers ouverts.
+Interface **bilingue français / anglais** : bascule 🇬🇧/🇫🇷 en un clic (dictionnaire exact + motifs regex, zéro dépendance).
 
 ---
 
@@ -216,10 +217,35 @@ app/
 └── exemples/                   devis CSV + rapport MD + JSON + PDF du projet de démo
 ```
 
+## 🌍 Langue : français / anglais
+
+Le bouton **🇬🇧 EN / 🇫🇷 FR** (barre du haut) bascule **toute l'interface** :
+panneaux, tableaux, hints, infobulles, note de calcul — les nombres restent
+formatés selon la locale (`fr-FR` / `en-GB`). La langue choisie est mémorisée
+(`localStorage`) et restaurée au démarrage.
+
+Architecture (moteur maison, `js/i18n.js` + `js/i18n-dict-*.js`, ~600 traductions) :
+
+- **source unique = le FR du code** — pas de `data-i18n` à maintenir ;
+- traduction **post-rendu** sur le DOM (text nodes + attributs `title`/`placeholder`),
+  état FR conservé node par node pour une restauration exacte ;
+- **exemptions** : formules, unités, jetons techniques (IPE 270, Ø10, Lx/30…)
+  restent identiques en anglais ;
+- **dictionnaire exact** (`i18n-dict-en.js`) puis **motifs regex** (`i18n-dict-motifs.js`)
+  pour les chaînes composées (« Poutre 4,20 m » → « Beam 4.20 m ») ;
+- tests : `node tests/check-i18n.mjs` (couverture sur démo + note + état perturbé,
+  contenu brut et trim) et `node tests/i18n.smoke.mjs` (bascule aller/retour).
+
+> Les exports CSV/XLSX restent en **français** (format de livraison figé).
+
+---
+
 ## ✅ Tests
 
 ```bash
 npm test          # moteur + DXF + 3D + diagrammes + vent/séisme + XLSX + IPE (40 tests)
+node tests/check-i18n.mjs   # couverture FR→EN (0 non traduite attendu)
+node tests/i18n.smoke.mjs    # bascule 🇬🇧/🇫🇷 aller-retour
 npm install       # uniquement pour le test d'interface
 npm run smoke     # montage de l'UI, lecture DXF, saisie live, devis, exports Excel/CSV, note de calcul
 npm run exemples  # régénère les livrables d'exemple (JSON, CSV, Markdown)
