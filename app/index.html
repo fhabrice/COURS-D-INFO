@@ -39,8 +39,8 @@
     <div class="side-bottom">
       <div class="live"><span class="dot"></span> Calcul en direct</div>
       <p class="side-note">Outil d'<strong>avant-projet</strong>. Les résultats doivent être validés par un ingénieur structure (vent, séisme, contreventement non calculés).</p>
-      <button class="btn btn-ghost btn-small" id="btn-reset">↺ Réinitialiser la démo</button>
-      <span class="version">v1.0 · EC2 simplifié · Structo</span>
+      <button class="btn btn-ghost btn-small" id="btn-reset">↺ Tout réinitialiser</button>
+      <span class="version"><span>v1.10</span> · EC2 simplifié · Structo</span>
     </div>
   </aside>
 
@@ -75,7 +75,7 @@
       <section class="panel active" id="panel-plan">
         <div class="panel-head">
           <div><h2>01 · Le plan et sa grille</h2><p>Le plan est lu automatiquement ; vous pouvez modifier la grille à la main ou importer un autre plan.</p></div>
-          <span class="badge badge-ok" id="badge-plan">Plan DXF chargé</span>
+          <span class="badge" id="badge-plan">Aucun plan importé</span>
         </div>
 
         <div class="grid-2">
@@ -84,8 +84,8 @@
             <div class="source-box" id="source-box">
               <div class="source-icon">▦</div>
               <div>
-                <strong id="source-nom">Salamaua_Guest_House_500m2_Archicad27.dxf</strong>
-                <p id="source-resume">Lecture des axes, poteaux et niveaux…</p>
+                <strong id="source-nom">Aucun plan importé</strong>
+                <p id="source-resume">Déposez votre plan (.dxf) ou une image ci-dessous — axes, travées et poteaux sont lus automatiquement. À défaut, saisissez la grille à la main.</p>
               </div>
             </div>
             <div class="diag" id="diag-box" hidden></div>
@@ -95,7 +95,7 @@
                 <small class="upload-prec">.dxf (tous calques / unités / blocs) · image .png .jpg · .dwg → exportez d'abord en DXF</small></span>
             </label>
             <div class="btn-row no-print">
-              <button class="btn btn-small" id="btn-demo" title="Recharger le plan de démonstration">↩ Plan de démonstration</button>
+              <button class="btn btn-small" id="btn-demo" title="Charger le plan d'exemple (Salamaua Guest House)">↩ Plan d'exemple</button>
               <button class="btn btn-small" id="btn-vierge" title="Vider la géométrie pour partir de zéro">🧹 Nouveau projet vierge</button>
             </div>
             <p class="hint">Le DXF est analysé dans votre navigateur (axes, travées, portées, poteaux, niveaux, pièces) — calques reconnus par alias (A-GRID, GRID, AXES, TRAME…), unités mm/m détectées, blocs INSERT développés. Aucun fichier n'est envoyé sur un serveur. Si l'analyse échoue, le diagnostic s'affiche et la grille reste saisissable à la main.</p>

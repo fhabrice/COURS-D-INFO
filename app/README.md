@@ -17,7 +17,8 @@ cd app
 python3 -m http.server 4173 --bind 0.0.0.0      # ou : npm run dev
 ```
 
-Ouvrir `http://localhost:4173`. Le plan de démonstration est chargé automatiquement.
+Ouvrir `http://localhost:4173`. L'application démarre sur un **projet vierge** :
+déposez votre plan (`.dxf` ou image), ou chargez le plan d'exemple (bouton « ↩ Plan d'exemple »).
 
 > Il faut passer par un petit serveur HTTP (et non ouvrir `index.html` en `file://`)
 > pour que le navigateur puisse lire le fichier DXF avec `fetch`.
@@ -52,7 +53,7 @@ standard de Windows. Ressources : `build/icon.ico`, `build/licence.txt`
 **Téléchargement direct (v1.0.0)** :
 <https://github.com/fhabrice/COURS-D-INFO/releases/tag/v1.0.0> → `Structo-Setup-1.0.0.exe`
 
-## 📐 Le projet de démonstration
+## 📐 Le plan d'exemple (Salamaua)
 
 Les fichiers du « plan réalisé » proviennent de votre Google Drive et sont fournis dans `assets/` :
 
@@ -83,7 +84,7 @@ poteaux **25 × 25 cm**, semelles jusqu'à **1,20 × 1,20 × 0,35 m**, environ *
 ## 🧭 Utilisation en 4 écrans
 
 1. **Plan & géométrie** — **le nom du projet est éditable directement dans l'en-tête**
-   (et dans l'écran 01). Le DXF est lu automatiquement : on peut importer un autre `.dxf`,
+   (et dans l'écran 01). Le DXF déposé est lu automatiquement : on peut en importer un autre `.dxf`,
    afficher le plan image d'origine, changer de niveau, modifier les travées/portées à la main
    (ajout/retrait de travées), le nombre de niveaux et la hauteur d'étage.
    La vue SVG affiche la grille, les poutres, les poteaux (survol = infobulle avec le dimensionnement)
@@ -274,7 +275,7 @@ taille est improbable, un message explique pourquoi **et la géométrie actuelle
 — on peut toujours saisir la grille à la main dans le tableau de l'écran 01.
 
 Boutons pratiques sous la zone d'import :
-- **↩ Plan de démonstration** — recharge le plan Salamaua (grille, pièces, noms) ;
+- **↩ Plan d'exemple** — charge le plan Salamaua (grille, pièces, noms) ;
 - **🧹 Nouveau projet vierge** — vide la géométrie pour partir de zéro (prix et norme conservés).
 
 > Testé sur 53 DXF réels du projet `mozman/ezdxf` (versions R10 → 2018) : aucune erreur

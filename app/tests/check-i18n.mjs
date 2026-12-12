@@ -72,8 +72,10 @@ if (niveaux) {
 const nonTraduites = [];
 for (const s of vus) {
   if (exemptee(s)) continue;
-  if (traduire(s, 'en') !== s) continue;
-  nonTraduites.push(s);
+  const t = traduire(s, 'en');
+  if (t === s) { nonTraduites.push(s); continue; }
+  // fuite de placeholder : $1 non remplacé (motif sans groupe) ou sortie vide
+  if (/\$\d/.test(t) || !t.trim()) nonTraduites.push('FUITE ' + JSON.stringify(t));
 }
 nonTraduites.sort((a, b) => a.localeCompare(b, 'fr'));
 for (const s of nonTraduites) console.log('✗ ' + JSON.stringify(s));

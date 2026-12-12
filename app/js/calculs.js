@@ -12,9 +12,10 @@ import { dimensionnerIPE } from './ipe.js';
       Un ingénieur structure doit valider avant exécution.
    ========================================================================== */
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.10.0';
 
-/** Jeu de données par défaut : projet Salamaua Guest House (plan DXF fourni). */
+/** Jeu du plan d'exemple (Salamaua) — tests + bouton « Plan d'exemple ».
+    Le démarrage vierge est construit dans app.js (partirVierge()). */
 export const DEFAULTS = {
   norme: 'EC2', // 'EC2' = Eurocode 2 · 'BAEL' = BAEL 91 (France / Afrique francophone)
   projet: {
