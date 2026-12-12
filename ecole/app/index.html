@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fb">
+  <meta name="description" content="Prototype local de gestion scolaire : élèves, frais, reçus et résultats.">
+  <title>Klaso — Gestion scolaire</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navigation principale">
+      <a class="brand" href="#accueil" aria-label="Klaso, accueil" data-view-link="dashboard">
+        <span class="brand-mark" aria-hidden="true">k</span>
+        <span class="brand-copy"><strong>Klaso</strong><small>Gestion scolaire</small></span>
+      </a>
+
+      <div class="school-chip">
+        <span class="school-avatar" aria-hidden="true">EM</span>
+        <span><strong>École Démo Mwangaza</strong><small>Année 2026–2027</small></span>
+        <span class="chevron" aria-hidden="true">⌄</span>
+      </div>
+
+      <p class="nav-caption">ESPACE ÉCOLE</p>
+      <nav class="nav-list">
+        <button class="nav-link is-active" type="button" data-view="dashboard" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+          <span>Vue d'ensemble</span>
+        </button>
+        <button class="nav-link" type="button" data-view="students">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.25"/><path d="M3.5 19.5v-1.1a5.5 5.5 0 0 1 11 0v1.1zM16 5.3a3.2 3.2 0 0 1 0 6.1M17 14.2a4.7 4.7 0 0 1 3.5 4.5v.8"/></svg>
+          <span>Élèves</span><span class="nav-count" id="nav-student-count">0</span>
+        </button>
+        <button class="nav-link" type="button" data-view="payments">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 9.5h17M7 14h3"/></svg>
+          <span>Frais & paiements</span>
+        </button>
+        <button class="nav-link" type="button" data-view="grades">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l4 4v13H6z"/><path d="M14.5 3.8v4h4M9 12h7M9 15.5h7M9 19h4"/></svg>
+          <span>Notes & bulletins</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-note">
+        <span class="note-icon" aria-hidden="true">i</span>
+        <div><strong>Mode démonstration</strong><p>Les données restent dans ce navigateur.</p></div>
+      </div>
+      <div class="profile-card">
+        <span class="profile-avatar" aria-hidden="true">AD</span>
+        <span><strong>Admin démo</strong><small>Compte fictif</small></span>
+        <span class="profile-menu" aria-hidden="true">•••</span>
+      </div>
+    </aside>
+
+    <main class="main-content" id="accueil">
+      <header class="topbar">
+        <div class="page-heading">
+          <p class="eyebrow" id="breadcrumb">ÉCOLE DÉMO MWANGAZA <span>/</span> TABLEAU DE BORD</p>
+          <h1 id="page-title">Vue d'ensemble</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="year-label"><span class="status-dot" aria-hidden="true"></span>Année scolaire 2026–2027</span>
+          <button class="button button-primary" type="button" data-action="open-payment">
+            <span aria-hidden="true">＋</span> Enregistrer un paiement
+          </button>
+        </div>
+      </header>
+
+      <div class="demo-banner" role="note">
+        <span class="banner-symbol" aria-hidden="true">!</span>
+        <p><strong>Maquette avec données fictives.</strong> Ne saisis aucune vraie information d'élève, de parent ou de paiement.</p>
+        <button class="banner-reset" type="button" data-action="reset-demo">Réinitialiser la démo</button>
+      </div>
+
+      <section class="view is-visible" id="view-dashboard" aria-labelledby="page-title">
+        <div class="welcome-row">
+          <div><h2>Bonjour, l'équipe de l'école <span aria-hidden="true">☀</span></h2><p>Voici un aperçu de l'activité administrative de votre établissement.</p></div>
+          <div class="today-label" id="today-label"></div>
+        </div>
+
+        <div class="stats-grid" id="dashboard-stats" aria-live="polite"></div>
+
+        <div class="dashboard-grid">
+          <section class="panel panel-large">
+            <div class="panel-heading">
+              <div><h2>Derniers encaissements</h2><p>Les mouvements récents enregistrés dans la démo</p></div>
+              <button class="link-button" type="button" data-view-link="payments">Voir tout <span aria-hidden="true">→</span></button>
+            </div>
+            <div class="table-wrap" id="dashboard-payments"></div>
+          </section>
+          <section class="panel panel-small">
+            <div class="panel-heading">
+              <div><h2>Suivi des frais</h2><p>Montants de démonstration en USD</p></div>
+              <span class="mini-icon" aria-hidden="true">$</span>
+            </div>
+            <div id="fee-progress"></div>
+            <div class="panel-divider"></div>
+            <div class="attention-heading"><span class="attention-dot" aria-hidden="true"></span><strong>Soldes à suivre</strong></div>
+            <div class="balance-list" id="balance-list"></div>
+          </section>
+        </div>
+
+        <div class="bottom-grid">
+          <section class="panel panel-shortcut">
+            <div class="shortcut-icon shortcut-blue" aria-hidden="true">＋</div>
+            <div><h3>Nouvelle inscription</h3><p>Ajoutez un élève à une classe.</p></div>
+            <button class="icon-button" type="button" data-action="add-student" aria-label="Ajouter un élève">→</button>
+          </section>
+          <section class="panel panel-shortcut">
+            <div class="shortcut-icon shortcut-green" aria-hidden="true">▤</div>
+            <div><h3>Saisir des résultats</h3><p>Enregistrez une note de démonstration.</p></div>
+            <button class="icon-button" type="button" data-view-link="grades" aria-label="Ouvrir les notes et bulletins">→</button>
+          </section>
+          <section class="panel panel-shortcut panel-tip">
+            <div class="tip-stars" aria-hidden="true">✦</div>
+            <div><h3>Une maquette, pas un registre</h3><p>Le stockage local ne protège pas et ne sauvegarde pas les données.</p></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-students" aria-labelledby="page-title" hidden>
+        <div class="view-intro">
+          <div><h2>Répertoire des élèves</h2><p>Recherche et suivi des frais par élève.</p></div>
+          <div class="view-actions">
+            <button class="button button-secondary" type="button" data-action="export-students">↓ Exporter CSV</button>
+            <button class="button button-primary" type="button" data-action="add-student"><span aria-hidden="true">＋</span> Ajouter un élève</button>
+          </div>
+        </div>
+        <section class="panel data-panel">
+          <div class="toolbar">
+            <label class="search-field"><span aria-hidden="true">⌕</span><input type="search" id="student-search" placeholder="Rechercher un élève, un matricule…" autocomplete="off"><span class="sr-only">Rechercher un élève ou matricule</span></label>
+            <label class="filter-label">Classe
+              <select id="class-filter"><option value="">Toutes les classes</option></select>
+            </label>
+            <span class="results-count" id="student-results-count"></span>
+          </div>
+          <div class="table-wrap" id="students-table"></div>
+        </section>
+      </section>
+
+      <section class="view" id="view-payments" aria-labelledby="page-title" hidden>
+        <div class="view-intro">
+          <div><h2>Frais & paiements</h2><p>Suivi des encaissements saisis manuellement — aucune connexion à un opérateur.</p></div>
+          <button class="button button-primary" type="button" data-action="open-payment"><span aria-hidden="true">＋</span> Enregistrer un paiement</button>
+        </div>
+        <div class="stats-grid compact-stats" id="payment-stats" aria-live="polite"></div>
+        <section class="panel data-panel">
+          <div class="panel-heading payments-heading"><div><h2>Historique des paiements</h2><p>Un reçu peut être réimprimé depuis chaque ligne.</p></div>
+            <label class="filter-label">Filtrer par méthode
+              <select id="payment-method-filter"><option value="">Toutes</option><option>Espèces</option><option>M-Pesa</option><option>Airtel Money</option><option>Autre</option></select>
+            </label>
+          </div>
+          <div class="table-wrap" id="payments-table"></div>
+        </section>
+      </section>
+
+      <section class="view" id="view-grades" aria-labelledby="page-title" hidden>
+        <div class="view-intro">
+          <div><h2>Notes & bulletins</h2><p>Résultats indicatifs selon les notes saisies dans cette maquette.</p></div>
+          <div class="view-actions">
+            <button class="button button-secondary" type="button" data-action="print-report">Aperçu imprimable</button>
+            <button class="button button-primary" type="button" data-action="add-grade"><span aria-hidden="true">＋</span> Saisir une note</button>
+          </div>
+        </div>
+        <section class="panel data-panel grades-panel">
+          <div class="toolbar grades-toolbar">
+            <label class="filter-label student-picker">Élève
+              <select id="grade-student-select"></select>
+            </label>
+            <label class="filter-label">Période
+              <select id="grade-term-select"><option>Trimestre 1</option><option>Trimestre 2</option><option>Trimestre 3</option></select>
+            </label>
+            <div class="average-card" id="grade-average"></div>
+          </div>
+          <div class="table-wrap" id="grades-table"></div>
+        </section>
+        <div class="grades-footnote"><span aria-hidden="true">i</span><p>Les moyennes et bulletins sont des aperçus de démonstration. Chaque école doit valider ses périodes, coefficients et règles de calcul avant tout usage réel.</p></div>
+      </section>
+
+      <footer class="footer-note"><span>KLASO · PROTOTYPE 0.1</span><span>Conçu pour tester les parcours — pas encore adapté à des données réelles.</span></footer>
+    </main>
+  </div>
+
+  <div id="modal-root"></div>
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
