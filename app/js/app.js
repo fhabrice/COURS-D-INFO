@@ -7,6 +7,9 @@ import { renduPlanSVG } from './plan.js';
 import { boitesProjet, renduSVG3D, DEG } from './visu3d.js';
 import { renduDiagrammeMT } from './diagrammes.js';
 import { genererXLSX } from './xlsx.js';
+import { initI18n, appliquer, basculerLangue, onLangage, langueActuelle } from './i18n.js';
+
+initI18n(); // lit la préférence de langue AVANT le premier rendu
 
 /** Presets d'usage (Eurocode 1, valeurs usuelles) — cliquer remplit la charge Q. */
 const PRESETS = [
@@ -24,7 +27,7 @@ const CLE = 'structo-projet-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const nf = (v, d = 0) => new Intl.NumberFormat('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).format(Number.isFinite(v) ? v : 0);
+const nf = (v, d = 0) => new Intl.NumberFormat(langueActuelle() === 'en' ? 'en-GB' : 'fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).format(Number.isFinite(v) ? v : 0);
 const f2 = (v) => nf(v, 2);
 const f1 = (v) => nf(v, 1);
 const money = (v) => `${nf(v, 0)} ${state.projet.devise || 'USD'}`;
@@ -60,6 +63,7 @@ let toastTimer;
 
 function toast(msg, erreur = false) {
   const t = $('#toast'); t.textContent = msg; t.className = `toast show${erreur ? ' error' : ''}`;
+  appliquer(t.parentElement || document.body); // traduit le message si EN
   clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.className = 'toast'), 3600);
 }
 function sauvegarder() {
@@ -583,6 +587,7 @@ function recalculer() {
     renderResumeDevis();
     majTableDevis();
     renderQuantites();
+    appliquer(); // traduit le DOM si la langue est l'anglais
   } catch (e) {
     console.error(e);
     toast(`Erreur de calcul : ${e.message}`, true);
@@ -1199,9 +1204,15 @@ function fermerNote() {
 
 $('#btn-note').addEventListener('click', () => {
   $('#note-contenu').innerHTML = genererNote();
+  appliquer($('#note-contenu'));
   $('#note-overlay').hidden = false;
   document.body.classList.add('note-open');
   $('#note-overlay').scrollTop = 0;
+});
+$('#btn-langue').addEventListener('click', basculerLangue);
+onLangage(() => {
+  if (!$('#note-overlay').hidden) { $('#note-contenu').innerHTML = genererNote(); appliquer($('#note-contenu')); }
+  recalculer();
 });
 $('#btn-note-close').addEventListener('click', fermerNote);
 $('#btn-note-print').addEventListener('click', () => window.print());
