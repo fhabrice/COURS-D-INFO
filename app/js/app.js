@@ -54,7 +54,7 @@ let sauvegarde = null;
 try { sauvegarde = JSON.parse(localStorage.getItem(CLE) || 'null'); } catch { /* ignoré */ }
 let state = sauvegarde?.donnees ? fusion(DEFAULTS, sauvegarde.donnees) : structuredClone(DEFAULTS);
 let planMeta = sauvegarde?.planMeta ?? null;
-let sourceNom = sauvegarde?.sourceNom ?? 'Salamaua_Guest_House_500m2_Archicad27.dxf';
+let sourceNom = sauvegarde?.sourceNom ?? 'Aucun plan importé';
 let sourceResume = sauvegarde?.sourceResume ?? '';
 let resultats = calculer(state);
 let vue = 'structure';
@@ -239,7 +239,7 @@ function renderStatique() {
   $('#notes-devis').value = state.projet.notes || '';
   $('#img-plan').src = state.projet.imagePlan || 'assets/plan_salamaua.png';
   $('#source-nom').textContent = sourceNom;
-  $('#badge-plan').textContent = planMeta ? 'Plan DXF chargé' : 'Grille manuelle';
+  if (planMeta) $('#badge-plan').textContent = 'Plan DXF chargé'; // sinon le badge d'état (partirVierge/import) est conservé
 }
 
 /* -------------------------------------------------------------- grille BA */
@@ -340,6 +340,9 @@ function renderEntete() {
   $('#devis-devise').textContent = state.projet.devise;
   const thPu = $('#th-pu'); if (thPu) thPu.textContent = `P.U. (${state.projet.devise})`;
   const notes = $('#notes-imprimees'); if (notes) notes.textContent = state.projet.notes || 'Devis estimatif d’avant-projet — prix unitaires à confirmer selon le marché local.';
+  const elSrcNom = $('#source-nom'); if (elSrcNom) elSrcNom.textContent = sourceNom;
+  const elVer = document.querySelector('.side-bottom .version');
+  if (elVer) elVer.innerHTML = `<span>v${esc(VERSION)}</span> · EC2 simplifié · Structo`;
   $('#source-resume').textContent = sourceResume || (planMeta
     ? `${planMeta.axesXmm.length} axes X × ${planMeta.axesYmm.length} axes Y · ${f2(planMeta.longueur)} × ${f2(planMeta.largeur)} m · ${planMeta.nbPoteaux} poteaux · ${planMeta.nbPieces} pièces`
     : 'Grille saisie manuellement.');
@@ -1247,31 +1250,41 @@ $('#btn-demo').addEventListener('click', async () => {
   toast('Plan de démonstration rechargé (Salamaua Guest House)');
 });
 
-$('#btn-vierge').addEventListener('click', () => {
-  if (!confirm('Partir sur un nouveau projet vierge ? Le plan de démonstration sera retiré (vos prix et norme sont conservés).')) return;
+/** Étât vierge réaliste : aucune donnée démo. Prix, norme et matériaux conservés. */
+function partirVierge() {
   state.geometrie = {
     ...structuredClone(DEFAULTS.geometrie),
     traveesX: [4, 4], porteesY: [4, 4], axesX: ['1', '2', '3'], axesY: ['A', 'B', 'C'],
     source: 'Saisie manuelle', surfaceNiveauDXF: null,
   };
   state.projet = { ...structuredClone(DEFAULTS.projet), nom: 'Nouveau projet', reference: '', lieu: '' };
+  // preset d'usage neutre (pas le preset hôtel de la démo)
+  state.charges = { ...structuredClone(DEFAULTS.charges), usage: 'habitation', exploitation: 1.5, circulation: 1.5 };
   planMeta = null;
   sourceNom = 'Aucun plan importé';
-  sourceResume = 'Déposez un fichier .dxf (ou une image) ci-dessous, ou saisissez la grille à la main.';
+  sourceResume = 'Déposez votre plan (.dxf) ou une image ci-dessous — axes, travées et poteaux sont lus automatiquement. À défaut, saisissez la grille à la main.';
   niveau = 1;
   afficherDiagnostics(null);
-  $('#badge-plan').textContent = 'Grille manuelle';
-  $('#badge-plan').classList.remove('badge-ok', 'badge-warn');
+  const b = $('#badge-plan');
+  b.textContent = 'Aucun plan importé';
+  b.classList.remove('badge-ok', 'badge-warn');
+}
+
+$('#btn-vierge').addEventListener('click', () => {
+  if (!confirm('Partir sur un nouveau projet vierge ? Géométrie, nom et usage remis à zéro — vos prix et norme sont conservés.')) return;
+  partirVierge();
   renderStatique(); recalculer();
   toast('Nouveau projet vierge — saisissez votre grille');
 });
 
 $('#btn-reset').addEventListener('click', () => {
-  if (!confirm('Revenir au projet de démonstration (Salamaua Guest House) ? Vos modifications seront perdues.')) return;
-  state = structuredClone(DEFAULTS);
+  if (!confirm('Tout réinitialiser ? Le projet sauvegardé sera effacé et on repart d\'un projet vierge (prix et norme par défaut).')) return;
   localStorage.removeItem(CLE);
-  sourceNom = 'Salamaua_Guest_House_500m2_Archicad27.dxf';
-  chargerDemo(true).then(() => { renderStatique(); recalculer(); toast('Projet de démonstration restauré'); });
+  sauvegarde = null;
+  state = structuredClone(DEFAULTS);
+  partirVierge();
+  renderStatique(); recalculer(); sauvegarder();
+  toast('Projet réinitialisé — déposez votre plan ou chargez l\'exemple');
 });
 
 /* ------------------------------------------------------------ initialisation */
@@ -1304,6 +1317,13 @@ async function chargerDemo(forcer = false) {
   }
 }
 
+if (sauvegarde) {
+  const b = $('#badge-plan');
+  b.textContent = 'Projet restauré';
+  b.classList.add('badge-ok');
+  b.classList.remove('badge-warn');
+} else {
+  partirVierge(); // démarrage réaliste : aucun plan importé, aucune démo automatique
+}
 renderStatique();
 recalculer();
-chargerDemo().then(() => { renderStatique(); recalculer(); });

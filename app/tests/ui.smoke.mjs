@@ -38,6 +38,15 @@ const $ = (s) => window.document.querySelector(s);
 const $$ = (s) => [...window.document.querySelectorAll(s)];
 assert.equal(erreurs.length, 0, `erreurs JS : ${erreurs.join(' | ')}`);
 
+// 0. Démarrage vierge : aucune démo automatique
+assert.equal($('#badge-plan').textContent, 'Aucun plan importé', 'démarrege sans démo');
+assert.equal($('#side-nom').textContent, 'Nouveau projet', 'nom de projet neutre');
+assert.match($('#source-resume').textContent, /Déposez votre plan/, 'CTA d\'import affiché');
+
+// Chargement explicite du plan d'exemple (bouton)
+$('#btn-demo').dispatchEvent(new window.Event('click', { bubbles: true }));
+await new Promise((r) => setTimeout(r, 150));
+
 // 1. Le plan DXF de démonstration est bien lu
 assert.match($('#source-resume').textContent, /8 axes X × 4 axes Y/);
 assert.match($('#plan-stats').textContent, /249,5 m²/);
@@ -197,7 +206,7 @@ $('#btn-vierge').dispatchEvent(new window.Event('click', { bubbles: true }));
 await new Promise((r) => setTimeout(r, 80));
 assert.equal($('#side-nom').textContent, 'Nouveau projet');
 assert.match($('#grille-result').textContent, /64,0 m² \/ niveau/); // grille vierge 8 × 8 m
-assert.equal($('#badge-plan').textContent, 'Grille manuelle');
+assert.equal($('#badge-plan').textContent, 'Aucun plan importé');
 assert.equal(erreurs.length, 0, `erreurs après vierge : ${erreurs.join(' | ')}`);
 
 $('#btn-demo').dispatchEvent(new window.Event('click', { bubbles: true }));

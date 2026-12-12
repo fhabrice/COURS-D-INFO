@@ -1,7 +1,11 @@
 /* Motifs FR → EN pour les chaînes composées (nombres variables).
    Chaque entrée : [regex ancrée, remplacement]. Les chaînes sans contenu
    français (formules, nombres, unités) sont gérées par exemptee(). */
-const N = String.raw`\d+(?:[.,\s  ]*\d+)*`; // run numérique (séparateur FR ou EN)
+const N = String.raw`(\d+(?:[.,\s  ]*\d+)*)`; // run numérique (séparateur FR ou EN)
+
+const MOIS = { janvier:'January', fevrier:'February', février:'February', mars:'March', avril:'April',
+  mai:'May', juin:'June', juillet:'July', aout:'August', août:'August', septembre:'September',
+  octobre:'October', novembre:'November', decembre:'December', décembre:'December' };
 
 export const MOTIFS = [
   // ————— écrans, titres, badges —————
@@ -82,6 +86,7 @@ export const MOTIFS = [
   [new RegExp(`^\\(${N} % flexion, ${N} % cisaillement, flèche ${N} \\/ ${N} mm\\)\\.$`), "($1 % bending, $2 % shear, deflection $3 / $4 mm)."],
   [new RegExp(`^\\(${N} % flexion, ${N} % cisaillement, flèche ${N} \\/ ${N} mm\\) · File X ${N} m →$`), "($1 % bending, $2 % shear, deflection $3 / $4 mm) · Line X $5 m →"],
   [new RegExp(`^\\(${N} % flexion, ${N} % cisaillement, flèche ${N} \\/ ${N} mm\\) · File Y ${N} m →$`), "($1 % bending, $2 % shear, deflection $3 / $4 mm) · Line Y $5 m →"],
+  [new RegExp(`^File X ${N} m →$`), "Line X $1 m →"],
   [new RegExp(`^File Y ${N} m →$`), "Line Y $1 m →"],
   [new RegExp(`^: chaque panneau de dalle transmet$`), ": each slab panel transfers"],
   [new RegExp(`^${N} · Le plan et sa grille$`), "$1 · The plan and its grid"],
@@ -121,22 +126,15 @@ export const MOTIFS = [
   [new RegExp(`^= ${N} MPa, E = ${N} GPa ; flexion classe ${N}, W$`), "= $1 MPa, E = $2 GPa ; bending class $3, W"],
   [new RegExp(`^Alternative à la poutre en béton :$`), "Alternative to the concrete beam:"],
   // ————— poteaux —————
-  [new RegExp(`^Angle · ${N} poteaux \\(${N}×${N} cm\\) — repères ${N}A, ${N}D, ${N}A, ${N}D$`),
-    "Corner · $1 columns ($2×$3 cm) — refs $4A, $5D, $6A, $7D"],
-  [new RegExp(`^Rive · ${N} poteaux \\(${N}×${N} cm\\) — repères ${N}B, ${N}C, ${N}B, ${N}C$`),
-    "Edge · $1 columns ($2×$3 cm) — refs $4B, $5C, $6B, $7C"],
-  [new RegExp(`^Rive · ${N} poteaux \\(${N}×${N} cm\\) — repères ${N}A, ${N}D, ${N}A, ${N}D, ${N}A, ${N}D, ${N}A, ${N}D…$`),
-    "Edge · $1 columns ($2×$3 cm) — refs $4A, $5D, $6A, $7D, $8A, $9D, $10A, $11D…"],
-  [new RegExp(`^Intérieur · ${N} poteaux \\(${N}×${N} cm\\) — repères ${N}B, ${N}C, ${N}B, ${N}C, ${N}B, ${N}C, ${N}B, ${N}C…$`),
-    "Interior · $1 columns ($2×$3 cm) — refs $4B, $5C, $6B, $7C, $8B, $9C, $10B, $11C…"],
-  [new RegExp(`^Poteau ${N}A \\(Angle\\) · N_Ed = ${N} kN · ${N}×${N} cm · ${N}Ø${N} · taux ${N} %$`),
-    "Column $1A (Corner) · N_Ed = $2 kN · $3×$4 cm · $5Ø$6 · ratio $7 %"],
-  [new RegExp(`^Poteau ${N}D \\(Angle\\) · N_Ed = ${N} kN · ${N}×${N} cm · ${N}Ø${N} · taux ${N} %$`),
-    "Column $1D (Corner) · N_Ed = $2 kN · $3×$4 cm · $5Ø$6 · ratio $7 %"],
-  [new RegExp(`^Poteau ${N}[A-D] \\(Rive\\) · N_Ed = ${N} kN · ${N}×${N} cm · ${N}Ø${N} · taux ${N} %$`),
-    (s) => s.replace(/^Poteau/, "Column").replace("(Rive)", "(Edge)").replace("taux", "ratio")],
-  [new RegExp(`^Poteau ${N}[A-D] \\(Intérieur\\) · N_Ed = ${N} kN · ${N}×${N} cm · ${N}Ø${N} · taux ${N} %$`),
-    (s) => s.replace(/^Poteau/, "Column").replace("(Intérieur)", "(Interior)").replace("taux", "ratio")],
+  [new RegExp(`^(Rive|Intérieur|Angle) · ${N} poteaux \\((.+)\\) — repères (.+)$`),
+    (s) => s.replace(/^Rive/, 'Edge').replace(/^Intérieur/, 'Interior').replace(/^Angle/, 'Corner')
+      .replace(' poteaux ', ' columns ').replace('— repères', '— refs')],
+  [new RegExp(`^Poteau ([A-Z0-9]+) \\((.+)\\) · N_Ed = ([0-9., ]+) kN · (.+) · (.+) · taux ([0-9., ]+) %$`),
+    (s) => s.replace(/^Poteau/, 'Column').replace('(Angle)', '(Corner)').replace('(Rive)', '(Edge)')
+      .replace('(Intérieur)', '(Interior)').replace('taux', 'ratio')],
+  [new RegExp(`^Poteau ([A-Z0-9]+) \\((.+)\\) · (.+) · (.+) · taux ([0-9., ]+) %$`),
+    (s) => s.replace(/^Poteau/, 'Column').replace('(Angle)', '(Corner)').replace('(Rive)', '(Edge)')
+      .replace('(Intérieur)', '(Interior)').replace('taux', 'ratio')],
   [new RegExp(`^Poteaux ${N}×${N} cm$`), "Columns $1×$2 cm"],
   [new RegExp(`^Armature retenue : ${N}Ø${N} = ${N} mm²$`), "Selected reinforcement: $1Ø$2 = $3 mm²"],
   [new RegExp(`^Aire d'influence = ${N} m² ; Σ quarts de panneaux adjacents$`), "Tributary area = $1 m² ; Σ adjacent panel quarters"],
@@ -210,7 +208,7 @@ export const MOTIFS = [
   [new RegExp(`^Classeur Excel ${N} feuilles \\(hypothèses → devis\\)$`), "Excel workbook $1 sheets (assumptions → estimate)"],
   [new RegExp(`^${N} USD \\/ m²$`), "$1 USD / m²"],
   // ————— métadonnées, titres SVG, aria —————
-  [new RegExp(`^NIVEAU ${N} · Salamaua Guest House$`), "LEVEL $1 · Salamaua Guest House"],
+  [new RegExp(`^NIVEAU ${N} · (.+)$`), "LEVEL $1 · $2"],
   [new RegExp(`^RDC · niveau ${N}$`), "GF · level $1"],
   [new RegExp(`^R\\+${N} · niveau ${N}$`), "R+$1 · level $2"],
   [new RegExp(`^Norme appliquée : Eurocode ${N}$`), "Applied code: Eurocode $1"],
@@ -273,4 +271,15 @@ export const MOTIFS = [
       .replace('au-delà de', 'beyond').replace('niveaux ou en zone à forte sismicité', 'levels or in high seismicity zone')
       .replace('faire valider a_g localement', 'have a_g validated locally')
       .replace('étude dynamique complète obligatoire', 'full dynamic study mandatory')],
+  // —— v1.10 : démarrage vierge ——
+  [new RegExp(`^Note de calcul — (.+)$`), "Calculation note — $1"],
+  [new RegExp(`^Exploitation \\((.+)\\)$`), "Imposed load ($1)"],
+  [new RegExp(`^· plan : (.+)$`), "· plan: $1"],
+  [/^Réf\. (.*?) · (?:(.*?) · )?(\d{1,2}) (\S+) (\d{4}) ·$/,
+    (s) => s.replace(/^Réf\. (.*?) · (?:(.*?) · )?(\d{1,2}) (\S+) (\d{4}) ·$/,
+      (m, ref, lieu, j, mois, an) => `Ref. ${ref} · ${lieu ? lieu + ' · ' : ''}${j} ${MOIS[mois] ?? mois} ${an} ·`)],
+  [/^(\S.*?) · réf\.\s*(.*?)\s*·\s*(.*?)\s*·\s*([0-9.,]+) m² · (\d+) niveaux · norme : (.*?) · édité le ([0-9\/]+) · devise : (.+)$/,
+    (s) => s.replace(/^(\S.*?) · réf\.\s*(.*?)\s*·\s*(.*?)\s*·\s*([0-9.,]+) m² · (\d+) niveaux · norme : (.*?) · édité le ([0-9\/]+) · devise : (.+)$/,
+      (m, nom, ref, lieu, surf, niv, norme, date, dev) =>
+        `${nom} · ref. ${ref} · ${lieu} · ${surf} m² GFA · ${niv} levels · code: ${norme} · edited ${date} · currency ${dev}`)],
 ];

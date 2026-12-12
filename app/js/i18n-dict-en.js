@@ -411,4 +411,18 @@ export const EN = {
   "Zone de vent v_b": "Wind zone v_b",
   "σ sol": "σ soil",
   "σ sol (kPa)": "σ soil (kPa)",
+  // —— démarrage vierge (v1.10) ——
+  "Saisie manuelle": "Manual entry",
+  "· Saisie manuelle": "· Manual entry",
+  "Grille manuelle": "Manual grid",
+  "Nouveau projet": "New project",
+  "Réf.": "Ref.",
+  "Aucun plan importé": "No plan imported",
+  "Projet restauré": "Project restored",
+  "↺ Tout réinitialiser": "↺ Reset everything",
+  "↩ Plan d'exemple": "↩ Example plan",
+  "Charger le plan d'exemple (Salamaua Guest House)": "Load the example plan (Salamaua Guest House)",
+  "Déposez votre plan (.dxf) ou une image ci-dessous — axes, travées et poteaux sont lus automatiquement. À défaut, saisissez la grille à la main.": "Drop your plan (.dxf) or an image below — axes, bays and columns are read automatically. Otherwise enter the grid by hand.",
+  "Projet réinitialisé — déposez votre plan ou chargez l'exemple": "Project reset — drop your plan or load the example",
+  "· EC2 simplifié · Structo": "· Simplified EC2 · Structo",
 };
