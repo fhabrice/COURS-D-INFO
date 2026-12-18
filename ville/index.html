@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini-ville Mugunga — Maison d'habitation RDC (plan + maquette 3D)</title>
+  <meta name="description" content="Le plan du rez-de-chaussée de la maison d'habitation de Mugunga (Goma, RDC) : maison de 8 m sur 8 m à toiture cachée — plan interactif coté, surfaces et jolie mini-ville en 3D avec jardin, garage et rue.">
+  <link rel="stylesheet" href="styles.css?v=20261220">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b06b3f'/%3E%3Cpath d='M7 18 16 10l9 8v7a1 1 0 0 1-1 1h-5v-6h-6v6H8a1 1 0 0 1-1-1z' fill='%23fff'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="entete">
+  <div class="wrap">
+    <a class="logo" href="#top">Mini-ville <em>Mugunga</em></a>
+    <nav aria-label="Sections">
+      <a href="#plan">Le plan</a>
+      <a href="#ville3d">La mini-ville 3D</a>
+      <a href="#programme">Le programme</a>
+      <a href="#rendus">Les rendus</a>
+      <a href="#facade-interieurs">Façades &amp; intérieurs</a>
+      <a href="assets/plan-scan.jpg?v=20261220">Plan d'origine</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- =============================================================== hero -->
+  <section class="hero" style="padding:0">
+    <div class="wrap">
+      <span class="sur-titre">RDC · Goma / Mugunga · CCLK</span>
+      <h1>La jolie maison de <em>8 × 8 m</em> de Mugunga, dans sa mini-ville</h1>
+      <p class="chapo">
+        La maison d'habitation n° 001 — <strong>8,00 m sur 8,00 m, à toiture
+        cachée</strong> — redessinée d'après son plan : cuisine, salon &amp;
+        salle à manger, chambre des parents, chambre enfant, chambre visite,
+        sanitaires et véranda… puis mise en scène dans une petite résidence à
+        explorer.
+      </p>
+      <div class="meta-hero">
+        <span>Plan n° 001 — Maison d'habitation</span>
+        <span>8,00 × 8,00 m + véranda 4 × 1 m</span>
+        <span>Toiture cachée · versants V5</span>
+        <span>R+0 · rez-de-chaussée</span>
+        <span>Dessin : Fabrice Nzarubara</span>
+        <span>Maître d'ouvrage : links tech innovation</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================== plan -->
+  <section id="plan">
+    <div class="wrap">
+      <div class="section-tete">
+        <p class="kicker">01 — Le plan</p>
+        <h2>Le rez-de-chaussée de 8 m sur 8 m</h2>
+        <p>
+          Reproduit fidèlement d'après votre croquis : cuisine 4 × 2, chambre
+          enfant 2 × 2, chambre visite 2 × 2, salle à manger &amp; salon 4 × 6,
+          chambre des parents 4 × 4, toilette &amp; douche, douche des parents,
+          et véranda 4 × 1 au sud — le tout sous une toiture cachée (acrotère,
+          versants V5). Survolez une pièce pour voir sa surface.
+        </p>
+      </div>
+
+      <div class="plan-grille">
+        <div class="carte carte-plan">
+          <div id="plan-svg"></div>
+        </div>
+
+        <div>
+          <div class="carte carte-tableau">
+            <h3>Surfaces du RDC</h3>
+            <table aria-label="Surfaces des pièces">
+              <thead>
+                <tr><th>Pièce</th><th>Dimensions (cm)</th><th class="num">Surface</th></tr>
+              </thead>
+              <tbody id="surfaces-corps"></tbody>
+            </table>
+            <div class="totaux">
+              <div><span>Surfaces intérieures closes</span><strong class="num" id="total-clos">—</strong></div>
+              <div><span>Véranda couverte</span><strong class="num" id="total-veranda">—</strong></div>
+              <div class="fort"><span>Total couvert R+0</span><strong class="num" id="total-couvert">—</strong></div>
+            </div>
+          </div>
+
+          <div class="carte scan-carte">
+            <a href="assets/plan-scan.jpg?v=20261220"><img src="assets/plan-scan.jpg?v=20261220" alt="Scan du plan d'origine, plan n° 001" width="120" height="163"></a>
+            <div id="scan-meta"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================== 3D -->
+  <section id="ville3d" class="ville3d-fond">
+    <div class="wrap">
+      <div class="section-tete">
+        <p class="kicker">02 — La mini-ville</p>
+        <h2>La maison en 3D, dans son quartier</h2>
+        <p>
+          La maison de 8 × 8 m est construite à partir du plan, avec sa
+          <strong>toiture cachée</strong> derrière l'acrotère, sa véranda au
+          sud, son garage et son jardin — entourée des voisins, de la rue et
+          des arbres. Faites tourner la scène, changez de point de vue,
+          éteignez le soleil…
+        </p>
+      </div>
+
+      <div class="barre-3d" role="toolbar" aria-label="Commandes de la vue 3D">
+        <button class="bouton actif" data-vue="ensemble">Vue ensemble</button>
+        <button class="bouton" data-vue="maison">La maison</button>
+        <button class="bouton" data-vue="jardin">Le jardin</button>
+        <button class="bouton" data-vue="rue">Depuis la rue</button>
+        <button class="bouton" data-vue="toit">Vue de toit</button>
+        <button class="bouton" data-vue="nord">Façade nord</button>
+        <button class="bouton" data-vue="est">Façade est</button>
+        <button class="bouton" data-vue="ouest">Façade ouest</button>
+        <span class="sep"></span>
+        <button class="bouton" id="bascule-toits">Ôter la toiture cachée</button>
+        <button class="bouton" id="bascule-nuit">Ambiance du soir</button>
+        <button class="bouton" id="bascule-rotation">Rotation douce</button>
+      </div>
+
+      <div class="scene" id="scene3d" aria-label="Maquette 3D interactive de la mini-ville"></div>
+      <p class="astuce-3d">
+        <kbd>Glisser</kbd> pour tourner · <kbd>molette</kbd> pour zoomer ·
+        <kbd>clic droit</kbd> pour déplacer. Astuce : « Ôter les toits »
+        révèle le plan du rez-de-chaussée en volume.
+      </p>
+    </div>
+  </section>
+
+  <!-- ========================================================= programme -->
+  <section id="programme">
+    <div class="wrap">
+      <div class="section-tete">
+        <p class="kicker">03 — Le programme</p>
+        <h2>Ce que contient la maison</h2>
+        <p>Une maison carrée de 8 × 8 m, compacte et bien tournée : trois
+          chambres, un salon, une cuisine, une véranda pour vivre dehors et
+          tout le nécessaire côté parcelle.</p>
+      </div>
+
+      <div class="cartes">
+        <div class="carte-petite">
+          <div class="icone-rond">◇</div>
+          <div class="chiffre" id="cle-surface">—</div>
+          <h3>m² couverts au RDC</h3>
+          <p>Cuisine, salon, trois chambres, débarras et véranda — sur une
+            maison de <span id="cle-cotes">8,00 m</span> de côté, à toiture
+            cachée.</p>
+        </div>
+        <div class="carte-petite">
+          <div class="icone-rond">⬒</div>
+          <h3>Les pièces de vie</h3>
+          <ul>
+            <li>Cuisine 8 m² (4 × 2) avec fenêtres nord &amp; ouest</li>
+            <li>Salle à manger &amp; salon 24 m² (4 × 6)</li>
+            <li>Chambre des parents 16 m² (4 × 4)</li>
+            <li>Chambre enfant 4 m² · chambre visite 4 m²</li>
+          </ul>
+        </div>
+        <div class="carte-petite">
+          <div class="icone-rond">☀</div>
+          <h3>Les extérieurs</h3>
+          <ul>
+            <li>Véranda 4 × 1 m avec auvent, sur le jardin</li>
+            <li>Garage + parking couvert au sud-est</li>
+            <li>Jardin avec allée jusqu'au portail piéton</li>
+            <li>Portail voiture + clôture sur rue</li>
+          </ul>
+        </div>
+        <div class="carte-petite">
+          <div class="icone-rond">⌂</div>
+          <h3>La villa dans sa mini-ville</h3>
+          <p>Maison isolée de 8 × 8 m, à <strong>toiture cachée</strong>
+            derrière l'acrotère (versants V5), avec ses sanitaires
+            (toilette &amp; douche + douche des parents). La mini-ville montre
+            la maison dans son quartier, avec les voisins d'en face.</p>
+        </div>
+      </div>
+    </div>
+  </section>  <!-- ========================================================== rendus -->
+  <section id="rendus" class="ville3d-fond">
+    <div class="wrap">
+      <div class="section-tete">
+        <p class="kicker">04 — Les rendus</p>
+        <h2>Plan moderne, plan 3D et rendu</h2>
+        <p>
+          Quatre images à imprimer ou à partager : le plan coté et meublé du
+          rez-de-chaussée, sa vue isométrique 3D (coupe à 1 m), le rendu de la
+          façade sud et la photo de référence qui a inspiré la véranda-porche.
+          Cliquez sur une image pour l'agrandir.
+        </p>
+        <p>
+          📥 <a href="assets/plan-moderne.pdf">Télécharger le plan moderne en PDF (A3, prêt à imprimer)</a>
+          · <a href="assets/plan-moderne.png">Télécharger le PNG haute définition</a>
+        </p>
+      </div>
+      <div class="rendus-grille">
+        <figure class="carte rendu-carte">
+          <a href="assets/plan-moderne.png?v=20261220"><img src="assets/plan-moderne.png?v=20261220" alt="Plan moderne du rez-de-chaussée, coté et meublé" width="1200" height="848"></a>
+          <figcaption><strong>Plan moderne du RDC</strong> — coté, meublé, surfaces et cartouche (A3 · PNG haute définition).</figcaption>
+        </figure>
+        <figure class="carte rendu-carte">
+          <a href="assets/plan-3d.png?v=20261220"><img src="assets/plan-3d.png?v=20261220" alt="Plan 3D isométrique de la maison, vue coupée meublée" width="1200" height="848"></a>
+          <figcaption><strong>Plan 3D isométrique</strong> — vue coupée à 1,00 m, meublée, toiture cachée non représentée.</figcaption>
+        </figure>
+        <figure class="carte rendu-carte">
+          <a href="assets/rendu-facade.jpg?v=20261221"><img src="assets/rendu-facade.jpg?v=20261221" alt="Rendu de la façade sud avec la véranda-porche" width="1536" height="1024"></a>
+          <figcaption><strong>Rendu façade sud — architecture moderne</strong> — véranda-porche 4 × 1 m : poteaux carrés sur socle de pierre, grille de sécurité, dallage pierre, écrans de lames composite, bandeau LED et menuiseries anthracite.</figcaption>
+        </figure>
+        <figure class="carte rendu-carte">
+          <a href="assets/facade-reference.jpg?v=20261220"><img src="assets/facade-reference.jpg?v=20261220" alt="Photo de référence de façade fournie par le maître d'ouvrage" width="1024" height="1024"></a>
+          <figcaption><strong>Photo de référence</strong> — inspiration véranda : socle en pierre, menuiseries anthracite à petits-bois, porche couvert et dallage naturel.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+  <!-- ================================================== facades & intérieurs -->
+  <section id="facade-interieurs">
+    <div class="wrap">
+      <div class="section-tete">
+        <p class="kicker">05 — Façades &amp; intérieurs</p>
+        <h2>La maison en 3D, côté par côté</h2>
+        <p>
+          Les trois autres façades de la maison moderne, puis une visite
+          intérieure : salon &amp; salle à manger, cuisine et les trois chambres.
+          Cliquez sur une image pour l'agrandir.
+        </p>
+      </div>
+      <div class="rendus-grille">
+        <figure class="carte rendu-carte">
+          <a href="assets/facade-nord.jpg?v=20261220"><img src="assets/facade-nord.jpg?v=20261220" alt="Vue 3D de la façade nord" width="1536" height="1024"></a>
+          <figcaption><strong>Façade nord</strong> — La cuisine et les chambres sur le jardin arrière, soubassement pierre et menuiseries anthracite.</figcaption>
+        </figure>
+        <figure class="carte rendu-carte">
+          <a href="assets/facade-est.jpg?v=20261220"><img src="assets/facade-est.jpg?v=20261220" alt="Vue 3D de la façade est" width="1536" height="1024"></a>
+          <figcaption><strong>Façade est</strong> — Le garage attenant à porte sectionnelle et le parking couvert.</figcaption>
+        </figure>
+        <figure class="carte rendu-carte">
+          <a href="assets/facade-ouest.jpg?v=20261220"><img src="assets/facade-ouest.jpg?v=20261220" alt="Vue 3D de la façade ouest" width="1536" height="1024"></a>
+          <figcaption><strong>Façade ouest</strong> — Le grand salon, ses écrans de lames et le dallage pierre.</figcaption>
+        </figure>
+        <figure class="carte rendu-carte">
+          <a href="assets/interieur-salon.jpg?v=20261220"><img src="assets/interieur-salon.jpg?v=20261220" alt="Intérieur du salon et de la salle à manger" width="1536" height="1024"></a>
+          <figcaption><strong>Salon &amp; salle à manger</strong> — 24 m² (4 × 6 m) ouverts sur la véranda par la grande baie à grille.</figcaption>
+        </figure>
+        <figure class="carte rendu-carte">
+          <a href="assets/interieur-cuisine.jpg?v=20261220"><img src="assets/interieur-cuisine.jpg?v=20261220" alt="Intérieur de la cuisine" width="1536" height="1024"></a>
+          <figcaption><strong>Cuisine</strong> — 8 m² (4 × 2 m) sur la façade nord, plan de travail lumineux.</figcaption>
+        </figure>
+        <figure class="carte rendu-carte">
+          <a href="assets/interieur-chambre-parents.jpg?v=20261220"><img src="assets/interieur-chambre-parents.jpg?v=20261220" alt="Intérieur de la chambre des parents" width="1536" height="1024"></a>
+          <figcaption><strong>Chambre des parents</strong> — 16 m² (4 × 4 m) avec douche privative.</figcaption>
+        </figure>
+        <figure class="carte rendu-carte">
+          <a href="assets/interieur-chambre-enfant.jpg?v=20261220"><img src="assets/interieur-chambre-enfant.jpg?v=20261220" alt="Intérieur de la chambre enfant" width="1536" height="1024"></a>
+          <figcaption><strong>Chambre enfant</strong> — 4 m² (2 × 2 m), lit, bureau et étagère.</figcaption>
+        </figure>
+        <figure class="carte rendu-carte">
+          <a href="assets/interieur-chambre-visite.jpg?v=20261220"><img src="assets/interieur-chambre-visite.jpg?v=20261220" alt="Intérieur de la chambre de visite" width="1536" height="1024"></a>
+          <figcaption><strong>Chambre visite</strong> — 4 m² (2 × 2 m), lit et penderie.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pied">
+  <div class="wrap">
+    <div>
+      <strong>Mini-ville Mugunga</strong> — démo à partir du plan n° 001
+      « Maison d'habitation » (RDC / Goma / Mugunga — CCLK).<br>
+      Dessin : Fabrice Nzarubara · Maître d'ouvrage : links tech innovation.
+    </div>
+    <div>
+      Toutes cotes sont à vérifier sur site ·
+      <a href="assets/plan-scan.jpg?v=20261220">Voir le plan d'origine</a>
+    </div>
+  </div>
+</footer>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/"
+  }
+}
+</script>
+<script type="module" src="js/app.js?v=20261220"></script>
+</body>
+</html>
