@@ -14,6 +14,10 @@ cette page met en scène le rez-de-chaussée d'une maison de **8,00 m × 8,00 m*
    couvert, jardin, clôtures, rue et voisins ; vues guidées, retrait de la
    toiture, ambiance du soir ;
 3. **Le programme** — surfaces, pièces de vie, extérieurs.
+4. **Les rendus** — plan moderne A3 coté et meublé (`assets/plan-moderne.png`),
+   plan isométrique 3D coupé à 1 m (`assets/plan-3d.png`) et rendu
+   d'ambiance (`assets/rendu-facade.jpg`), tous regénérables avec
+   `scripts/rendus.py` (Pillow).
 
 ## Démarrage
 
@@ -34,7 +38,11 @@ Puis ouvrir `http://localhost:4175`.
 | `js/plan2d.js` | Rendu SVG interactif du plan |
 | `js/scene3d.js` | Maquette Three.js de la mini-ville |
 | `js/app.js` | Assemblage de la page |
+| `scripts/rendus.py` | Générateur des images de rendu (Pillow) : plan moderne + plan 3D |
 | `vendor/` | Three.js 0.187 + OrbitControls (embarqués, aucune connexion requise) |
+| `assets/plan-moderne.png` | Plan moderne A3 du RDC (coté, meublé, cartouche) |
+| `assets/plan-3d.png` | Plan isométrique 3D coupé à 1 m (meublé) |
+| `assets/rendu-facade.jpg` | Rendu d'ambiance de la maison |
 | `assets/plan-scan.jpg` | Scan du plan d'origine |
 | `assets/hero.jpg` | Illustration d'ambiance (générée) |
 

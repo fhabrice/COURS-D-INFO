@@ -334,6 +334,26 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   font-family: var(--texte);
 }
 
+/* -------------------------------------------------------------- rendus */
+.rendus-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+.rendu-carte { overflow: hidden; padding: 0; }
+.rendu-carte img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-bottom: 1px solid var(--ligne);
+}
+.rendu-carte figcaption {
+  padding: 0.95rem 1.15rem 1.15rem;
+  color: var(--encre-douce);
+  font-size: 0.92rem;
+}
+.rendu-carte figcaption strong { color: var(--encre); }
+
 /* --------------------------------------------------------- programme */
 .cartes {
   display: grid;
