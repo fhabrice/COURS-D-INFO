@@ -43,6 +43,7 @@ Puis ouvrir `http://localhost:4175`.
 | `scripts/rendus.py` | Générateur des images de rendu (Pillow) : plan moderne + plan 3D |
 | `vendor/` | Three.js 0.187 + OrbitControls (embarqués, aucune connexion requise) |
 | `assets/plan-moderne.png` | Plan moderne A3 du RDC (coté, meublé, cartouche) |
+| `assets/plan-moderne.pdf` | Le même plan, au format PDF A3 paysage, prêt à imprimer |
 | `assets/plan-3d.png` | Plan isométrique 3D coupé à 1 m (meublé) |
 | `assets/rendu-facade.jpg` | Rendu de la façade sud — architecture moderne (lames composite, LED, véranda-porche) |
 | `assets/facade-reference.jpg` | Photo de référence fournie par le maître d'ouvrage (inspiration véranda) |
