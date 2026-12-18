@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
 import {
   T, MURS, OUVERTURES, POTEAUX, EXTERIEURS, ARBRES, PARCELLE,
-} from './data.js';
+} from './data.js?v=20261218';
 
 const HAUTEUR = 2.85;   // haut des murs (sous les rives)
 const RIVE = 0.35;      // débord de toiture
