@@ -17,7 +17,8 @@ cette page met en scène le rez-de-chaussée d'une maison de **8,00 m × 8,00 m*
 4. **Les rendus** — plan moderne A3 coté et meublé (`assets/plan-moderne.png`),
    plan isométrique 3D coupé à 1 m (`assets/plan-3d.png`), rendu de la façade
    sud avec la véranda-porche (`assets/rendu-facade.jpg`) et la photo de
-   référence qui l'a inspirée (`assets/facade-reference.jpg`). Les plans sont
+   référence qui l'a inspirée (`assets/facade-reference.jpg`), puis les vues 3D des trois
+   autres façades et des intérieurs (salon, cuisine, chambres). Les plans sont
    regénérables avec `scripts/rendus.py` (Pillow).
 
 ## Démarrage
@@ -45,6 +46,14 @@ Puis ouvrir `http://localhost:4175`.
 | `assets/plan-3d.png` | Plan isométrique 3D coupé à 1 m (meublé) |
 | `assets/rendu-facade.jpg` | Rendu de la façade sud — architecture moderne (lames composite, LED, véranda-porche) |
 | `assets/facade-reference.jpg` | Photo de référence fournie par le maître d'ouvrage (inspiration véranda) |
+| `assets/facade-nord.jpg` | Vue 3D de la façade nord |
+| `assets/facade-est.jpg` | Vue 3D de la façade est (garage + parking) |
+| `assets/facade-ouest.jpg` | Vue 3D de la façade ouest |
+| `assets/interieur-salon.jpg` | Intérieur — salon & salle à manger 24 m² |
+| `assets/interieur-cuisine.jpg` | Intérieur — cuisine 8 m² |
+| `assets/interieur-chambre-parents.jpg` | Intérieur — chambre des parents 16 m² |
+| `assets/interieur-chambre-enfant.jpg` | Intérieur — chambre enfant 4 m² |
+| `assets/interieur-chambre-visite.jpg` | Intérieur — chambre visite 4 m² |
 | `assets/plan-scan.jpg` | Scan du plan d'origine |
 | `assets/hero.jpg` | Illustration d'ambiance (générée) |
 

@@ -6,7 +6,7 @@
 import {
   T, AX, AY, COTES, PIECES, airePiece, MURS, OUVERTURES,
   PARCELLE, POTEAUX, EXTERIEURS, ARBRES, CARTOUCHE,
-} from './data.js?v=20261219';
+} from './data.js?v=20261220';
 
 const S = 48;          // px par mètre
 const MG = 120;        // marge gauche (cotations)

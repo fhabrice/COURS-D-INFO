@@ -86,7 +86,7 @@ body {
   color: #fff;
   background:
     linear-gradient(180deg, rgba(20, 16, 10, 0.18) 0%, rgba(20, 16, 10, 0.82) 92%),
-    url('assets/hero.jpg?v=20261219') center 38% / cover no-repeat;
+    url('assets/hero.jpg?v=20261220') center 38% / cover no-repeat;
 }
 .hero .wrap { padding: 4.5rem 0 3.4rem; }
 .hero .sur-titre {

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mini-ville Mugunga — Maison d'habitation RDC (plan + maquette 3D)</title>
   <meta name="description" content="Le plan du rez-de-chaussée de la maison d'habitation de Mugunga (Goma, RDC) : maison de 8 m sur 8 m à toiture cachée — plan interactif coté, surfaces et jolie mini-ville en 3D avec jardin, garage et rue.">
-  <link rel="stylesheet" href="styles.css?v=20261219">
+  <link rel="stylesheet" href="styles.css?v=20261220">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b06b3f'/%3E%3Cpath d='M7 18 16 10l9 8v7a1 1 0 0 1-1 1h-5v-6h-6v6H8a1 1 0 0 1-1-1z' fill='%23fff'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -18,7 +18,8 @@
       <a href="#ville3d">La mini-ville 3D</a>
       <a href="#programme">Le programme</a>
       <a href="#rendus">Les rendus</a>
-      <a href="assets/plan-scan.jpg?v=20261219">Plan d'origine</a>
+      <a href="#facade-interieurs">Façades &amp; intérieurs</a>
+      <a href="assets/plan-scan.jpg?v=20261220">Plan d'origine</a>
     </nav>
   </div>
 </header>
@@ -85,7 +86,7 @@
           </div>
 
           <div class="carte scan-carte">
-            <a href="assets/plan-scan.jpg?v=20261219"><img src="assets/plan-scan.jpg?v=20261219" alt="Scan du plan d'origine, plan n° 001" width="120" height="163"></a>
+            <a href="assets/plan-scan.jpg?v=20261220"><img src="assets/plan-scan.jpg?v=20261220" alt="Scan du plan d'origine, plan n° 001" width="120" height="163"></a>
             <div id="scan-meta"></div>
           </div>
         </div>
@@ -114,6 +115,9 @@
         <button class="bouton" data-vue="jardin">Le jardin</button>
         <button class="bouton" data-vue="rue">Depuis la rue</button>
         <button class="bouton" data-vue="toit">Vue de toit</button>
+        <button class="bouton" data-vue="nord">Façade nord</button>
+        <button class="bouton" data-vue="est">Façade est</button>
+        <button class="bouton" data-vue="ouest">Façade ouest</button>
         <span class="sep"></span>
         <button class="bouton" id="bascule-toits">Ôter la toiture cachée</button>
         <button class="bouton" id="bascule-nuit">Ambiance du soir</button>
@@ -194,11 +198,11 @@
       </div>
       <div class="rendus-grille">
         <figure class="carte rendu-carte">
-          <a href="assets/plan-moderne.png?v=20261219"><img src="assets/plan-moderne.png?v=20261219" alt="Plan moderne du rez-de-chaussée, coté et meublé" width="1200" height="848"></a>
+          <a href="assets/plan-moderne.png?v=20261220"><img src="assets/plan-moderne.png?v=20261220" alt="Plan moderne du rez-de-chaussée, coté et meublé" width="1200" height="848"></a>
           <figcaption><strong>Plan moderne du RDC</strong> — coté, meublé, surfaces et cartouche (A3 · PNG haute définition).</figcaption>
         </figure>
         <figure class="carte rendu-carte">
-          <a href="assets/plan-3d.png?v=20261219"><img src="assets/plan-3d.png?v=20261219" alt="Plan 3D isométrique de la maison, vue coupée meublée" width="1200" height="848"></a>
+          <a href="assets/plan-3d.png?v=20261220"><img src="assets/plan-3d.png?v=20261220" alt="Plan 3D isométrique de la maison, vue coupée meublée" width="1200" height="848"></a>
           <figcaption><strong>Plan 3D isométrique</strong> — vue coupée à 1,00 m, meublée, toiture cachée non représentée.</figcaption>
         </figure>
         <figure class="carte rendu-carte">
@@ -206,8 +210,56 @@
           <figcaption><strong>Rendu façade sud — architecture moderne</strong> — véranda-porche 4 × 1 m : poteaux carrés sur socle de pierre, grille de sécurité, dallage pierre, écrans de lames composite, bandeau LED et menuiseries anthracite.</figcaption>
         </figure>
         <figure class="carte rendu-carte">
-          <a href="assets/facade-reference.jpg?v=20261219"><img src="assets/facade-reference.jpg?v=20261219" alt="Photo de référence de façade fournie par le maître d'ouvrage" width="1024" height="1024"></a>
+          <a href="assets/facade-reference.jpg?v=20261220"><img src="assets/facade-reference.jpg?v=20261220" alt="Photo de référence de façade fournie par le maître d'ouvrage" width="1024" height="1024"></a>
           <figcaption><strong>Photo de référence</strong> — inspiration véranda : socle en pierre, menuiseries anthracite à petits-bois, porche couvert et dallage naturel.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+  <!-- ================================================== facades & intérieurs -->
+  <section id="facade-interieurs">
+    <div class="wrap">
+      <div class="section-tete">
+        <p class="kicker">05 — Façades &amp; intérieurs</p>
+        <h2>La maison en 3D, côté par côté</h2>
+        <p>
+          Les trois autres façades de la maison moderne, puis une visite
+          intérieure : salon &amp; salle à manger, cuisine et les trois chambres.
+          Cliquez sur une image pour l'agrandir.
+        </p>
+      </div>
+      <div class="rendus-grille">
+        <figure class="carte rendu-carte">
+          <a href="assets/facade-nord.jpg?v=20261220"><img src="assets/facade-nord.jpg?v=20261220" alt="Vue 3D de la façade nord" width="1536" height="1024"></a>
+          <figcaption><strong>Façade nord</strong> — La cuisine et les chambres sur le jardin arrière, soubassement pierre et menuiseries anthracite.</figcaption>
+        </figure>
+        <figure class="carte rendu-carte">
+          <a href="assets/facade-est.jpg?v=20261220"><img src="assets/facade-est.jpg?v=20261220" alt="Vue 3D de la façade est" width="1536" height="1024"></a>
+          <figcaption><strong>Façade est</strong> — Le garage attenant à porte sectionnelle et le parking couvert.</figcaption>
+        </figure>
+        <figure class="carte rendu-carte">
+          <a href="assets/facade-ouest.jpg?v=20261220"><img src="assets/facade-ouest.jpg?v=20261220" alt="Vue 3D de la façade ouest" width="1536" height="1024"></a>
+          <figcaption><strong>Façade ouest</strong> — Le grand salon, ses écrans de lames et le dallage pierre.</figcaption>
+        </figure>
+        <figure class="carte rendu-carte">
+          <a href="assets/interieur-salon.jpg?v=20261220"><img src="assets/interieur-salon.jpg?v=20261220" alt="Intérieur du salon et de la salle à manger" width="1536" height="1024"></a>
+          <figcaption><strong>Salon &amp; salle à manger</strong> — 24 m² (4 × 6 m) ouverts sur la véranda par la grande baie à grille.</figcaption>
+        </figure>
+        <figure class="carte rendu-carte">
+          <a href="assets/interieur-cuisine.jpg?v=20261220"><img src="assets/interieur-cuisine.jpg?v=20261220" alt="Intérieur de la cuisine" width="1536" height="1024"></a>
+          <figcaption><strong>Cuisine</strong> — 8 m² (4 × 2 m) sur la façade nord, plan de travail lumineux.</figcaption>
+        </figure>
+        <figure class="carte rendu-carte">
+          <a href="assets/interieur-chambre-parents.jpg?v=20261220"><img src="assets/interieur-chambre-parents.jpg?v=20261220" alt="Intérieur de la chambre des parents" width="1536" height="1024"></a>
+          <figcaption><strong>Chambre des parents</strong> — 16 m² (4 × 4 m) avec douche privative.</figcaption>
+        </figure>
+        <figure class="carte rendu-carte">
+          <a href="assets/interieur-chambre-enfant.jpg?v=20261220"><img src="assets/interieur-chambre-enfant.jpg?v=20261220" alt="Intérieur de la chambre enfant" width="1536" height="1024"></a>
+          <figcaption><strong>Chambre enfant</strong> — 4 m² (2 × 2 m), lit, bureau et étagère.</figcaption>
+        </figure>
+        <figure class="carte rendu-carte">
+          <a href="assets/interieur-chambre-visite.jpg?v=20261220"><img src="assets/interieur-chambre-visite.jpg?v=20261220" alt="Intérieur de la chambre de visite" width="1536" height="1024"></a>
+          <figcaption><strong>Chambre visite</strong> — 4 m² (2 × 2 m), lit et penderie.</figcaption>
         </figure>
       </div>
     </div>
@@ -223,7 +275,7 @@
     </div>
     <div>
       Toutes cotes sont à vérifier sur site ·
-      <a href="assets/plan-scan.jpg?v=20261219">Voir le plan d'origine</a>
+      <a href="assets/plan-scan.jpg?v=20261220">Voir le plan d'origine</a>
     </div>
   </div>
 </footer>
@@ -236,6 +288,6 @@
   }
 }
 </script>
-<script type="module" src="js/app.js?v=20261219"></script>
+<script type="module" src="js/app.js?v=20261220"></script>
 </body>
 </html>

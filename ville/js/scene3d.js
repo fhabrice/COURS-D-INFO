@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
 import {
   T, MURS, OUVERTURES, POTEAUX, EXTERIEURS, ARBRES, PARCELLE,
-} from './data.js?v=20261219';
+} from './data.js?v=20261220';
 
 const HAUTEUR = 2.85;   // haut des murs (sous les rives)
 const RIVE = 0.35;      // débord de toiture
@@ -586,6 +586,9 @@ export function creerScene(hote) {
     maison: { pos: [17, 9.5, 22], cible: [4, 1.6, 5.5] },
     jardin: { pos: [1.5, 8, 20], cible: [3.5, 1, 7.5] },
     rue: { pos: [-3, 2.3, 30], cible: [4, 2, 8] },
+    nord: { pos: [4, 8, -19], cible: [4, 1.5, 3] },
+    est: { pos: [29, 8, 13], cible: [7.5, 1.5, 7] },
+    ouest: { pos: [-22, 8, 12], cible: [1.5, 1.5, 7] },
     toit: { pos: [23, 38, 28], cible: [3.5, 0, 9] },
   };
 
