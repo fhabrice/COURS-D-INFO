@@ -81,25 +81,34 @@ function ouvertureSVG(o) {
     return gap + suite;
   }
 
-  // porte : battant + arc
-  const r = o.l * S;
-  const pivGauche = o.pivot !== 'droite';
-  if (o.sens === 'H') {
-    const hy = sy(o.y);
-    const hx = pivGauche ? x : x + w;
-    const fy = hy - r; // ouverture vers le nord
-    const lx = pivGauche ? hx + r : hx - r;
-    suite = `
-      <line x1="${hx}" y1="${hy}" x2="${hx}" y2="${fy}" class="porte-battant"/>
-      <path d="M ${lx} ${hy} A ${r} ${r} 0 0 ${pivGauche ? 1 : 0} ${hx} ${fy}" class="porte-arc"/>`;
-  } else {
-    const hx = sx(o.x);
-    const hy = pivGauche ? y : y + h;
-    const fx = hx - r; // ouverture vers l'ouest
-    const ly = pivGauche ? hy + r : hy - r;
-    suite = `
-      <line x1="${hx}" y1="${hy}" x2="${fx}" y2="${hy}" class="porte-battant"/>
-      <path d="M ${hx} ${ly} A ${r} ${r} 0 0 ${pivGauche ? 0 : 1} ${fx} ${hy}" class="porte-arc"/>`;
+  // porte(s) : battant(s) + arc(s) — l'arc pivote autour de la charnière
+  const total = o.l * S;
+  const dir = o.dir ?? (o.sens === 'H' ? 'nord' : 'ouest');
+  const feuilles = o.double
+    ? [{ pivot: 'gauche', r: total / 2 }, { pivot: 'droite', r: total / 2 }]
+    : [{ pivot: o.pivot === 'droite' ? 'droite' : 'gauche', r: total }];
+  for (const f of feuilles) {
+    const r = f.r;
+    let ax, ay, bx, by, cxp, cyp;
+    if (o.sens === 'H') {
+      const hy = sy(o.y);
+      cxp = f.pivot === 'droite' ? x + total : x;
+      cyp = hy;
+      ax = cxp + (f.pivot === 'droite' ? -r : r); ay = hy;
+      bx = cxp;
+      by = dir === 'sud' ? hy + r : hy - r;
+    } else {
+      const hx = sx(o.x);
+      cxp = hx;
+      cyp = f.pivot === 'droite' ? y + total : y;
+      ax = hx; ay = cyp + (f.pivot === 'droite' ? -r : r);
+      bx = dir === 'est' ? hx + r : hx - r;
+      by = cyp;
+    }
+    const sweep = ((ax - cxp) * (by - cyp) - (ay - cyp) * (bx - cxp)) < 0 ? 1 : 0;
+    suite += `
+      <line x1="${cxp}" y1="${cyp}" x2="${bx}" y2="${by}" class="porte-battant"/>
+      <path d="M ${ax} ${ay} A ${r} ${r} 0 0 ${sweep} ${bx} ${by}" class="porte-arc"/>`;
   }
   return gap + suite;
 }
@@ -206,20 +215,20 @@ function ouvertures() {
 }
 
 function cotations() {
-  const [b0, b1, b2, b3, b4] = AX;
+  const [b0, b1, b2, b3] = AX;
   const [h0, h1, h2] = AY;
   const yTop1 = MH - 12, yTop2 = MH - 52;
   const xLeft1 = MG - 14, xLeft2 = MG - 54;
   return `
     ${coteH(yTop1, b0, b1, `${COTES.bayon[0]}`)}
-    ${coteH(yTop1, b1, b3, `${COTES.bayon[1]}`)}
-    ${coteH(yTop1, b3, b4, `${COTES.bayon[2]}`)}
-    ${coteH(yTop2, b0, b4, `${fmt(COTES.facade, 1)} cm`)}
+    ${coteH(yTop1, b1, b2, `${COTES.bayon[1]}`)}
+    ${coteH(yTop1, b2, b3, `${COTES.bayon[2]}`)}
+    ${coteH(yTop2, b0, b3, `${fmt(COTES.facade, 1)} cm`)}
     ${coteV(xLeft1, h0, h1, `${COTES.profA}`)}
     ${coteV(xLeft1, h1, h2, `${COTES.profB}`)}
     ${coteV(xLeft2, h0, h2, `${COTES.profA + COTES.profB}`)}
-    ${coteH(sy(AY[2]) + 40, AX[0], AX[2], `${COTES.verandaL} (véranda)`, { petit: true, ext: 14 })}
-    ${coteV(sx(0) - 34, AY[1], AY[2], `${COTES.profB} (véranda)`, { petit: true, ext: 14 })}`;
+    ${coteH(sy(9) + 44, AX[0], AX[1], `${COTES.verandaL} (véranda)`, { petit: true, ext: 14 })}
+    ${coteV(sx(0) - 34, 8, 9, `${COTES.verandaP} (véranda)`, { petit: true, ext: 14 })}`;
 }
 
 function nord() {

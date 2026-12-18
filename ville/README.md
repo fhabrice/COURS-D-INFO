@@ -3,15 +3,16 @@
 À partir du plan n° **001 « MAISON D'HABITATION »** (RDC / Goma / Mugunga — CCLK,
 dessin : **Fabrice Nzarubara**, maître d'ouvrage : **links tech innovation**),
 cette page met en scène le rez-de-chaussée d'une maison de **8,00 m × 8,00 m**
-à **toiture cachée** (acrotère, versants V5) :
+à **toiture cachée** (acrotère, versants V5), avec véranda 4 × 1 m :
 
-1. **Le plan interactif** — retracé en SVG dans le style du dessin d'origine
-   (murs hachurés, arcs de porte, cotations à ticks, cartouche), avec surfaces
-   calculées et infobulles au survol ;
+1. **Le plan interactif** — retracé en SVG fidèle au croquis (cuisine 4 × 2,
+   chambre enfant 2 × 2, chambre visite 2 × 2, salle à manger & salon 4 × 6,
+   chambre parents 4 × 4, toilette & douche, douche parents, véranda), avec
+   murs hachurés, arcs de porte, cotations, cartouche et infobulles au survol ;
 2. **La mini-ville en 3D** — la maison est construite à partir des mêmes
-   données, jumelée à son miroir (demi-villa, mur mitoyen à l'est), avec
-   véranda, garage, parking couvert, jardin, clôtures, rue et voisins ;
-   vues guidées, retrait de la toiture, ambiance du soir ;
+   données (toiture cachée derrière l'acrotère), avec véranda, garage, parking
+   couvert, jardin, clôtures, rue et voisins ; vues guidées, retrait de la
+   toiture, ambiance du soir ;
 3. **Le programme** — surfaces, pièces de vie, extérieurs.
 
 ## Démarrage
@@ -39,12 +40,16 @@ Puis ouvrir `http://localhost:4175`.
 
 ## Notes
 
-- Dimensions confirmées par le maître d'ouvrage : **8,00 m × 8,00 m**, à
-  **toiture cachée** (dalle + acrotère, versants V5 en retrait, invisibles depuis
-  le sol). Le bouton « Ôter la toiture cachée » révèle le plan en volume.
-- Cotes de la trame : façade 800 cm (251 + 292 + 257) ; profondeurs 405 + 395 ;
-  véranda 341 × 395. **Toutes cotes sont à vérifier sur site** — relevé indicatif.
-- Le mur est (x = 8,00 m) est dessiné **mitoyen** : la maison est conçue pour
-  être jumelée à son miroir (« demi-villa »).
+- Plan validé (croquis « plan fab ») : maison **8,00 × 8,00 m** + véranda
+  **4 × 1 m** au sud, **toiture cachée** (dalle + acrotère, versants V5 en
+  retrait, invisibles depuis le sol). Le bouton « Ôter la toiture cachée »
+  révèle le plan en volume.
+- Trame : façade 800 cm (400 + 200 + 200) ; profondeurs 200 + 600.
+  Surfaces nominales du croquis : cuisine 8, chambre enfant 4, chambre visite 4,
+  salle à manger & salon 24, distribution 4, toilette & douche 2, douche parents
+  2, chambre parents 16 → 64 m² au RDC (+ 4 m² de véranda).
+  **Toutes cotes sont à vérifier sur site** — relevé indicatif.
+- Maison isolée (fenêtres sur les 4 façades), entourée de ses voisins dans la
+  mini-ville.
 - Pensé pour un futur étage : la maquette 3D peut retirer la toiture
   pour laisser place à un R+1.
