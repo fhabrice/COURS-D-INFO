@@ -43,7 +43,7 @@ Puis ouvrir `http://localhost:4175`.
 | `vendor/` | Three.js 0.187 + OrbitControls (embarqués, aucune connexion requise) |
 | `assets/plan-moderne.png` | Plan moderne A3 du RDC (coté, meublé, cartouche) |
 | `assets/plan-3d.png` | Plan isométrique 3D coupé à 1 m (meublé) |
-| `assets/rendu-facade.jpg` | Rendu de la façade sud — véranda-porche inspirée de la photo de référence |
+| `assets/rendu-facade.jpg` | Rendu de la façade sud — architecture moderne (lames composite, LED, véranda-porche) |
 | `assets/facade-reference.jpg` | Photo de référence fournie par le maître d'ouvrage (inspiration véranda) |
 | `assets/plan-scan.jpg` | Scan du plan d'origine |
 | `assets/hero.jpg` | Illustration d'ambiance (générée) |

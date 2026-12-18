@@ -33,6 +33,8 @@ function palette() {
     }),
     bois: new THREE.MeshStandardMaterial({ color: 0x3c4248, roughness: 0.55, metalness: 0.35 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x3c4148, roughness: 0.45, metalness: 0.55 }),
+    lame: new THREE.MeshStandardMaterial({ color: 0x6b5238, roughness: 0.72, metalness: 0.08 }),
+    led: new THREE.MeshStandardMaterial({ color: 0x2f2b26, emissive: 0xffb46e, emissiveIntensity: 0.25, roughness: 0.6 }),
     beton: new THREE.MeshStandardMaterial({ color: 0xcfc8bb, roughness: 0.95 }),
     route: new THREE.MeshStandardMaterial({ color: 0x4b4c50, roughness: 1 }),
     gazon: new THREE.MeshStandardMaterial({ color: 0x79a85f, roughness: 1 }),
@@ -236,6 +238,25 @@ function construireMaison(M, jumeau = false) {
   panneauSud(0.25, 1.15);
   panneauSud(4.35, 5.5);
 
+  // --- architecture moderne : fascia lamellé, écrans brise-soleil, bandes LED
+  // lames verticales sur le bord de l'auvent (fascia lamellé)
+  for (let i = 0; i < 18; i++) {
+    g.add(boite(0.09, 0.24, 0.055, M.lame, fx(-0.3 + i * 0.264), 2.66, 9.465, { ombre: false }));
+  }
+  // écrans de lames verticales encadrant la véranda (brise-soleil)
+  for (const xe of [-0.45, 4.52]) {
+    for (let i = 0; i < 6; i++) {
+      g.add(boite(0.08, 2.36, 0.15, M.lame, fx(xe), 1.28, 8.24 + i * 0.21, { ombre: true }));
+    }
+    g.add(boite(0.1, 0.07, 1.3, M.lame, fx(xe), 2.5, 8.765, { ombre: false }));
+    g.add(boite(0.1, 0.07, 1.3, M.lame, fx(xe), 0.1, 8.765, { ombre: false }));
+  }
+  // bandes LED architecturales (s'allument en mode nuit)
+  g.add(boite(4.62, 0.035, 0.035, M.led, fx(2), 2.525, 9.475, { ombre: false }));
+  g.add(boite(bx1 - bx0 + 0.28, 0.035, 0.035, M.led, cxM, 3.595, ext.z1 + 0.04, { ombre: false }));
+  g.add(boite(bx1 - bx0 + 0.28, 0.035, 0.035, M.led, cxM, 3.595, ext.z0 - 0.04, { ombre: false }));
+  g.add(boite(4.62, 0.035, 0.035, M.led, fx(2), 0.405, 8.155, { ombre: false }));
+
   const { marches } = EXTERIEURS;
   for (let i = 0; i < marches.n; i++) {
     g.add(boite(marches.l, 0.09, marches.p / marches.n + 0.06, M.soubassement,
@@ -272,6 +293,15 @@ function construireGarage(M, jumeau = false) {
   // porte de garage (côté rue / ouest pour le jumeau)
   const porteZ = gz + garage.p / 2 + 0.02;
   g.add(boite(2.6, 1.95, 0.1, M.metal, gx, 0.975, porteZ));
+  // porte sectionnelle moderne : rainures horizontales + lames de flanc
+  for (let i = 1; i <= 4; i++) {
+    g.add(boite(2.52, 0.035, 0.02, M.lame, gx, 0.2 + i * 0.38, porteZ + 0.06, { ombre: false }));
+  }
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      g.add(boite(0.09, 2.05, 0.06, M.lame, gx + side * (1.42 + i * 0.11), 1.02, porteZ + 0.05, { ombre: false }));
+    }
+  }
 
   // parking couvert : 4 poteaux + dalle + toit terrasse
   const px = cx(parking), pz = parking.y + parking.p / 2;
@@ -488,6 +518,13 @@ export function creerScene(hote) {
   // portails métalliques
   scene.add(boite(pv.l, 1.5, 0.06, M.metal, pv.x + pv.l / 2, 0.78, p.y + p.p, { ombre: true }));
   scene.add(boite(pp.l, 1.6, 0.07, M.metal, pp.x + pp.l / 2, 0.8, p.y + p.p));
+  // lames horizontales des portails (style moderne)
+  for (let i = 0; i < 9; i++) {
+    scene.add(boite(pv.l - 0.08, 0.1, 0.075, M.lame, pv.x + pv.l / 2, 0.16 + i * 0.155, p.y + p.p, { ombre: false }));
+  }
+  for (let i = 0; i < 10; i++) {
+    scene.add(boite(pp.l - 0.08, 0.1, 0.085, M.lame, pp.x + pp.l / 2, 0.16 + i * 0.155, p.y + p.p, { ombre: false }));
+  }
   // marches du portail piéton
   scene.add(boite(1.15, 0.1, 0.55, M.beton, pp.x + 0.45, 0.05, p.y + p.p + 0.32, { ombre: false }));
 
@@ -580,6 +617,7 @@ export function creerScene(hote) {
     renderer.toneMappingExposure = active ? 1.25 : 1.06;
     for (const v of verres) v.material.emissiveIntensity = active ? 0.85 : 0;
     for (const l of lampadaires) l.emissiveIntensity = active ? 1.6 : 0.2;
+    M.led.emissiveIntensity = active ? 1.9 : 0.25;
     M.feuillage.color.setHex(active ? 0x2c4e33 : 0x4e8f47);
     M.feuillage2.color.setHex(active ? 0x355c3c : 0x67a352);
     M.gazon.color.setHex(active ? 0x3f5c3c : 0x79a85f);
