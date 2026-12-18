@@ -129,8 +129,8 @@ MEUBLES = [
     # véranda
     ("tapis", 0.25, 8.06, 3.5, 0.85, 0.02),
     ("canape", 0.42, 8.18, 0.62, 0.62, 0.7), ("canape", 1.95, 8.18, 0.62, 0.62, 0.7),
-    ("tablebasse", 1.28, 8.22, 0.52, 0.52, 0.45),
-    ("plante", 2.92, 8.16, 0.5, 0.5, 0.7), ("plante", 0.55, 8.35, 0.4, 0.4, 0.5),
+    ("tablebasse", 1.02, 8.22, 0.52, 0.52, 0.45),
+    ("plante", 2.92, 8.16, 0.5, 0.5, 0.7), ("plante", 0.66, 8.28, 0.4, 0.4, 0.5),
 ]
 
 COUL3D = {
@@ -331,8 +331,8 @@ def plan_2d():
         elif typ in ("table", "chaise", "tablebasse"):
             pass
 
-    # --- véranda : poteaux carrés, grille de sécurité, marches
-    for px_ in (0.42, 3.58):
+    # --- véranda : poteaux carrés (1 à gauche, 2 au milieu), grille de sécurité, marches
+    for px_ in (0.42, 1.76, 2.24):
         a, b = P(px_ - 0.16, 8.72 - 0.16)
         c, e = P(px_ + 0.16, 8.72 + 0.16)
         d.rectangle([a - 7, b - 7, c + 7, e + 7], fill=(58, 55, 62))
@@ -354,12 +354,15 @@ def plan_2d():
             txt = f"{nom}  ·  {aire:g} m²"
             tmp = Image.new("RGBA", (int(len(txt) * 15), 46), (0, 0, 0, 0))
             dt = ImageDraw.Draw(tmp)
-            dt.text((0, 4), txt, font=police(21, True), fill=ENCRE)
+            dt.text((0, 4), txt, font=police(21, True), fill=ENCRE,
+                    stroke_width=2, stroke_fill=(245, 241, 232))
             tmp = tmp.rotate(90, expand=True)
             img.paste(tmp, (int(cx - tmp.width / 2), int(cy - tmp.height / 2)), tmp)
         else:
-            d.text((cx, cy - 16), nom, font=f1, fill=ENCRE, anchor="mm")
-            d.text((cx, cy + 22), f"{aire:g} m²  ·  {l:g} × {p:g} m", font=f2, fill=ENCRE_DOUX, anchor="mm")
+            d.text((cx, cy - 16), nom, font=f1, fill=ENCRE, anchor="mm",
+                   stroke_width=2, stroke_fill=(245, 241, 232))
+            d.text((cx, cy + 22), f"{aire:g} m²  ·  {l:g} × {p:g} m", font=f2, fill=ENCRE_DOUX, anchor="mm",
+                   stroke_width=2, stroke_fill=(245, 241, 232))
 
     # --- cotations
     def cote_h(y_m, x1_m, x2_m, label, y_px=None):
@@ -538,8 +541,8 @@ def plan_3d():
         else:
             ajouter(x, y, 0.055, l, p, h, COUL3D.get(typ, (240, 236, 228)))
 
-    # poteaux de véranda (style façade de référence) + socles pierre
-    for px_ in (0.42, 3.58):
+    # poteaux de véranda (1 à gauche, 2 au milieu) + socles pierre
+    for px_ in (0.42, 1.76, 2.24):
         ajouter(px_ - 0.16, 8.56, 0.055, 0.32, 0.32, COUP, (242, 239, 233))
         ajouter(px_ - 0.21, 8.51, 0.02, 0.42, 0.42, 0.38, (58, 55, 62))
     # soubassement pierre sombre autour de la maison

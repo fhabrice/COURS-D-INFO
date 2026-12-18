@@ -94,9 +94,9 @@ export const OUVERTURES = [
 /** Emprise de la parcelle (rectangles dans le repère du plan). */
 export const PARCELLE = { x: -2.05, y: -0.55, l: 11.65, p: 17.9 };
 
-/** Véranda : poteaux carrés au sud (x,y dans le repère du plan) — style façade de référence. */
+/** Véranda : poteaux carrés au sud (x,y dans le repère du plan) — un poteau à gauche, double poteau au milieu. */
 export const POTEAUX = [
-  { x: 0.42, y: 8.72 }, { x: 3.58, y: 8.72 },
+  { x: 0.42, y: 8.72 }, { x: 1.76, y: 8.72 }, { x: 2.24, y: 8.72 },
 ];
 
 /** Garage + parking couvert (sud-est), marches et portails. */

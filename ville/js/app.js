@@ -1,9 +1,9 @@
 /* ============================================================================
    Mini-ville Mugunga — assemblage de la page
    ========================================================================== */
-import { PIECES, airePiece, COTES, CARTOUCHE, EXTERIEURS, PARCELLE } from './data.js?v=20261218';
-import { dessinerPlan } from './plan2d.js?v=20261218';
-import { creerScene } from './scene3d.js?v=20261218';
+import { PIECES, airePiece, COTES, CARTOUCHE, EXTERIEURS, PARCELLE } from './data.js?v=20261219';
+import { dessinerPlan } from './plan2d.js?v=20261219';
+import { creerScene } from './scene3d.js?v=20261219';
 
 const fmt = (v, n = 2) => v.toFixed(n).replace('.', ',');
 
