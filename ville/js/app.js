@@ -98,4 +98,4 @@ if (cle1) {
   cle1.textContent = fmt(clos + airePiece(PIECES.find((p) => p.id === 'veranda')));
 }
 const cle2 = document.getElementById('cle-cotes');
-if (cle2) cle2.textContent = `${fmt(COTES.facade, 1)} cm`;
+if (cle2) cle2.textContent = `${fmt(COTES.facade / 100, 2)} m`;

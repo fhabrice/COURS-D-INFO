@@ -2,7 +2,8 @@
 
 À partir du plan n° **001 « MAISON D'HABITATION »** (RDC / Goma / Mugunga — CCLK,
 dessin : **Fabrice Nzarubara**, maître d'ouvrage : **links tech innovation**),
-cette page met en scène le rez-de-chaussée :
+cette page met en scène le rez-de-chaussée d'une maison de **8,00 m × 8,00 m**
+à **toiture cachée** (acrotère, versants V5) :
 
 1. **Le plan interactif** — retracé en SVG dans le style du dessin d'origine
    (murs hachurés, arcs de porte, cotations à ticks, cartouche), avec surfaces
@@ -10,7 +11,7 @@ cette page met en scène le rez-de-chaussée :
 2. **La mini-ville en 3D** — la maison est construite à partir des mêmes
    données, jumelée à son miroir (demi-villa, mur mitoyen à l'est), avec
    véranda, garage, parking couvert, jardin, clôtures, rue et voisins ;
-   vues guidées, retrait des toits, ambiance du soir ;
+   vues guidées, retrait de la toiture, ambiance du soir ;
 3. **Le programme** — surfaces, pièces de vie, extérieurs.
 
 ## Démarrage
@@ -38,10 +39,12 @@ Puis ouvrir `http://localhost:4175`.
 
 ## Notes
 
-- Les cotes reprises du plan sont en centimètres (trame avant 720,5 = 227 + 264 +
-  232 ; profondeurs 256 + 250 ; véranda 291,5 × 250). **Toutes cotes sont à
-  vérifier sur site** — relevé indicatif.
-- Le mur est (x = 7,205 m) est dessiné **mitoyen** : la maison est conçue pour
+- Dimensions confirmées par le maître d'ouvrage : **8,00 m × 8,00 m**, à
+  **toiture cachée** (dalle + acrotère, versants V5 en retrait, invisibles depuis
+  le sol). Le bouton « Ôter la toiture cachée » révèle le plan en volume.
+- Cotes de la trame : façade 800 cm (251 + 292 + 257) ; profondeurs 405 + 395 ;
+  véranda 341 × 395. **Toutes cotes sont à vérifier sur site** — relevé indicatif.
+- Le mur est (x = 8,00 m) est dessiné **mitoyen** : la maison est conçue pour
   être jumelée à son miroir (« demi-villa »).
-- Pensé pour un futur étage : la maquette 3D peut retirer les toits
-  (bouton « Ôter les toits ») pour laisser place à un R+1.
+- Pensé pour un futur étage : la maquette 3D peut retirer la toiture
+  pour laisser place à un R+1.

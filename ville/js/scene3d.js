@@ -96,17 +96,17 @@ function toit(w, d, h, mat, x, y, z) {
 /**
  * Construit la maison du plan.
  * @param {object} M matériaux
- * @param {boolean} jumeau miroir à l'est (mur mitoyen x = 7,205 non reconstruit)
+ * @param {boolean} jumeau miroir à l'est (mur mitoyen x = 8,00 non reconstruit)
  */
 function construireMaison(M, jumeau = false) {
   const g = new THREE.Group();
-  const MIROIR = 2 * 7.205; // x' = 14,41 − x
+  const MIROIR = 2 * 8.0; // x' = 16,0 − x (mur mitoyen en x = 8,00)
   const fx = (x) => (jumeau ? MIROIR - x : x);
   const verres = [];
 
   // --- murs avec ouvertures
   for (const mur of MURS) {
-    if (jumeau && mur.x1 === 7.205 && mur.x2 === 7.205) continue; // mur mitoyen partagé
+    if (jumeau && mur.x1 === 8.0 && mur.x2 === 8.0) continue; // mur mitoyen partagé
 
     const x1 = fx(mur.x1), x2 = fx(mur.x2);
     const z1 = mur.y1, z2 = mur.y2;
@@ -174,21 +174,34 @@ function construireMaison(M, jumeau = false) {
   }
 
   // --- soubassement
-  const ext = { x0: fx(-0.075), x1: fx(7.28), z0: -0.075, z1: 5.135 };
+  const ext = { x0: fx(-0.075), x1: fx(8.075), z0: -0.075, z1: 8.075 };
   const bx0 = Math.min(ext.x0, ext.x1), bx1 = Math.max(ext.x0, ext.x1);
   g.add(boite(bx1 - bx0 + 0.06, 0.38, ext.z1 - ext.z0 + 0.06, M.soubassement,
     (bx0 + bx1) / 2, 0.19, (ext.z0 + ext.z1) / 2));
 
-  // --- toit
-  g.add(toit(bx1 - bx0 + 2 * RIVE, ext.z1 - ext.z0 + 2 * RIVE, CRÊTE, M.toit,
-    (bx0 + bx1) / 2, HAUTEUR, (ext.z0 + ext.z1) / 2));
+  // --- toiture cachée : dalle, acrotère (parapet) et versants V5 en retrait
+  const toiture = [];
+  const cxM = (bx0 + bx1) / 2, czM = (ext.z0 + ext.z1) / 2;
+  const largM = bx1 - bx0, profM = ext.z1 - ext.z0;
+  const dalleToit = boite(largM + 0.26, 0.15, profM + 0.26, M.mur, cxM, HAUTEUR + 0.075, czM);
+  g.add(dalleToit); toiture.push(dalleToit);
+  const HP = 0.62, EP = 0.2, yP = HAUTEUR + 0.15 + HP / 2;
+  const parapets = [
+    boite(largM + 0.26, HP, EP, M.mur, cxM, yP, ext.z0 + EP / 2),
+    boite(largM + 0.26, HP, EP, M.mur, cxM, yP, ext.z1 - EP / 2),
+    boite(EP, HP, profM - 2 * EP, M.mur, bx0 + EP / 2, yP, czM),
+    boite(EP, HP, profM - 2 * EP, M.mur, bx1 - EP / 2, yP, czM),
+  ];
+  for (const par of parapets) { g.add(par); toiture.push(par); }
+  const toitCache = toit(largM - 0.7, profM - 0.7, 0.42, M.toit, cxM, HAUTEUR + 0.15, czM);
+  g.add(toitCache); toiture.push(toitCache);
 
   // --- véranda : poteaux + poutre + marches
   for (const p of POTEAUX) {
     g.add(boite(0.16, HAUTEUR - 0.35, 0.16, M.soubassement, fx(p.x), (HAUTEUR - 0.35) / 2, p.y));
   }
-  g.add(boite(Math.abs(fx(3.075) - fx(0)) + 0.35, 0.18, 0.2, M.mur,
-    (fx(3.075) + fx(0)) / 2, HAUTEUR - 0.3, 4.83));
+  g.add(boite(Math.abs(fx(3.41) - fx(0)) + 0.35, 0.18, 0.2, M.mur,
+    (fx(3.41) + fx(0)) / 2, HAUTEUR - 0.3, 7.72));
 
   const { marches } = EXTERIEURS;
   for (let i = 0; i < marches.n; i++) {
@@ -201,6 +214,7 @@ function construireMaison(M, jumeau = false) {
     (bx0 + bx1) / 2, -0.02, (ext.z0 + ext.z1) / 2 + 0.35));
 
   g.userData.verres = verres;
+  g.userData.toiture = toiture;
   return g;
 }
 
@@ -209,7 +223,7 @@ function construireMaison(M, jumeau = false) {
 function construireGarage(M, jumeau = false) {
   const g = new THREE.Group();
   const { garage, parking } = EXTERIEURS;
-  const MIROIR = 2 * 7.205;
+  const MIROIR = 2 * 8.0;
   const cx = (r) => (jumeau ? MIROIR - (r.x + r.l / 2) : r.x + r.l / 2);
 
   const gx = cx(garage), gz = garage.y + garage.p / 2;
@@ -333,7 +347,7 @@ export function creerScene(hote) {
   scene.fog = new THREE.Fog(cielJour.clone(), 80, 210);
 
   const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 400);
-  camera.position.set(24, 18, 33);
+  camera.position.set(27, 20, 38);
 
   const controles = new OrbitControls(camera, renderer.domElement);
   controles.enableDamping = true;
@@ -341,7 +355,7 @@ export function creerScene(hote) {
   controles.maxPolarAngle = Math.PI * 0.47;
   controles.minDistance = 6;
   controles.maxDistance = 95;
-  controles.target.set(2.6, 1.2, 7);
+  controles.target.set(3.5, 1.2, 9);
   controles.autoRotateSpeed = 0.45;
 
   /* ---- lumières */
@@ -398,9 +412,9 @@ export function creerScene(hote) {
   solParcelle.receiveShadow = true;
   scene.add(solParcelle);
 
-  const allee = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 11.6), M.terre);
+  const allee = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 8.9), M.terre);
   allee.rotation.x = -Math.PI / 2;
-  allee.position.set(1.05, 0.035, 11.5);
+  allee.position.set(1.05, 0.035, 12.95);
   allee.receiveShadow = true;
   scene.add(allee);
 
@@ -439,11 +453,11 @@ export function creerScene(hote) {
   scene.add(construireGarage(M, true));
 
   scene.add(voiture(0xb7472a, EXTERIEURS.parking.x + EXTERIEURS.parking.l / 2, EXTERIEURS.parking.y + 1.7));
-  scene.add(voiture(0x33526e, 14.41 - (EXTERIEURS.parking.x + EXTERIEURS.parking.l / 2), EXTERIEURS.parking.y + 1.7));
+  scene.add(voiture(0x33526e, 16.0 - (EXTERIEURS.parking.x + EXTERIEURS.parking.l / 2), EXTERIEURS.parking.y + 1.7));
 
   /* ---- arbres & fleurs de la parcelle */
   for (const a of ARBRES) scene.add(arbre(M, a.x, a.y, a.type, a.h));
-  for (const [fx0, fz0] of [[2.2, 6.6], [0.4, 9.6], [2.9, 11.2], [-0.2, 13.4]]) {
+  for (const [fx0, fz0] of [[2.6, 9.4], [0.35, 10.6], [3.0, 12.2], [-0.4, 13.8]]) {
     for (let i = 0; i < 5; i++) {
       const f = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), M.fleurs);
       f.position.set(fx0 + Math.sin(i * 2.1) * 0.55, 0.12, fz0 + Math.cos(i * 1.7) * 0.55);
@@ -485,11 +499,11 @@ export function creerScene(hote) {
 
   /* ------------------------------------------------- vues & ambiances */
   const vues = {
-    ensemble: { pos: [26, 21, 36], cible: [2.5, 1, 8] },
-    maison: { pos: [13.5, 8.5, 16.5], cible: [3.6, 1.6, 3.2] },
-    jardin: { pos: [1.2, 7, 15.5], cible: [3.2, 1, 4.2] },
-    rue: { pos: [-3, 2.3, 27.5], cible: [3.4, 2, 5] },
-    toit: { pos: [20, 34, 22], cible: [3, 0, 6] },
+    ensemble: { pos: [28, 22, 41], cible: [3.5, 1, 9] },
+    maison: { pos: [16, 9.5, 21], cible: [4, 1.6, 5] },
+    jardin: { pos: [1.5, 8, 19], cible: [3.5, 1, 7] },
+    rue: { pos: [-3, 2.3, 30], cible: [4, 2, 7.5] },
+    toit: { pos: [23, 38, 28], cible: [3.5, 0, 9] },
   };
 
   let tween = null;
@@ -506,8 +520,9 @@ export function creerScene(hote) {
   }
 
   function toits(visibles) {
-    maison.traverse((o) => { if (o.isMesh && o.material === M.toit) o.visible = visibles; });
-    jumeau.traverse((o) => { if (o.isMesh && o.material === M.toit) o.visible = visibles; });
+    for (const groupe of [maison, jumeau]) {
+      for (const m of groupe.userData.toiture ?? []) m.visible = visibles;
+    }
   }
 
   function nuit(active) {

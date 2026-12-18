@@ -211,15 +211,15 @@ function cotations() {
   const yTop1 = MH - 12, yTop2 = MH - 52;
   const xLeft1 = MG - 14, xLeft2 = MG - 54;
   return `
-    ${coteH(yTop1, b0, b1, '227')}
-    ${coteH(yTop1, b1, b3, '264')}
-    ${coteH(yTop1, b3, b4, '232')}
+    ${coteH(yTop1, b0, b1, `${COTES.bayon[0]}`)}
+    ${coteH(yTop1, b1, b3, `${COTES.bayon[1]}`)}
+    ${coteH(yTop1, b3, b4, `${COTES.bayon[2]}`)}
     ${coteH(yTop2, b0, b4, `${fmt(COTES.facade, 1)} cm`)}
-    ${coteV(xLeft1, h0, h1, '256')}
-    ${coteV(xLeft1, h1, h2, '250')}
+    ${coteV(xLeft1, h0, h1, `${COTES.profA}`)}
+    ${coteV(xLeft1, h1, h2, `${COTES.profB}`)}
     ${coteV(xLeft2, h0, h2, `${COTES.profA + COTES.profB}`)}
-    ${coteH(sy(2.56 + 2.5) + 40, 0, 3.075, '291,5 (véranda)', { petit: true, ext: 14 })}
-    ${coteV(sx(0) - 34, 2.56, 5.06, '250 (véranda)', { petit: true, ext: 14 })}`;
+    ${coteH(sy(AY[2]) + 40, AX[0], AX[2], `${COTES.verandaL} (véranda)`, { petit: true, ext: 14 })}
+    ${coteV(sx(0) - 34, AY[1], AY[2], `${COTES.profB} (véranda)`, { petit: true, ext: 14 })}`;
 }
 
 function nord() {
