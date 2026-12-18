@@ -205,7 +205,8 @@ function exterieurs() {
 function poteauxVeranda() {
   let s = '';
   for (const p of POTEAUX) {
-    s += `<rect x="${sx(p.x) - 5}" y="${sy(p.y) - 5}" width="10" height="10" class="poteau"/>`;
+    const c = 0.32 * S;
+    s += `<rect x="${sx(p.x) - c / 2}" y="${sy(p.y) - c / 2}" width="${c}" height="${c}" class="poteau"/>`;
   }
   return s;
 }

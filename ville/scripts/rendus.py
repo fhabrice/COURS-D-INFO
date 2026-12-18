@@ -130,7 +130,7 @@ MEUBLES = [
     ("tapis", 0.25, 8.06, 3.5, 0.85, 0.02),
     ("canape", 0.42, 8.18, 0.62, 0.62, 0.7), ("canape", 1.95, 8.18, 0.62, 0.62, 0.7),
     ("tablebasse", 1.28, 8.22, 0.52, 0.52, 0.45),
-    ("plante", 3.12, 8.12, 0.55, 0.55, 0.7), ("plante", 3.45, 8.7, 0.4, 0.4, 0.5),
+    ("plante", 2.92, 8.16, 0.5, 0.5, 0.7), ("plante", 0.55, 8.35, 0.4, 0.4, 0.5),
 ]
 
 COUL3D = {
@@ -232,6 +232,14 @@ def plan_2d():
         c, e = P(x + l - T / 2, y + p - T / 2)
         d.rectangle([a, b, c, e], fill=COUL_PIECE[pid])
 
+    # --- terrasse en pierre naturelle sous la véranda (style façade de référence)
+    a, b = P(0 + T / 2, 8 + T / 2)
+    c, e = P(4 - T / 2, 9 - T / 2)
+    d.rectangle([a, b, c, e], fill=(223, 209, 185))
+    for i in range(3):
+        yy = 8.22 + i * 0.26
+        d.line([a, Y0 + yy * S, c, Y0 + yy * S], fill=(196, 180, 152), width=2)
+
     # --- ombre douce des murs puis murs
     for (x1, y1, x2, y2) in MURS:
         ax, ay = P(min(x1, x2) - T / 2 + 0.06, min(y1, y2) - T / 2 + 0.06)
@@ -322,6 +330,20 @@ def plan_2d():
             d.line([a + (c - a) * 0.75, b + S * 0.07, a + (c - a) * 0.75, e - S * 0.07], fill=trait, width=3)
         elif typ in ("table", "chaise", "tablebasse"):
             pass
+
+    # --- véranda : poteaux carrés, grille de sécurité, marches
+    for px_ in (0.42, 3.58):
+        a, b = P(px_ - 0.16, 8.72 - 0.16)
+        c, e = P(px_ + 0.16, 8.72 + 0.16)
+        d.rectangle([a - 7, b - 7, c + 7, e + 7], fill=(58, 55, 62))
+        d.rectangle([a, b, c, e], fill=MUR_COUL)
+    for i in range(7):
+        xx = 1.38 + i * 0.25
+        d.line([X0 + xx * S, Y0 + 8.13 * S, X0 + xx * S, Y0 + 8.62 * S], fill=ENCRE_DOUX, width=3)
+    d.line([X0 + 1.33 * S, Y0 + 8.13 * S, X0 + 2.93 * S, Y0 + 8.13 * S], fill=ENCRE_DOUX, width=4)
+    for k in range(2):
+        yy = 9.0 + (k + 1) * 0.225
+        d.line([X0 + 0.6 * S, Y0 + yy * S, X0 + 3.4 * S, Y0 + yy * S], fill=ENCRE_DOUX, width=3)
 
     # --- étiquettes des pièces
     for pid, nom, x, y, l, p, aire in PIECES:
@@ -516,9 +538,19 @@ def plan_3d():
         else:
             ajouter(x, y, 0.055, l, p, h, COUL3D.get(typ, (240, 236, 228)))
 
-    # poteaux de véranda
-    for px_ in (0.25, 2.0, 3.75):
-        ajouter(px_ - 0.08, 8.64, 0.055, 0.16, 0.16, COUP, (232, 214, 184))
+    # poteaux de véranda (style façade de référence) + socles pierre
+    for px_ in (0.42, 3.58):
+        ajouter(px_ - 0.16, 8.56, 0.055, 0.32, 0.32, COUP, (242, 239, 233))
+        ajouter(px_ - 0.21, 8.51, 0.02, 0.42, 0.42, 0.38, (58, 55, 62))
+    # soubassement pierre sombre autour de la maison
+    Q0, Q1 = -0.075, 8.075
+    ajouter(Q0 - 0.03, Q0 - 0.03, 0.02, Q1 - Q0 + 0.06, 0.21, 0.38, (58, 55, 62))
+    ajouter(Q0 - 0.03, Q1 - 0.18, 0.02, Q1 - Q0 + 0.06, 0.21, 0.38, (58, 55, 62))
+    ajouter(Q0 - 0.03, Q0 + 0.18, 0.02, 0.21, Q1 - Q0 - 0.36, 0.38, (58, 55, 62))
+    ajouter(Q1 - 0.18, Q0 + 0.18, 0.02, 0.21, Q1 - Q0 - 0.36, 0.38, (58, 55, 62))
+    # marches de la véranda (pierre sombre)
+    ajouter(0.6, 9.0, 0.02, 2.8, 0.225, 0.16, (58, 55, 62))
+    ajouter(0.6, 9.225, 0.02, 2.8, 0.225, 0.08, (58, 55, 62))
 
     boites.sort(key=lambda b: (b[0] + b[1] + b[2] * 0.6))
 

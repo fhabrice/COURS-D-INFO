@@ -21,14 +21,17 @@ const CRÊTE = 1.35;     // hauteur du toit au faîtage
 function palette() {
   return {
     mur: new THREE.MeshStandardMaterial({ color: 0xf4efe4, roughness: 0.92 }),
-    soubassement: new THREE.MeshStandardMaterial({ color: 0xc98a3f, roughness: 0.85 }),
+    soubassement: new THREE.MeshStandardMaterial({ color: 0x3a373e, roughness: 0.85 }),
+    panneau: new THREE.MeshStandardMaterial({ color: 0xded3c0, roughness: 1 }),
+    pierre: new THREE.MeshStandardMaterial({ color: 0xb5a288, roughness: 1 }),
+    joint: new THREE.MeshStandardMaterial({ color: 0x8f8574, roughness: 1 }),
     toit: new THREE.MeshStandardMaterial({ color: 0x4a4f55, roughness: 0.82 }),
     toitClair: new THREE.MeshStandardMaterial({ color: 0x5b6169, roughness: 0.82 }),
     verre: new THREE.MeshStandardMaterial({
       color: 0x86b0cf, roughness: 0.12, metalness: 0.25,
       transparent: true, opacity: 0.62, emissive: 0xffb765, emissiveIntensity: 0,
     }),
-    bois: new THREE.MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.7 }),
+    bois: new THREE.MeshStandardMaterial({ color: 0x3c4248, roughness: 0.55, metalness: 0.35 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x3c4148, roughness: 0.45, metalness: 0.55 }),
     beton: new THREE.MeshStandardMaterial({ color: 0xcfc8bb, roughness: 0.95 }),
     route: new THREE.MeshStandardMaterial({ color: 0x4b4c50, roughness: 1 }),
@@ -39,6 +42,7 @@ function palette() {
     tronc: new THREE.MeshStandardMaterial({ color: 0x7a5230, roughness: 1 }),
     feuillage: new THREE.MeshStandardMaterial({ color: 0x4e8f47, roughness: 1 }),
     feuillage2: new THREE.MeshStandardMaterial({ color: 0x67a352, roughness: 1 }),
+    feuillageRouge: new THREE.MeshStandardMaterial({ color: 0x8c3b3b, roughness: 1 }),
     fleurs: new THREE.MeshStandardMaterial({ color: 0xd96a5c, roughness: 0.9 }),
   };
 }
@@ -161,6 +165,10 @@ function construireMaison(M, jumeau = false) {
           ? boite(0.05, 1.22, 0.13, M.bois, milieu, 1.525, cz)
           : boite(0.13, 1.22, 0.05, M.bois, cx, 1.525, milieu);
         g.add(meneau);
+        const traverse = o.sens === 'H'
+          ? boite(len - 0.03, 0.05, 0.13, M.bois, milieu, 1.525, cz)
+          : boite(0.13, 0.05, len - 0.03, M.bois, cx, 1.525, milieu);
+        g.add(traverse);
       } else {
         place(a, b, 2.15, HAUTEUR, M.mur);     // linteau porte
         const porte = o.sens === 'H'
@@ -193,28 +201,56 @@ function construireMaison(M, jumeau = false) {
     boite(EP, HP, profM - 2 * EP, M.mur, bx1 - EP / 2, yP, czM),
   ];
   for (const par of parapets) { g.add(par); toiture.push(par); }
+  // bandeau sombre en couronnement (style façade de référence)
+  const bandeaux = [
+    boite(largM + 0.34, 0.07, EP + 0.1, M.toitClair, cxM, HAUTEUR + 0.15 + HP + 0.035, ext.z0 + EP / 2),
+    boite(largM + 0.34, 0.07, EP + 0.1, M.toitClair, cxM, HAUTEUR + 0.15 + HP + 0.035, ext.z1 - EP / 2),
+    boite(EP + 0.1, 0.07, profM - 2 * EP, M.toitClair, bx0 + EP / 2, HAUTEUR + 0.15 + HP + 0.035, czM),
+    boite(EP + 0.1, 0.07, profM - 2 * EP, M.toitClair, bx1 - EP / 2, HAUTEUR + 0.15 + HP + 0.035, czM),
+  ];
+  for (const b of bandeaux) { g.add(b); toiture.push(b); }
   const toitCache = toit(largM - 0.7, profM - 0.7, 0.42, M.toit, cxM, HAUTEUR + 0.15, czM);
   g.add(toitCache); toiture.push(toitCache);
 
-  // --- véranda sud : poteaux + poutre + auvent + marches
+  // --- véranda sud (style façade de référence) : porche, poteaux, grille, auvent
   for (const p of POTEAUX) {
-    g.add(boite(0.16, 2.62, 0.16, M.soubassement, fx(p.x), 1.31, p.y));
+    g.add(boite(0.32, 2.66, 0.32, M.mur, fx(p.x), 1.33, p.y));         // poteau blanc
+    g.add(boite(0.42, 0.38, 0.42, M.soubassement, fx(p.x), 0.19, p.y)); // socle pierre
   }
-  g.add(boite(Math.abs(fx(4) - fx(0)) + 0.35, 0.18, 0.22, M.mur,
-    (fx(4) + fx(0)) / 2, 2.71, 8.72));
-  const auvent = boite(Math.abs(fx(4) - fx(0)) + 0.55, 0.12, 1.55, M.mur,
-    (fx(4) + fx(0)) / 2, 2.86, 8.62);
-  g.add(auvent);
+  g.add(boite(Math.abs(fx(4) - fx(0)) + 0.6, 0.22, 1.62, M.mur,
+    (fx(4) + fx(0)) / 2, 2.66, 8.62));                                  // fascia blanche
+  const auvent = boite(Math.abs(fx(4) - fx(0)) + 0.72, 0.08, 1.74, M.toitClair,
+    (fx(4) + fx(0)) / 2, 2.81, 8.62);                                   // dalle d'auvent
+  g.add(auvent); toiture.push(auvent);
+  // grille de sécurité devant la baie vitrée du salon (porte double)
+  for (let i = 0; i <= 6; i++) {
+    g.add(boite(0.035, 2.32, 0.05, M.metal, fx(1.38 + i * 0.25), 1.21, 8.13));
+  }
+  g.add(boite(1.6, 0.05, 0.06, M.metal, fx(2.13), 2.32, 8.13));        // traverse haute
+  g.add(boite(1.6, 0.05, 0.06, M.metal, fx(2.13), 0.12, 8.13));        // traverse basse
+  // panneaux décoratifs texturés sur la façade sud
+  const panneauSud = (x0, x1) => {
+    const a = fx(x0), b = fx(x1);
+    g.add(boite(Math.abs(b - a), 2.0, 0.07, M.panneau, (a + b) / 2, 1.55, 8.1));
+  };
+  panneauSud(0.25, 1.15);
+  panneauSud(4.35, 5.5);
 
   const { marches } = EXTERIEURS;
   for (let i = 0; i < marches.n; i++) {
-    g.add(boite(marches.l, 0.09, marches.p / marches.n + 0.06, M.beton,
+    g.add(boite(marches.l, 0.09, marches.p / marches.n + 0.06, M.soubassement,
       fx(marches.x + marches.l / 2), 0.135 - i * 0.09, marches.y + (i + 0.5) * (marches.p / marches.n)));
   }
 
-  // --- dalle de la maison + terrasse de la véranda
-  g.add(boite(bx1 - bx0 + 0.5, 0.14, ext.z1 - ext.z0 + 1.6, M.beton,
+  // --- dalle de la maison + terrasse de la véranda (dallage pierre naturelle)
+  g.add(boite(bx1 - bx0 + 0.5, 0.14, ext.z1 - ext.z0 + 1.6, M.pierre,
     (bx0 + bx1) / 2, -0.02, (ext.z0 + ext.z1) / 2 + 0.55));
+  for (const [jx, jz, jl, jp] of [
+    [2.0, 8.35, 4.6, 0.03], [1.6, 8.95, 5.2, 0.03], [2.4, 9.42, 4.4, 0.03],
+    [0.85, 8.85, 0.03, 1.5], [3.15, 8.8, 0.03, 1.6],
+  ]) {
+    g.add(boite(jl, 0.012, jp, M.joint, fx(jx), 0.055, jz, { ombre: false }));
+  }
 
   g.userData.verres = verres;
   g.userData.toiture = toiture;
@@ -307,6 +343,14 @@ function arbre(M, x, z, type = 'fruitier', h = 3) {
     b.position.y = h * 0.45;
     b.castShadow = true;
     g.add(b);
+  } else if (type === 'cordyline') {
+    const t2 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, h * 0.55, 8), M.tronc);
+    t2.position.y = h * 0.275;
+    const b = new THREE.Mesh(new THREE.SphereGeometry(h * 0.42, 10, 8), M.feuillageRouge);
+    b.position.y = h * 0.72;
+    b.scale.set(1, 1.25, 1);
+    b.castShadow = true;
+    g.add(t2, b);
   } else {
     const b1 = new THREE.Mesh(new THREE.SphereGeometry(h * 0.42, 12, 10), M.feuillage);
     b1.position.y = h * 0.62;

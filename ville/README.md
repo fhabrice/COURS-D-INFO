@@ -15,9 +15,10 @@ cette page met en scène le rez-de-chaussée d'une maison de **8,00 m × 8,00 m*
    toiture, ambiance du soir ;
 3. **Le programme** — surfaces, pièces de vie, extérieurs.
 4. **Les rendus** — plan moderne A3 coté et meublé (`assets/plan-moderne.png`),
-   plan isométrique 3D coupé à 1 m (`assets/plan-3d.png`) et rendu
-   d'ambiance (`assets/rendu-facade.jpg`), tous regénérables avec
-   `scripts/rendus.py` (Pillow).
+   plan isométrique 3D coupé à 1 m (`assets/plan-3d.png`), rendu de la façade
+   sud avec la véranda-porche (`assets/rendu-facade.jpg`) et la photo de
+   référence qui l'a inspirée (`assets/facade-reference.jpg`). Les plans sont
+   regénérables avec `scripts/rendus.py` (Pillow).
 
 ## Démarrage
 
@@ -42,7 +43,8 @@ Puis ouvrir `http://localhost:4175`.
 | `vendor/` | Three.js 0.187 + OrbitControls (embarqués, aucune connexion requise) |
 | `assets/plan-moderne.png` | Plan moderne A3 du RDC (coté, meublé, cartouche) |
 | `assets/plan-3d.png` | Plan isométrique 3D coupé à 1 m (meublé) |
-| `assets/rendu-facade.jpg` | Rendu d'ambiance de la maison |
+| `assets/rendu-facade.jpg` | Rendu de la façade sud — véranda-porche inspirée de la photo de référence |
+| `assets/facade-reference.jpg` | Photo de référence fournie par le maître d'ouvrage (inspiration véranda) |
 | `assets/plan-scan.jpg` | Scan du plan d'origine |
 | `assets/hero.jpg` | Illustration d'ambiance (générée) |
 
