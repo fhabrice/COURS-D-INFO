@@ -241,7 +241,7 @@ Cette intégration verticale réduit le risque d'exécution : pas de prestataire
 
 Ces deux références répondent à l'objection classique des comités (« avez-vous déjà exécuté ? ») : elles ne prouvent pas la collecte de déchets, mais elles prouvent la **capacité opérationnelle** — engins, équipes, sécurité, reporting — qui est le vrai facteur de risque d'un pilote.
 
-> Les CV de Fabrice et d'Esther sont établis à partir de leurs CV réels ([`cv/`](cv/README.md)) ; ceux de Guillain et Bienfait restent à compléter. À compléter avant envoi : ces deux CV, puis statut juridique de LK TECH (RCCM, ID Nat., NIF), références chiffrées des chantiers (maître d'ouvrage, montant, durée), lettres d'intention des partenaires pilotes. Les comités FIKIRI/PNUD évaluent systématiquement la capacité de l'équipe.
+> **CV joints au dossier : Fabrice et Esther uniquement** ([`cv/`](cv/README.md)), établis à partir de leurs CV réels. Guillain et Bienfait sont présentés par leur fonction, sans pièce individuelle. À compléter avant envoi : statut juridique de LK TECH (RCCM, ID Nat., NIF), références chiffrées des chantiers (maître d'ouvrage, montant, durée), lettres d'intention des partenaires pilotes. Les comités FIKIRI/PNUD évaluent systématiquement la capacité de l'équipe.
 
 ---
 

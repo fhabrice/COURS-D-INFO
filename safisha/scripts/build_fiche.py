@@ -588,7 +588,7 @@ def construire():
         Paragraph(
             "LK TECH construit elle-même ses trois briques : application et back-office, kits solaires "
             "des points de tri, local de tri et bacs. Aucun prestataire critique.<br/>"
-            "À compléter : CV courts, RCCM / ID Nat. / NIF, marque INAPI, lettres d'intention.", S_PETIT),
+            "À compléter : RCCM / ID Nat. / NIF, marque INAPI, lettres d'intention.", S_PETIT),
     ]
 
     table_bas = Table([[gauche, droite]], colWidths=[92 * mm, 82 * mm])

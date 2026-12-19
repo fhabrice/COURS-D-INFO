@@ -11,8 +11,8 @@ Usage :
     (`sources/CV_Fabrice_source_Virunga_2026.pdf`), réorienté vers SAFISHA.
   • Esther BWIRA HANGI          → contenu réel, repris de son CV fourni
     (`sources/CV_Esther_source_2026.pdf`).
-  • Guillain CHETEBO et Bienfait BAHATI → aucun CV fourni : squelette à compléter,
-    les champs inconnus sont entre crochets.
+  • Guillain CHETEBO et Bienfait BAHATI → membres de l'équipe projet, mais leurs CV
+    ne sont pas joints à ce dossier (aucun CV fourni à ce stade).
 """
 
 from pathlib import Path
@@ -249,103 +249,8 @@ CVS = [
             "Mme Salima Uwzaye — Gérante, station KMJ, Goma · +243 977 298 865",
             "M. Kisimba Nduutse Jérémie — Comptable, CADECO Nord-Kivu · +243 991 613 191",
         ],
-    },
-    {
-        "fichier": "CV_Guillain_Chetebo",
-        "nom": "Guillain CHETEBO",
-        "poste": "Logisticien — LK TECH · équipe projet SAFISHA",
-        "contact": "[+243 …] · [adresse e-mail] · Goma, Nord-Kivu, RDC",
-        "profil": (
-            "Logisticien chargé de l'organisation des tournées de collecte, de la flotte et des points de "
-            "tri de SAFISHA à Goma, avec un objectif de service simple : collecte en moins de 48 heures "
-            "sur 18 quartiers."
-        ),
-        "experiences": [
-            {
-                "poste": "Logisticien",
-                "org": "LK TECH (Linksmartech) — Goma",
-                "periode": "[mois année] – aujourd'hui",
-                "puces": [
-                    "Conception des tournées de collecte sur 18 quartiers (objectif : délai inférieur à 48 h).",
-                    "Dimensionnement et gestion de la flotte : 3 tricycles, 1 camion, plan de maintenance.",
-                    "Organisation du local de tri, des bacs et des kits solaires des points de collecte.",
-                    "Gestion des stocks (EPI, bacs, consommables) et des approvisionnements locaux.",
-                    "Suivi terrain des collecteurs et remontée des incidents.",
-                ],
-            },
-            {
-                "poste": "[Poste précédent — logistique, transport ou approvisionnement]",
-                "org": "[Organisation] — [lieu]",
-                "periode": "[année] – [année]",
-                "puces": ["[Missions principales]", "[Réalisation chiffrée]", "[Outils utilisés]"],
-            },
-        ],
-        "contribution": [
-            "Garantit la promesse de service : collecte en moins de 48 heures sur les quartiers pilotes.",
-            "Optimise tournées et flotte pour tenir le coût par collecte.",
-            "Organise le tri et la traçabilité des tonnages (preuve de collecte, données pour la ville).",
-        ],
-        "formation": [
-            "[Diplôme — ex. licence en logistique, gestion des transports] — [Établissement], [année]"
-        ],
-        "competences": [
-            "Planification et optimisation de tournées",
-            "Gestion de flotte et maintenance",
-            "Gestion de stocks et approvisionnement",
-            "Sécurité au travail et port des EPI",
-            "Coordination d'équipes terrain",
-            "Suivi GPS et outils de reporting",
-        ],
-        "langues": "Français · Swahili · Anglais — [niveaux à préciser]",
-        "references": ["[Références professionnelles à ajouter : nom, fonction, téléphone]"],
-    },
-    {
-        "fichier": "CV_Bienfait_Bahati",
-        "nom": "Bienfait BAHATI",
-        "poste": "Marketeur — LK TECH · équipe projet SAFISHA",
-        "contact": "[+243 …] · [adresse e-mail] · Goma, Nord-Kivu, RDC",
-        "profil": (
-            "Marketeur chargé de l'adoption de SAFISHA auprès des ménages et des entreprises de Goma : "
-            "campagnes de quartier, réseaux sociaux, mécanique de fidélisation ÉCO-POINTS et partenariats "
-            "locaux."
-        ),
-        "experiences": [
-            {
-                "poste": "Marketeur",
-                "org": "LK TECH (Linksmartech) — Goma",
-                "periode": "[mois année] – aujourd'hui",
-                "puces": [
-                    "Lancement de SAFISHA : campagne de quartier, radio locale, réseau d'ambassadeurs.",
-                    "Mécanique ÉCO-POINTS : ×3 sur le plastique, bonus de volume, parrainage, challenges de quartier.",
-                    "Partenariats commerçants (boutiques, hôtels, écoles, santé) pour la sortie des points.",
-                    "Animation des réseaux sociaux et production de contenus (Facebook, WhatsApp, TikTok, Instagram).",
-                    "Suivi des indicateurs : abonnés actifs, rétention (objectif ≥ 85 %), coût d'acquisition.",
-                ],
-            },
-            {
-                "poste": "[Poste précédent — marketing, vente ou communication]",
-                "org": "[Organisation] — [lieu]",
-                "periode": "[année] – [année]",
-                "puces": ["[Missions principales]", "[Réalisation chiffrée]", "[Outils utilisés]"],
-            },
-        ],
-        "contribution": [
-            "Atteint l'objectif de 4 000 abonnés à M18 par les campagnes de quartier et le parrainage.",
-            "Fait vivre la mécanique ÉCO-POINTS et la rétention (objectif ≥ 85 %).",
-            "Construit les partenariats commerçants qui donnent sa valeur aux points.",
-        ],
-        "formation": ["[Diplôme — ex. licence en marketing, communication] — [Établissement], [année]"],
-        "competences": [
-            "Marketing digital et réseaux sociaux",
-            "Community management et création de contenus",
-            "Campagnes terrain et radio",
-            "Programmes de fidélité et gamification",
-            "Partenariats et négociation locale",
-            "Analyse de performance : conversion, rétention",
-        ],
-        "langues": "Français · Swahili · Anglais — [niveaux à préciser]",
-        "references": ["[Références professionnelles à ajouter : nom, fonction, téléphone]"],
-    },
+    }
+
 ]
 
 
