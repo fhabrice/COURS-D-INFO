@@ -9,6 +9,7 @@ Dépôt de ressources pédagogiques et d'outils.
 | [`app/`](app/README.md) | **STRUCTO** — application (web + **desktop Windows installable**) de dimensionnement béton armé & devis à partir d'un plan DXF, normes **Eurocode 2 ⇄ BAEL 91** (alternative simple à Robot Structural Analysis pour l'avant-projet). Exemple de livrable : [`app/exemples/rapport_salamaua.pdf`](app/exemples/rapport_salamaua.pdf). |
 | [`ecole/`](ecole/README.md) | **Klaso** — nom de travail d'un prototype local de gestion scolaire (élèves, paiements, reçus et résultats) + cahier des charges et plan d'affaires hypothétique. **Maquette uniquement : ne pas utiliser de vraies données d'élèves.** |
 | [`.github/workflows/desktop-windows.yml`](.github/workflows/desktop-windows.yml) | Build GitHub Actions : produit l'installateur `Structo-Setup-x.y.z.exe` (NSIS, x64) et le publie sur la page *Releases*. |
+| [`safisha/`](safisha/README.md) | **SAFISHA × FIKIRI** — dossier de soumission de la solution SAFISHA (collecte de déchets géolocalisée, LK TECH/Goma) à la plateforme d'innovation du PNUD-RDC : champs prêts à coller, pitch et fiche solution 2 pages (PDF). |
 | `journal_annuel/` | Générateur (`reportlab`) du journal annuel de classe 2026–2027 (enseignement primaire, RDC) + PDF produit. |
 
 ## Démarrage rapide — Structo

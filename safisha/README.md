@@ -1,0 +1,108 @@
+# SAFISHA × FIKIRI — soumettre la solution sur la plateforme
+
+Ce dossier sert à **faire cartographier et présenter SAFISHA** (collecte de déchets à la demande,
+LK TECH, Goma) sur la plateforme d'innovation **FIKIRI** portée par le laboratoire d'accélération
+du **PNUD-RDC**.
+
+| Fichier | Usage |
+| --- | --- |
+| [`SAFISHA_Dossier_Fikiri.md`](SAFISHA_Dossier_Fikiri.md) | Dossier complet : tous les champs du formulaire prêts à copier-coller, pitch 60 s, réponses au comité, e-mails types, check-list |
+| [`SAFISHA_Fiche_Solution.pdf`](SAFISHA_Fiche_Solution.pdf) | Fiche solution 2 pages, à joindre à la soumission |
+| `images/safisha_card.png` | Visuel paysage pour la carte « solution » (à remplacer par une photo de terrain si possible) |
+| [`scripts/build_fiche.py`](scripts/build_fiche.py) | Générateur de la fiche PDF (`python3 scripts/build_fiche.py`) |
+
+---
+
+## 1. Comprendre l'écosystème FIKIRI (trois entrées distinctes)
+
+| Entrée | Ce que c'est | Lien |
+| --- | --- | --- |
+| **fikiri.co** | Plateforme nationale de **cartographie des solutions innovantes** répondant aux ODD. On y dépose une solution ; elle est analysée (impact, faisabilité, pertinence) puis classifiée. Phase 1 *Cartographie* → 2 *Expérimentation* → 3 *Exploration*. | https://fikiri.co → « Proposer une solution » |
+| **Festival de l'Innovation FIKIRI (FIF)** | Événement annuel : marché des **solutions**, des **talents**, des **compétences**. Édition 2026 : **21–23 décembre 2026**, Maison de l'entrepreneuriat de l'ANADEC, Kinshasa. | https://festival.fikiri.co |
+| **FIKIRI Club RDC** | Réseau professionnel des jeunes (messagerie, opportunités, événements). | https://club.fikiri.org |
+
+Le projet est **initié par le laboratoire d'accélération du PNUD-RDC** et mis en œuvre avec le
+**Centre d'innovation de Lubumbashi (Cinolu)**, avec des ambassadeurs régionaux :
+**Ingenious City** (pôle Ouest, Kinshasa) et **Hub Un Jour Nouveau** (pôle Est, **Goma**) —
+c'est ce dernier qui compte pour SAFISHA.
+
+---
+
+## 2. Où déposer SAFISHA, concrètement
+
+### A. En priorité — fikiri.co (ouvert en continu)
+
+1. Ouvrir https://fikiri.co et cliquer sur **« Proposer une solution »**.
+2. Créer le compte (connexion par e-mail).
+3. Recopier les champs depuis `SAFISHA_Dossier_Fikiri.md` § 1, coller la présentation (§ 2)
+   et le défi (§ 3), téléverser le visuel, joindre `SAFISHA_Fiche_Solution.pdf`.
+4. Noter la date d'envoi et le contact ; relancer poliment après 3 semaines si pas d'accusé.
+
+C'est la voie la plus durable : la cartographie alimente la base utilisée par les décideurs,
+les incubateurs et les bailleurs, et conditionne l'entrée dans les phases *Expérimentation*
+puis *Exploration*.
+
+### B. Si un appel à solutions est ouvert — festival.fikiri.co
+
+- Page d'inscription innovateur : https://festival.fikiri.co/rejoindre/innovateur
+  (un seul compte par e-mail, connexion **sans mot de passe** par code).
+- Pour l'édition 2026, la **clôture des candidatures « solutions innovantes » était fixée au
+  15 novembre 2026** et la génération du **badge participant au 30 novembre 2026** : à vérifier
+  sur le site avant de saisir, et à considérer comme la cible pour l'édition suivante.
+- Le FIF reste un lieu de **rencontres B2B, investisseurs et recruteurs** : si un déplacement
+  à Kinshasa n'est pas possible, demander explicitement une **mise en relation à distance**
+  (le dossier § 12 fournit le message type).
+
+### C. En parallèle — le pôle Est (Goma)
+
+Contacter **Hub Un Jour Nouveau** (ambassadeur régional FIKIRI pour l'Est) et **Cinolu**.
+Un pilote à Goma intéresse directement le pôle Est : c'est le meilleur point d'entrée local.
+
+### D. Autres portes utiles (même écosystème)
+
+- **Volontariat en ligne VNU / PNUD** : des appels paraissent régulièrement (campagne FIF,
+  vulgarisation du Code du Numérique, contribution à l'écosystème numérique FIKIRI pour des
+  profils développeurs). Dépôt via https://app.unv.org — vérifier la date de clôture de chaque avis.
+- **Stages PNUD « Digital, IA & Innovation Hub »** : appels annuels, dates variables.
+
+---
+
+## 3. Calendrier réaliste
+
+| Quand | Action |
+| --- | --- |
+| Cette semaine | Déposer la fiche sur fikiri.co + envoyer le message au pôle Est (Goma) |
+| Semaine suivante | Compléter : sources des chiffres, équipe, statut juridique, lettres d'intention |
+| Janvier | Relance + demande de rendez-vous ; viser un pilote 3 quartiers / 6 mois |
+| T2 | Candidater à l'appel à solutions du FIF suivant avec le pilote documenté |
+| Continu | Boucler le seed 150 000 USD / 18 mois (FIKIRI = crédibilité, pas financement direct) |
+
+**Point clé :** FIKIRI **ne finance pas** directement un projet — il **cartographie, expérimente
+et connecte**. La demande à formuler est donc : *un pilote accompagné + des mises en relation*,
+le financement venant des bailleurs et investisseurs présentés par l'écosystème.
+
+---
+
+## 4. Règles de sécurité
+
+- **Jamais de frais** : ni le PNUD, ni les VNU, ni FIKIRI ne facturent une candidature, un
+  dossier, une formation ou un entretien. Une demande de paiement = arnaque.
+- **Domaines officiels uniquement** : `fikiri.co`, `festival.fikiri.co`, `club.fikiri.org`,
+  `undp.org`, `app.unv.org`.
+- **Pas de pièces d'identité ni de coordonnées bancaires** dans un premier message.
+
+---
+
+## 5. Régénérer la fiche PDF
+
+```bash
+cd safisha
+python3 -m pip install reportlab     # une seule fois
+python3 scripts/build_fiche.py       # → SAFISHA_Fiche_Solution.pdf
+```
+
+Le script lit les chiffres directement dans son dictionnaire `DONNEES` : toute mise à jour du
+pitch (montants, cibles, contacts) se fait à un seul endroit.
+
+> **Rappel** : les chiffres proviennent du pitch SAFISHA de novembre 2026 et sont, dans le
+> document d'origine, « à confirmer en due diligence ». La fiche PDF le mentionne en pied de page.
