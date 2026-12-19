@@ -55,6 +55,13 @@ def _polices():
             pdfmetrics.registerFont(TTFont("DejaVuMono", str(d / "DejaVuSansMono.ttf")))
             MONO = "DejaVuMono"
         POLICE, POLICE_G = "DejaVu", "DejaVu-Bold"
+        # indispensable pour que <b>, <i> restent distincts dans le corps du texte ;
+        # les variantes obliques ne sont utilisées que si les fichiers existent
+        italique, gras_italique = "DejaVu", "DejaVu-Bold"
+        if (d / "DejaVuSans-Oblique.ttf").exists() and (d / "DejaVuSans-BoldOblique.ttf").exists():
+            italique, gras_italique = "DejaVu-Oblique", "DejaVu-BoldOblique"
+        pdfmetrics.registerFontFamily("DejaVu", normal="DejaVu", bold="DejaVu-Bold",
+                                      italic=italique, boldItalic=gras_italique)
 
 
 _polices()
@@ -297,7 +304,7 @@ def rendre_markdown(entree, sortie, titre=None, sous_titre=None):
             while i < len(lignes) and lignes[i].startswith(">"):
                 bloc.append(lignes[i].lstrip("> ").rstrip())
                 i += 1
-            texte = _inline(" ".join(b.strip() for b in bloc if b.strip()))
+            texte = _html_paragraphe(bloc)
             table = Table([[Paragraph(texte, S_CITE)]], colWidths=[largeur_utile])
             table.setStyle(TableStyle([
                 ("LINEBEFORE", (0, 0), (0, 0), 2, ACCENT),

@@ -11,7 +11,12 @@ Produit, dans safisha/envoi/ :
   • 05_Fiche_identification_LINKSMARTECH.pdf
   • 06_Note_sources_et_hypotheses.pdf
   • 07_Piece_RCCM_LINKSMARTECH.jpg
-  • 08_Mail_a_envoyer.txt
+  • 08_Piece_carte_electeur.pdf   (optionnel : piece d'identite)
+  • 09_Dossier_complet_SAFISHA_FIKIRI.pdf
+  • 10_Lettres_intention_4_modeles.pdf
+  • 11_Mail_a_envoyer_copier_coller.txt  +  11_Mail_et_checklist.pdf
+  • 12_Plan_budgetaire_SAFISHA.xlsx  +  12_Plan_budgetaire_SAFISHA.pdf
+  • 13_Demarches_administratives.pdf
   • 00_LIRE_AVANT_ENVOI.txt
   • SAFISHA_FIKIRI_dossier_a_envoyer.zip   (l'ensemble, prêt à joindre / partager)
 
@@ -47,7 +52,7 @@ from reportlab.platypus import (
 from pypdf import PdfReader, PdfWriter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from md2pdf import rendre_markdown  # noqa: E402
+from md2pdf import _polices as _polices_md2pdf, rendre_markdown  # noqa: E402
 
 RACINE = Path(__file__).resolve().parent.parent
 ENVOI = RACINE / "envoi"
@@ -72,6 +77,9 @@ def _polices():
 
 
 _polices()
+# réenregistre la famille de polices de md2pdf : nos propres TTFont ont écrasé
+# le rattachement « DejaVu → DejaVu-Bold », sans quoi le <b> du texte courant sort en normal
+_polices_md2pdf()
 
 
 def st(nom, taille, couleur=ENCRE, gras=False, interligne=1.35, apres=0, espac=0):
@@ -215,8 +223,11 @@ def page_sommaire(story, largeur_utile, debuts):
     for item in [
         "Pitch deck SAFISHA (13 pages, novembre 2026) — fichier 02",
         "CV du porteur et de la financière — fichiers 03 et 04 (également inclus dans ce PDF)",
-        "Plan budgétaire SAFISHA (xlsx) — <b>à joindre par l'équipe</b>",
+        "Plan budgétaire SAFISHA (xlsx + synthèse PDF) — fichiers 12",
         "Déclaration d'immatriculation RCCM (scan) — fichier 07",
+        "Carte d'électeur de l'exploitant — fichier 08, à ne joindre que sur demande (donnée personnelle)",
+        "Démarches en cours (extrait RCCM, marque INAPI) — fichier 13",
+        "Dossier complet au format PDF, tous les champs du formulaire — fichier 09",
     ]:
         story.append(Paragraph(f"•&nbsp;&nbsp;{item}", S_CORPS))
     story.append(Spacer(1, 8 * mm))
@@ -466,10 +477,13 @@ CONTENU
       questions du comite, les e-mails types.
   10  Les 4 modeles de lettres d'intention (PDF).
   11  Mail d'envoi + check-list, version PDF (le .txt reste fourni pour le copier-coller).
-  12  Plan budgetaire SAFISHA (xlsx) - A AJOUTER PAR L'EQUIPE (fichier non fourni).
+  12  Plan budgetaire SAFISHA : classeur Excel (36 mois, formules) + synthese PDF.
+  13  Demarches administratives : lettre de demande d'extrait RCCM au greffe, dossier
+      de marque INAPI (4 classes), carte d'identite nationale.
 
 A FAIRE AVANT D'ENVOYER
-  [ ] Ajouter 12_Plan_budgetaire_SAFISHA.xlsx
+  [ ] Demander l'extrait RCCM au greffe (lettre prete dans la piece 13)
+  [ ] Deposer la marque SAFISHA a l'INAPI (checklist dans la piece 13)
   [ ] Verifier que le poids total reste sous 10 Mo (sinon compresser le pitch)
   [ ] Completer le mail : nom du destinataire, date, formule d'appel
   [ ] Deposer la fiche sur https://fikiri.co (bouton "Proposer une solution")
@@ -488,6 +502,7 @@ DONNEE PERSONNELLE - CARTE D'ELECTEUR (piece 08)
 A DEMANDER AU GREFFE (piece manquante pour une due diligence)
   - Extrait du registre de commerce (la declaration fournie n'est pas un extrait)
   - ID Nationale de l'exploitant
+  La lettre de demande est prete dans la piece 13 (copier-coller sur papier libre).
 
 REGLE DE COHERENCE
   Toujours : "Etablissement LINKSMARTECH" - jamais "SARL", "Directeur General" ou "CEO".
@@ -580,6 +595,13 @@ def main():
         sous_titre="À copier-coller dans votre messagerie, puis vérifier les points de la check-list",
     )
     tmp_mail.unlink()
+
+    rendre_markdown(
+        RACINE / "soumission" / "demarches_administratives.md",
+        ENVOI / "13_Demarches_administratives.pdf",
+        titre="SAFISHA — démarches administratives",
+        sous_titre="Extrait RCCM au greffe · marque SAFISHA à l'INAPI · pièce d'identité de l'exploitant",
+    )
 
     rendre_markdown(
         ENVOI / "00_LIRE_AVANT_ENVOI.txt",

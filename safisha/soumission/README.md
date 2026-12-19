@@ -11,6 +11,8 @@ Tout ce qui part, dans l'ordre, avec le bon nom de fichier. Objectif : que le do
 | --- | --- | --- | --- |
 | 0 | **Dossier complet assemblé (9 pages)** | `safisha/envoi/01_Dossier_de_soumission_SAFISHA.pdf` | ✅ prêt |
 | 0b | **Archive prête à envoyer** | `safisha/envoi/SAFISHA_FIKIRI_dossier_a_envoyer.zip` | ✅ prête |
+| 0d | **Plan budgétaire** (classeur 36 mois + synthèse) | `safisha/envoi/12_Plan_budgetaire_SAFISHA.xlsx` | ✅ prêt |
+| 0e | **Démarches administratives** (lettre au greffe, INAPI) | `safisha/envoi/13_Demarches_administratives.pdf` | ✅ mode d'emploi |
 | 0c | **Carte d'électeur de l'exploitant** (pièce d'identité, donnée personnelle) | `pieces/Carte_electeur_Fabrice_Nzarubara.pdf` | ⚠️ pièce d'identité, non versionnée (`.gitignore`) : à ne joindre que sur demande |
 | 1 | Fiche solution (3 pages) | `safisha/SAFISHA_Fiche_Solution.pdf` | ✅ prête |
 | 2 | Dossier de soumission (contenu du formulaire) | `safisha/SAFISHA_Dossier_Fikiri.md` | ✅ prêt |

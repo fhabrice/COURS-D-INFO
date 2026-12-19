@@ -17,10 +17,13 @@ CONTENU
       questions du comite, les e-mails types.
   10  Les 4 modeles de lettres d'intention (PDF).
   11  Mail d'envoi + check-list, version PDF (le .txt reste fourni pour le copier-coller).
-  12  Plan budgetaire SAFISHA (xlsx) - A AJOUTER PAR L'EQUIPE (fichier non fourni).
+  12  Plan budgetaire SAFISHA : classeur Excel (36 mois, formules) + synthese PDF.
+  13  Demarches administratives : lettre de demande d'extrait RCCM au greffe, dossier
+      de marque INAPI (4 classes), carte d'identite nationale.
 
 A FAIRE AVANT D'ENVOYER
-  [ ] Ajouter 12_Plan_budgetaire_SAFISHA.xlsx
+  [ ] Demander l'extrait RCCM au greffe (lettre prete dans la piece 13)
+  [ ] Deposer la marque SAFISHA a l'INAPI (checklist dans la piece 13)
   [ ] Verifier que le poids total reste sous 10 Mo (sinon compresser le pitch)
   [ ] Completer le mail : nom du destinataire, date, formule d'appel
   [ ] Deposer la fiche sur https://fikiri.co (bouton "Proposer une solution")
@@ -39,6 +42,7 @@ DONNEE PERSONNELLE - CARTE D'ELECTEUR (piece 08)
 A DEMANDER AU GREFFE (piece manquante pour une due diligence)
   - Extrait du registre de commerce (la declaration fournie n'est pas un extrait)
   - ID Nationale de l'exploitant
+  La lettre de demande est prete dans la piece 13 (copier-coller sur papier libre).
 
 REGLE DE COHERENCE
   Toujours : "Etablissement LINKSMARTECH" - jamais "SARL", "Directeur General" ou "CEO".
