@@ -12,6 +12,7 @@ du **PNUD-RDC**.
 | `images/chantier_rn2.jpg` | Photo de terrain — chantier de modernisation et asphaltage de la RN2 (116 km) |
 | `images/safisha_card.png` | Illustration de secours, au format paysage (carte + tricycle), sans photo réelle |
 | [`scripts/build_fiche.py`](scripts/build_fiche.py) | Générateur de la fiche PDF (`python3 scripts/build_fiche.py`) |
+| [`envoi/`](envoi/00_LIRE_AVANT_ENVOI.txt) | **Dossier prêt à envoyer** : `01_Dossier_de_soumission_SAFISHA.pdf` (9 pages : couverture, sommaire, fiche, identification, sources, CV), pitch, CV, fiche d'identification, note sources, scan RCCM, texte du mail, et `SAFISHA_FIKIRI_dossier_a_envoyer.zip` |
 | [`soumission/`](soumission/README.md) | **Paquet de soumission** : ordre des pièces, mail d'envoi (3 versions), fiche d'identification de l'établissement (RCCM, NIF + scan), 4 modèles de lettres d'intention, note sur les sources des chiffres |
 | [`cv/`](cv/README.md) | **CV joints au dossier** : Fabrice Nzarubara Habimana (directeur technique & exploitant de l'établissement LINKSMARTECH) et Esther Bwira Hangi (financière) — 1 page chacun, PDF + Markdown, établis à partir de leurs CV réels |
 
@@ -108,6 +109,17 @@ python3 scripts/build_fiche.py       # → SAFISHA_Fiche_Solution.pdf
 Le script lit tout dans son dictionnaire `DONNEES` (chiffres, photos et légendes, équipe, contacts) :
 une mise à jour du pitch se fait à un seul endroit. La fiche fait 3 pages — la constante
 `TOTAL_PAGES` en tête de script doit être ajustée si la structure change.
+
+### Assembler le dossier final à envoyer
+
+```bash
+cd safisha
+python3 scripts/build_dossier_envoi.py    # → envoi/ (PDF fusionné + pièces + zip)
+```
+
+Le script assemble la couverture, le sommaire paginé, la fiche, la fiche d'identification, la note
+sur les sources et les deux CV en **un seul PDF de 9 pages**, copie le pitch et les pièces séparées,
+écrit le mail prêt à copier-coller, puis compresse le tout dans `envoi/SAFISHA_FIKIRI_dossier_a_envoyer.zip`.
 
 > **Rappel** : les chiffres proviennent du pitch SAFISHA de novembre 2026 et sont, dans le
 > document d'origine, « à confirmer en due diligence ». La fiche PDF le mentionne en pied de page.

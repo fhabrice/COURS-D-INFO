@@ -9,6 +9,8 @@ Tout ce qui part, dans l'ordre, avec le bon nom de fichier. Objectif : que le do
 
 | # | Pièce | Fichier | Statut |
 | --- | --- | --- | --- |
+| 0 | **Dossier complet assemblé (9 pages)** | `safisha/envoi/01_Dossier_de_soumission_SAFISHA.pdf` | ✅ prêt |
+| 0b | **Archive prête à envoyer** | `safisha/envoi/SAFISHA_FIKIRI_dossier_a_envoyer.zip` | ✅ prête |
 | 1 | Fiche solution (3 pages) | `safisha/SAFISHA_Fiche_Solution.pdf` | ✅ prête |
 | 2 | Dossier de soumission (contenu du formulaire) | `safisha/SAFISHA_Dossier_Fikiri.md` | ✅ prêt |
 | 3 | CV — porteur | `safisha/cv/CV_Fabrice_Nzarubara_Habimana.pdf` | ✅ prêt |
