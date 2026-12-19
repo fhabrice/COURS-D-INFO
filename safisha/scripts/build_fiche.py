@@ -145,7 +145,7 @@ DONNEES = {
         ("Fabrice Nzarubara Habimana", "Directeur Général — porteur de la solution"),
         ("Esther Hangi", "Financière — budget & trésorerie"),
         ("Guillain Chetebo", "Logisticien — tournées & équipements"),
-        ("Bienfait", "Marketeur — adoption & ÉCO-POINTS"),
+        ("Bienfait Bahati", "Marketeur — adoption & ÉCO-POINTS"),
         ("LK TECH", "Construction · informatique · énergie solaire"),
     ],
     "seed": ("150 000 USD", "18 mois de déploiement"),

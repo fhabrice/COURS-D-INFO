@@ -216,9 +216,9 @@ Une fiche cartographiée sur fikiri.co et une présentation au FIF donnent au pr
 | **Fabrice Nzarubara Habimana** | Directeur Général, LK TECH — porteur de la solution | Vision, partenariats, exécution du pilote, relation bailleurs |
 | **Esther Hangi** | Financière | Budget, trésorerie, coût par collecte, reporting aux bailleurs |
 | **Guillain Chetebo** | Logisticien | Tournées, tricycles et camion, équipements, points de collecte, centre de tri |
-| **Bienfait** | Marketeur | Adoption des ménages, mécanique ÉCO-POINTS, communication et partenaires |
+| **Bienfait Bahati** | Marketeur | Adoption des ménages, mécanique ÉCO-POINTS, communication et partenaires |
 
-> Quatre fonctions couvertes — direction, finances, logistique, marché — c'est exactement le quatuor qu'un comité cherche avant de financer un pilote. ⚠ *Nom de famille de Bienfait à compléter.*
+> Quatre fonctions couvertes — direction, finances, logistique, marché — c'est exactement le quatuor qu'un comité cherche avant de financer un pilote. 
 
 LK TECH (Links Martech), Goma — Avenue du Lac — est un opérateur multi-métiers :
 
@@ -239,7 +239,7 @@ Cette intégration verticale réduit le risque d'exécution : pas de prestataire
 
 Ces deux références répondent à l'objection classique des comités (« avez-vous déjà exécuté ? ») : elles ne prouvent pas la collecte de déchets, mais elles prouvent la **capacité opérationnelle** — engins, équipes, sécurité, reporting — qui est le vrai facteur de risque d'un pilote.
 
-> À compléter avant envoi : nom de famille de Bienfait, un CV court par membre, statut juridique de LK TECH (RCCM, ID Nat., NIF), références chiffrées des chantiers (maître d'ouvrage, montant, durée), lettres d'intention des partenaires pilotes. Les comités FIKIRI/PNUD évaluent systématiquement la capacité de l'équipe.
+> À compléter avant envoi : un CV par membre est fourni dans [`cv/`](cv/README.md) — compléter les champs entre crochets, puis statut juridique de LK TECH (RCCM, ID Nat., NIF), références chiffrées des chantiers (maître d'ouvrage, montant, durée), lettres d'intention des partenaires pilotes. Les comités FIKIRI/PNUD évaluent systématiquement la capacité de l'équipe.
 
 ---
 

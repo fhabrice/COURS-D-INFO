@@ -12,6 +12,7 @@ du **PNUD-RDC**.
 | `images/chantier_rn2.jpg` | Photo de terrain — chantier de modernisation et asphaltage de la RN2 (116 km) |
 | `images/safisha_card.png` | Illustration de secours, au format paysage (carte + tricycle), sans photo réelle |
 | [`scripts/build_fiche.py`](scripts/build_fiche.py) | Générateur de la fiche PDF (`python3 scripts/build_fiche.py`) |
+| [`cv/`](cv/README.md) | **CV de l'équipe** (Fabrice Nzarubara Habimana, Esther Hangi, Guillain Chetebo, Bienfait Bahati) — 1 page chacun, PDF + Markdown, champs à compléter signalés |
 
 ---
 
