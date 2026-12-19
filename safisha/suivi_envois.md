@@ -2,22 +2,41 @@
 
 Une ligne par envoi, avec la preuve et la suite à donner. Ce fichier sert à savoir quand relancer, et à ne pas envoyer deux fois le même dossier.
 
-## 2026-12-19 — soumission à FIKIRI
+## 2026-12-19, 11 h 27 — échec : `contact@fikiri.co` n'existe pas
 
 | Élément | Détail |
 |---|---|
-| Destinataire | `contact@fikiri.co` |
+| Destinataire | `contact@fikiri.co` — **adresse inexistante** |
+| Objet | « Soumission de solution — SAFISHA (collecte de déchets géolocalisée, Goma) — Établissement LINKSMARTECH » |
+| Rebond | `Mail Delivery Subsystem`, 11 h 27 (même minute) |
+| Message serveur | `550 5.1.1 <contact@fikiri.co>: Recipient address rejected: undeliverable address: host de-fra-smtpin13.hostinger.io said: 550 5.1.1 <contact@fikiri.co> User doesn't exist` |
+
+**Leçon.** L'adresse `contact@fikiri.co` est affichée sur `fikiri.org` (site de l'écosystème), mais la boîte n'existe pas chez l'hébergeur du domaine. La plateforme `fikiri.co` ne publie aucune adresse de contact : elle ne fonctionne que par formulaire. **Ne plus utiliser cette adresse.**
+
+## 2026-12-19, 11 h 35 — renvoi : `registry.cd@undp.org`
+
+| Élément | Détail |
+|---|---|
+| Destinataire | `registry.cd@undp.org` — adresse officielle du bureau pays du PNUD en RDC (page « Contactez-nous » de `undp.org/fr/drcongo`) |
 | Copie | `fabricenzarubara@gmail.com` (archive personnelle) |
 | Reply-To | `fabricenzarubara@gmail.com` |
-| Objet | « Soumission de solution — SAFISHA (collecte de déchets géolocalisée, Goma) — Établissement LINKSMARTECH » |
+| Objet | « FIKIRI — soumission de solution : SAFISHA (collecte de déchets géolocalisée, Goma) — Établissement LINKSMARTECH » |
 | Pièce jointe | `SAFISHA_FIKIRI_dossier_a_envoyer.zip` (4,3 Mo) — **sans** la carte d'électeur |
-| Message-ID | `<CADmNawwLf=0hV_sgPmLE75ds4VLCbHvjcS3C7m_HtsqqxBwGCA@mail.gmail.com>` |
-| Statut | envoyé, aucune réponse au 19 décembre 2026 |
+| Statut | accepté par le serveur à l'envoi, **aucun rebond à ce stade** |
 
-**Origine de l'adresse.** `contact@fikiri.co` est l'adresse publiée par le site de l'écosystème FIKIRI (`fikiri.org`, rubrique « Contactez-nous », téléphone +243 976 306 828). Elle n'a pas pu être recoupée sur la plateforme `fikiri.co`, qui ne publie pas d'adresse et renvoie vers son formulaire. Si le mail revient en erreur, la seule voie officielle reste le dépôt de la fiche sur `fikiri.co` avec un compte.
+Le message explique l'échec de `contact@fikiri.co` et demande la transmission à l'équipe FIKIRI et au pôle Est (Hub Un Jour Nouveau, Goma). Le PNUD-RDC est l'initiateur de FIKIRI : c'est le canal institutionnel le plus sûr à défaut d'adresse dédiée.
 
-**Ce qui reste à faire côté plateforme.** La soumission officielle se fait sur `https://fikiri.co` (bouton « Proposer une solution »), avec un compte créé par code envoyé par e-mail : c'est une action à faire depuis le navigateur de Fabrice, l'agent ne peut pas créer le compte ni valider le code.
+## 2026-12-19 — autres voies ouvertes (à faire par Fabrice)
 
-**Relance.** Si aucune réponse au **9 janvier 2027** (trois semaines), renvoyer un message court en rappelant l'objet et le Message-ID ci-dessus, sans joindre à nouveau l'archive.
+| Voie | Comment | Statut |
+|---|---|---|
+| Plateforme `fikiri.co` | Bouton « Proposer une solution » → création de compte → code reçu par e-mail | **voie officielle**, à faire depuis un navigateur |
+| Hub Un Jour Nouveau (pôle Est, Goma) | 148, Avenue La Frontière, Q. Katindo, Goma · +243 994 313 819 · +243 997 119 820 | téléphone / passage sur place |
+| Cinolu (opérateur de FIKIRI) | `cinolu.org` — la plateforme ne publie pas d'adresse e-mail ; passer par le formulaire du site | à vérifier |
+| Festival de l'innovation FIKIRI (FIF) | 21–23 décembre 2026, ANADEC Kinshasa — inscription via `festival.fikiri.co/rejoindre` | occasion de rencontre directe |
 
-**Autres contacts déjà sollicités** (hors FIKIRI) : ISF Belgique (`jjcarpantier@isfbelgique.org`), échanges des 11 décembre 2026 sur une demande d'appui projet.
+## Rappels
+
+- La relance auprès du PNUD : si aucune réponse au **9 janvier 2027**, répondre dans le même fil en rappelant la soumission du 19 décembre.
+- Ne jamais joindre la carte d'électeur à un premier message : elle reste dans `envoi/08_Piece_carte_electeur.pdf`, hors dépôt Git.
+- Autres contacts déjà sollicités (hors FIKIRI) : ISF Belgique (`jjcarpantier@isfbelgique.org`), échanges des 11 décembre 2026.
