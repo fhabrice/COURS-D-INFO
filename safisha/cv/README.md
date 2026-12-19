@@ -5,7 +5,7 @@ Deux CV d'une page, au même format, à joindre au dossier de soumission FIKIRI
 
 | Membre | Fonction | Base du CV | Fichiers |
 | --- | --- | --- | --- |
-| Fabrice Nzarubara Habimana | Directeur Général — porteur de la solution | CV réel fourni (`sources/CV_Fabrice_source_Virunga_2026.pdf`), réorienté SAFISHA | [`PDF`](CV_Fabrice_Nzarubara_Habimana.pdf) · [`.md`](CV_Fabrice_Nzarubara_Habimana.md) |
+| Fabrice Nzarubara Habimana | Directeur Technique — porteur de la solution | CV réel fourni (`sources/CV_Fabrice_source_Virunga_2026.pdf`), réorienté SAFISHA | [`PDF`](CV_Fabrice_Nzarubara_Habimana.pdf) · [`.md`](CV_Fabrice_Nzarubara_Habimana.md) |
 | Esther Bwira Hangi | Financière | CV réel fourni (`sources/CV_Esther_source_2026.pdf`) | [`PDF`](CV_Esther_Hangi.pdf) · [`.md`](CV_Esther_Hangi.md) |
 
 **Guillain Chetebo (logisticien) et Bienfait Bahati (marketeur) font partie de l'équipe projet

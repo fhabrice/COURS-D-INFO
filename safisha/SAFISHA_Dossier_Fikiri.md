@@ -2,7 +2,7 @@
 
 > **Objet :** faire cartographier SAFISHA sur **fikiri.co** (plateforme nationale d'innovation / ODD du PNUD-RDC) et la présenter au **Festival de l'Innovation FIKIRI (FIF)**.
 > **Porteur :** LK TECH (Links Martech) — Goma, Nord-Kivu · Département Énergie Renouvelable & Assainissement.
-> **Porteur de la solution :** Fabrice Nzarubara Habimana, **Directeur Général** de LK TECH.
+> **Porteur de la solution :** Fabrice Nzarubara Habimana, **Directeur Technique** de LK TECH.
 > **Source :** `SAFISHA_Pitch.pdf` (novembre 2026, 13 pages) + `SAFISHA_Plan_Budgetaire.xlsx`.
 > **Règle de rédaction :** tous les chiffres viennent du pitch ; ceux marqués **⚠ à sourcer** doivent être vérifiés/justifiés avant l'envoi (le comité FIKIRI et les bailleurs demandent des sources).
 
@@ -52,7 +52,7 @@ Pré-amorçage — concept validé sur le terrain, MVP à financer (développeme
 
 ### Porteur / organisation
 ```
-Fabrice Nzarubara Habimana — Directeur Général, LK TECH
+Fabrice Nzarubara Habimana — Directeur Technique, LK TECH
 LK TECH (Links Martech) — Avenue du Lac, Goma, Nord-Kivu, RDC
 www.linksmartec.com · contact@linksmartec.com · +243 976 459 970
 Trois métiers intégrés : construction · informatique · énergie renouvelable
@@ -207,13 +207,13 @@ Une fiche cartographiée sur fikiri.co et une présentation au FIF donnent au pr
 
 ## 8. Équipe et capacités de mise en œuvre
 
-**Fabrice Nzarubara Habimana, Directeur Général de LK TECH,** porte la solution. Son profil combine **génie civil / travaux** et **développement d'outils numériques** : c'est exactement l'intersection dont SAFISHA a besoin (une app de collecte adossée à un métier d'infrastructures et de logistique).
+**Fabrice Nzarubara Habimana, Directeur Technique de LK TECH,** porte la solution. Son profil combine **génie civil / travaux** et **développement d'outils numériques** : c'est exactement l'intersection dont SAFISHA a besoin (une app de collecte adossée à un métier d'infrastructures et de logistique).
 
 **Équipe projet**
 
 | Membre | Fonction | Périmètre sur SAFISHA |
 |---|---|---|
-| **Fabrice Nzarubara Habimana** | Directeur Général, LK TECH — porteur de la solution · Master en hydraulique et environnement, licence en informatique et génie civil, 8 ans d'expérience IT | Vision, partenariats, exécution du pilote, relation bailleurs |
+| **Fabrice Nzarubara Habimana** | Directeur Technique, LK TECH — porteur de la solution · Master en hydraulique et environnement, licence en informatique et génie civil, 8 ans d'expérience IT | Vision, partenariats, exécution du pilote, relation bailleurs |
 | **Esther Bwira Hangi** | Financière · licence en comptabilité (ISC), caisse et stage professionnel à la CADECO | Budget, trésorerie, coût par collecte, reporting aux bailleurs |
 | **Guillain Chetebo** | Logisticien | Tournées, tricycles et camion, équipements, points de collecte, centre de tri |
 | **Bienfait Bahati** | Marketeur | Adoption des ménages, mécanique ÉCO-POINTS, communication et partenaires |
@@ -311,7 +311,7 @@ Le trio application + tournées + tri est indépendant de la ville : Bukavu en p
 > Vous trouverez ci-joint la fiche solution (2 pages) et le pitch deck. Nous restons disponibles pour un échange à votre convenance.
 >
 > Bien cordialement,
-> **Fabrice Nzarubara Habimana, Directeur Général** — LK TECH, Avenue du Lac, Goma, Nord-Kivu, RDC
+> **Fabrice Nzarubara Habimana, Directeur Technique** — LK TECH, Avenue du Lac, Goma, Nord-Kivu, RDC
 > +243 976 459 970 · contact@linksmartec.com · www.linksmartec.com
 
 **Message court (WhatsApp / LinkedIn, ≤ 500 caractères)**

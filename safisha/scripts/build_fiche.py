@@ -40,7 +40,7 @@ DONNEES = {
     "accroche": "La collecte de déchets à la demande, un clic géolocalisé.",
     "porteur": "LK TECH (Links Martech) — Département Énergie Renouvelable & Assainissement",
     "porteur_nom": "Fabrice Nzarubara Habimana",
-    "porteur_role": "Directeur Général, LK TECH",
+    "porteur_role": "Directeur Technique, LK TECH",
     "lieu": "Goma, Nord-Kivu, République démocratique du Congo · 18 quartiers",
     "site": "www.linksmartec.com",
     "email": "contact@linksmartec.com",
@@ -143,7 +143,7 @@ DONNEES = {
         "Une équipe qualifiée : master en hydraulique et licence en informatique/génie civil (8 ans d'expérience IT, dont 3 en contexte humanitaire), licence en comptabilité (CADECO, OGEFREM).",
     ],
     "equipe": [
-        ("Fabrice Nzarubara Habimana", "Directeur Général — porteur de la solution"),
+        ("Fabrice Nzarubara Habimana", "Directeur Technique — porteur de la solution"),
         ("Esther Hangi", "Financière — budget & trésorerie"),
         ("Guillain Chetebo", "Logisticien — tournées & équipements"),
         ("Bienfait Bahati", "Marketeur — adoption & ÉCO-POINTS"),

@@ -90,23 +90,23 @@ CVS = [
     {
         "fichier": "CV_Fabrice_Nzarubara_Habimana",
         "nom": "Fabrice NZARUBARA HABIMANA",
-        "poste": "Directeur Général — LK TECH · porteur de la solution SAFISHA",
+        "poste": "Directeur Technique — LK TECH · porteur de la solution SAFISHA",
         "contact": (
             "Goma, Nord-Kivu, RDC · +243 976 459 970 · fabricenzarubara@gmail.com · www.linkstechhub.com"
         ),
         "profil": (
             "Ingénieur support IT et développeur full stack — 8 ans d'expérience en systèmes, réseaux et "
-            "développement, dont trois ans en contexte humanitaire au Kenya. Directeur général de LK TECH à "
+            "développement, dont trois ans en contexte humanitaire au Kenya. Directeur technique de LK TECH à "
             "Goma, formateur full stack. Master en hydraulique et environnement ; licence en informatique et "
             "génie civil."
         ),
         "experiences": [
             {
-                "poste": "Directeur Général",
+                "poste": "Directeur Technique",
                 "org": "LK TECH (Linksmartech) — Goma, RDC",
                 "periode": "depuis 2024",
                 "puces": [
-                    "Direction d'une entreprise à trois départements : construction, informatique, énergie renouvelable.",
+                    "Direction technique des trois départements de l'entreprise : construction, informatique, énergie renouvelable.",
                     "Direction technique de bout en bout : applications, bases de données, serveurs Linux, cloud, sécurité.",
                     "Supervision des déploiements, revues de code et résolution d'incidents.",
                     "Pilotage de chantiers de travaux publics, dont la modernisation et l'asphaltage de la RN2 (116 km).",
