@@ -40,7 +40,7 @@ DONNEES = {
     "accroche": "La collecte de déchets à la demande, un clic géolocalisé.",
     "porteur": "LK TECH (Links Martech) — Département Énergie Renouvelable & Assainissement",
     "porteur_nom": "Fabrice Nzarubara Habimana",
-    "porteur_role": "Directeur Technique, LK TECH",
+    "porteur_role": "Directeur Technique & promoteur, LK TECH",
     "lieu": "Goma, Nord-Kivu, République démocratique du Congo · 18 quartiers",
     "site": "www.linksmartec.com",
     "email": "contact@linksmartec.com",
@@ -143,7 +143,7 @@ DONNEES = {
         "Une équipe qualifiée : master en hydraulique et licence en informatique/génie civil (8 ans d'expérience IT, dont 3 en contexte humanitaire), licence en comptabilité (CADECO, OGEFREM).",
     ],
     "equipe": [
-        ("Fabrice Nzarubara Habimana", "Directeur Technique — porteur de la solution"),
+        ("Fabrice Nzarubara Habimana", "Directeur Technique & promoteur — porteur de la solution"),
         ("Esther Hangi", "Financière — budget & trésorerie"),
         ("Guillain Chetebo", "Logisticien — tournées & équipements"),
         ("Bienfait Bahati", "Marketeur — adoption & ÉCO-POINTS"),
@@ -586,9 +586,10 @@ def construire():
         tableau_simple(lignes_equipe, [34 * mm, 40 * mm], entete_sable=False),
         Spacer(1, 3 * mm),
         Paragraph(
-            "LK TECH construit elle-même ses trois briques : application et back-office, kits solaires "
-            "des points de tri, local de tri et bacs. Aucun prestataire critique.<br/>"
-            "À compléter : RCCM / ID Nat. / NIF, marque INAPI, lettres d'intention.", S_PETIT),
+            "<b>LK TECH est une entreprise individuelle créée par Fabrice Nzarubara Habimana</b> "
+            "(promoteur et directeur technique) : informatique, énergie solaire et construction sont "
+            "réalisées en interne. À compléter : RCCM / ID Nat. / NIF, marque INAPI, lettres d'intention.",
+            S_PETIT),
     ]
 
     table_bas = Table([[gauche, droite]], colWidths=[92 * mm, 82 * mm])

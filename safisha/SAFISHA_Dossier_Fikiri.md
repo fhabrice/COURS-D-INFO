@@ -2,7 +2,7 @@
 
 > **Objet :** faire cartographier SAFISHA sur **fikiri.co** (plateforme nationale d'innovation / ODD du PNUD-RDC) et la présenter au **Festival de l'Innovation FIKIRI (FIF)**.
 > **Porteur :** LK TECH (Links Martech) — Goma, Nord-Kivu · Département Énergie Renouvelable & Assainissement.
-> **Porteur de la solution :** Fabrice Nzarubara Habimana, **Directeur Technique** de LK TECH.
+> **Porteur de la solution :** Fabrice Nzarubara Habimana, **Directeur Technique et promoteur** de LK TECH (entreprise individuelle).
 > **Source :** `SAFISHA_Pitch.pdf` (novembre 2026, 13 pages) + `SAFISHA_Plan_Budgetaire.xlsx`.
 > **Règle de rédaction :** tous les chiffres viennent du pitch ; ceux marqués **⚠ à sourcer** doivent être vérifiés/justifiés avant l'envoi (le comité FIKIRI et les bailleurs demandent des sources).
 
@@ -52,7 +52,7 @@ Pré-amorçage — concept validé sur le terrain, MVP à financer (développeme
 
 ### Porteur / organisation
 ```
-Fabrice Nzarubara Habimana — Directeur Technique, LK TECH
+Fabrice Nzarubara Habimana — Directeur Technique & promoteur, LK TECH (entreprise individuelle)
 LK TECH (Links Martech) — Avenue du Lac, Goma, Nord-Kivu, RDC
 www.linksmartec.com · contact@linksmartec.com · +243 976 459 970
 Trois métiers intégrés : construction · informatique · énergie renouvelable
@@ -207,13 +207,13 @@ Une fiche cartographiée sur fikiri.co et une présentation au FIF donnent au pr
 
 ## 8. Équipe et capacités de mise en œuvre
 
-**Fabrice Nzarubara Habimana, Directeur Technique de LK TECH,** porte la solution. Son profil combine **génie civil / travaux** et **développement d'outils numériques** : c'est exactement l'intersection dont SAFISHA a besoin (une app de collecte adossée à un métier d'infrastructures et de logistique).
+**Fabrice Nzarubara Habimana, Directeur Technique et promoteur de LK TECH (entreprise individuelle),** porte la solution. Son profil combine **génie civil / travaux** et **développement d'outils numériques** : c'est exactement l'intersection dont SAFISHA a besoin (une app de collecte adossée à un métier d'infrastructures et de logistique).
 
 **Équipe projet**
 
 | Membre | Fonction | Périmètre sur SAFISHA |
 |---|---|---|
-| **Fabrice Nzarubara Habimana** | Directeur Technique, LK TECH — porteur de la solution · Master en hydraulique et environnement, licence en informatique et génie civil, 8 ans d'expérience IT | Vision, partenariats, exécution du pilote, relation bailleurs |
+| **Fabrice Nzarubara Habimana** | Directeur Technique & promoteur, LK TECH — porteur de la solution · Master en hydraulique et environnement, licence en informatique et génie civil, 8 ans d'expérience IT | Vision, partenariats, exécution du pilote, relation bailleurs |
 | **Esther Bwira Hangi** | Financière · licence en comptabilité (ISC), caisse et stage professionnel à la CADECO | Budget, trésorerie, coût par collecte, reporting aux bailleurs |
 | **Guillain Chetebo** | Logisticien | Tournées, tricycles et camion, équipements, points de collecte, centre de tri |
 | **Bienfait Bahati** | Marketeur | Adoption des ménages, mécanique ÉCO-POINTS, communication et partenaires |
@@ -231,6 +231,20 @@ LK TECH (Links Martech), Goma — Avenue du Lac — est un opérateur multi-mét
 | **Construction** | Local de tri, bacs et infrastructures réalisés en interne |
 
 Cette intégration verticale réduit le risque d'exécution : pas de prestataire critique pour l'app, l'énergie ou le génie civil. **40 à 60 emplois directs à 18 mois**, avec priorité aux jeunes du quartier pour SAFISHA Services.
+
+**Forme juridique : entreprise individuelle**
+
+LK TECH est une **entreprise individuelle** créée par Fabrice Nzarubara Habimana. Conséquences à assumer clairement dans le dossier :
+
+| Point | Ce que cela implique |
+|---|---|
+| Titre du porteur | Il n'existe ni « gérant » ni « directeur général » dans une entreprise individuelle : la bonne formulation est **« Directeur Technique & promoteur »** (ou « chef d'entreprise »). |
+| Personnalité morale | L'entreprise **n'a pas de patrimoine distinct** de celui de son promoteur : la responsabilité est illimitée. |
+| Gouvernance | Pas d'assemblée ni de conseil : la décision est celle du promoteur. Les trois autres fonctions (finances, logistique, marché) sont des **collaborateurs**, à formaliser par contrat ou lettre de mission. |
+| Financement | Une entreprise individuelle **ne peut pas céder d'actions**. Un investisseur en *equity* exigera une **SARL** (ou une SA) — c'est un point à trancher **avant** la levée de 150 000 USD. |
+| Marchés publics et bailleurs | L'entreprise individuelle peut contracter, à condition d'avoir **RCCM, ID Nat., NIF et un compte bancaire au nom de l'entreprise**. |
+
+**Recommandation** : déposer la fiche FIKIRI au nom de l'entreprise individuelle (c'est le titulaire réel, inutile de créer une structure pour candidater), et décider en parallèle si SAFISHA sera portée demain par une **SARL** — la création est rapide au guichet unique et c'est le passage obligé pour accueillir un investisseur ou partager le capital avec l'équipe.
 
 **Références terrain (pièces à joindre)**
 
@@ -311,7 +325,7 @@ Le trio application + tournées + tri est indépendant de la ville : Bukavu en p
 > Vous trouverez ci-joint la fiche solution (2 pages) et le pitch deck. Nous restons disponibles pour un échange à votre convenance.
 >
 > Bien cordialement,
-> **Fabrice Nzarubara Habimana, Directeur Technique** — LK TECH, Avenue du Lac, Goma, Nord-Kivu, RDC
+> **Fabrice Nzarubara Habimana, Directeur Technique & promoteur** — LK TECH (entreprise individuelle), Avenue du Lac, Goma, Nord-Kivu, RDC
 > +243 976 459 970 · contact@linksmartec.com · www.linksmartec.com
 
 **Message court (WhatsApp / LinkedIn, ≤ 500 caractères)**
@@ -330,7 +344,8 @@ Le trio application + tournées + tri est indépendant de la ville : Bukavu en p
 - [ ] **Budget** `SAFISHA_Plan_Budgetaire.xlsx` — vérifier que les chiffres correspondent au deck (recettes 75 k / 255 k / 610 k).
 - [ ] **Sources** ajoutées pour : 500 t/jour, > 15 % plastique, 3 kg/ménage/jour, 20 % assainissement, 780 000 habitants.
 - [ ] **Équipe** : noms, rôles, CV courts ou LinkedIn.
-- [ ] **Statut juridique** : RCCM, ID Nat., NIF de LK TECH ; dépôt de marque INAPI (à faire ou déjà fait ?).
+- [ ] **Statut juridique** : RCCM, ID Nat., NIF de LK TECH (entreprise individuelle) ; dépôt de marque INAPI (à faire ou déjà fait ?).
+- [ ] **Structure demain** : trancher entreprise individuelle vs SARL pour porter SAFISHA et accueillir un investisseur (voir § 8).
 - [ ] **Lettres d'intention** éventuelles : mairie de Goma, hôtels/écoles pilotes, acheteur de recyclables, opérateur mobile money.
 - [ ] **Cohérence des chiffres** : le pitch indique 5 850 abonnés moyens en An 3 et 610 k USD de CA — vérifier le calcul (abonnements + B2B + recyclables).
 - [ ] **Contact unique** désigné pour répondre aux sollicitations (e-mail + WhatsApp).
