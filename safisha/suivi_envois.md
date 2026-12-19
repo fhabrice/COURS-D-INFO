@@ -26,6 +26,20 @@ Une ligne par envoi, avec la preuve et la suite à donner. Ce fichier sert à sa
 
 Le message explique l'échec de `contact@fikiri.co` et demande la transmission à l'équipe FIKIRI et au pôle Est (Hub Un Jour Nouveau, Goma). Le PNUD-RDC est l'initiateur de FIKIRI : c'est le canal institutionnel le plus sûr à défaut d'adresse dédiée.
 
+## 2026-12-19, 12 h 36 — correctif : le mail court, une seule pièce
+
+Le premier envoi au PNUD (11 h 35) partait avec l'archive complète de 4,3 Mo et treize fichiers : trop lourd, trop énumératif, ça ressemble à un dossier fabriqué. Renvoi dans le même fil, avec la règle « un mail, une pièce, quatre pages » (voir `soumission/mail_court.md`).
+
+| Élément | Détail |
+|---|---|
+| Destinataire | `registry.cd@undp.org`, **en réponse dans le fil** du 19 décembre |
+| Copie | `fabricenzarubara@gmail.com` |
+| Pièce jointe | `SAFISHA_Fiche_et_CV_2026-12.pdf` — 4 pages, 630 Ko (fiche 3 p. + CV Fabrice) |
+| Message-ID | à relever dans le dossier « Envoyés » |
+| Statut | envoyé, aucun rebond |
+
+Le message dit simplement qu'il reprend le précédent « en plus court », raconte le service en trois phrases, nomme l'entreprise, et demande un échange dans la semaine. Le plan budgétaire, les pièces et les lettres d'intention ne partent que sur demande.
+
 ## 2026-12-19 — autres voies ouvertes (à faire par Fabrice)
 
 | Voie | Comment | Statut |
