@@ -1,16 +1,16 @@
 # Fabrice NZARUBARA HABIMANA
 
-**Directeur Technique & promoteur — LK TECH · porteur de la solution SAFISHA**
+**Directeur Technique & exploitant — LK TECH · porteur de la solution SAFISHA**
 
 Goma, Nord-Kivu, RDC · +243 976 459 970 · fabricenzarubara@gmail.com · www.linkstechhub.com
 
 ## Profil
 
-Ingénieur support IT et développeur full stack — 8 ans d'expérience en systèmes, réseaux et développement, dont trois ans en contexte humanitaire au Kenya. Promoteur et directeur technique de LK TECH à Goma, formateur full stack. Master en hydraulique et environnement ; licence en informatique et génie civil.
+Ingénieur support IT et développeur full stack — 8 ans d'expérience en systèmes, réseaux et développement, dont trois ans en contexte humanitaire au Kenya. Exploitant et directeur technique de LK TECH à Goma, formateur full stack. Master en hydraulique et environnement ; licence en informatique et génie civil.
 
 ## Expérience
 
-### Directeur Technique & promoteur
+### Directeur Technique & exploitant
 *LK TECH (Linksmartech) — Goma, RDC* — depuis 2024
 
 - Direction technique des trois départements de l'entreprise : construction, informatique, énergie renouvelable.
