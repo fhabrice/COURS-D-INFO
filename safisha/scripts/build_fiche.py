@@ -142,10 +142,11 @@ DONNEES = {
         "S'ancrer à Goma : recrutement local, relations communautaires, autorisations.",
     ],
     "equipe": [
-        ("Fabrice Nzarubara Habimana", "Directeur Général, LK TECH — porteur de la solution"),
-        ("LK TECH — informatique", "Application, back-office, cybersécurité"),
-        ("LK TECH — énergie", "Kits solaires des points de collecte et du tri"),
-        ("LK TECH — construction", "Local de tri, bacs, infrastructures"),
+        ("Fabrice Nzarubara Habimana", "Directeur Général — porteur de la solution"),
+        ("Esther Hangi", "Financière — budget & trésorerie"),
+        ("Guillain Chetebo", "Logisticien — tournées & équipements"),
+        ("Bienfait", "Marketeur — adoption & ÉCO-POINTS"),
+        ("LK TECH", "Construction · informatique · énergie solaire"),
     ],
     "seed": ("150 000 USD", "18 mois de déploiement"),
     "allocation": [
@@ -363,7 +364,7 @@ def tableau_simple(lignes, largeurs, entete_sable=True, aligne_droite=False):
 
 
 
-def bloc_photos(largeur_utile, hauteur_max=78 * mm):
+def bloc_photos(largeur_utile, hauteur_max=68 * mm):
     """Deux photos de terrain côte à côte, légendées."""
     from reportlab.platypus import Image
 
@@ -575,28 +576,21 @@ def construire():
     e.append(Spacer(1, 6 * mm))
 
     gauche = [Paragraph("CE QUE CES RÉFÉRENCES DÉMONTRENT", S_H2)] + puces(DONNEES["capacite"])
-    gauche += [
-        Spacer(1, 3 * mm),
-        Paragraph(
-            "Le projet s'appuie sur une entreprise qui construit elle-même ses outils : application, "
-            "back-office et cybersécurité ; kits solaires des points de collecte et du tri ; local de tri, "
-            "bacs et infrastructures. Aucun prestataire critique sur les trois briques du modèle.", S_PETIT),
-    ]
 
     lignes_equipe = []
     for nom, role in DONNEES["equipe"]:
         lignes_equipe.append([Paragraph(f"<b>{nom}</b>", S_PUCE), Paragraph(role, S_PUCE)])
     droite = [
         Paragraph("ÉQUIPE ET GOUVERNANCE", S_H2),
-        tableau_simple(lignes_equipe, [34 * mm, 36 * mm], entete_sable=False),
+        tableau_simple(lignes_equipe, [34 * mm, 40 * mm], entete_sable=False),
         Spacer(1, 3 * mm),
         Paragraph(
-            "À compléter avant envoi : CV courts, statut juridique de LK TECH (RCCM, ID Nat., NIF), "
-            "dépôt de marque INAPI, lettres d'intention des partenaires pilotes. Les comités FIKIRI et "
-            "les bailleurs évaluent systématiquement la capacité de l'équipe.", S_PETIT),
+            "LK TECH construit elle-même ses trois briques : application et back-office, kits solaires "
+            "des points de tri, local de tri et bacs. Aucun prestataire critique.<br/>"
+            "À compléter : CV courts, RCCM / ID Nat. / NIF, marque INAPI, lettres d'intention.", S_PETIT),
     ]
 
-    table_bas = Table([[gauche, droite]], colWidths=[100 * mm, 74 * mm])
+    table_bas = Table([[gauche, droite]], colWidths=[92 * mm, 82 * mm])
     table_bas.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (0, 0), 0),
@@ -607,7 +601,7 @@ def construire():
         ("LINEBEFORE", (1, 0), (1, 0), 0.6, TRAIT),
     ]))
     e.append(table_bas)
-    e.append(Spacer(1, 5 * mm))
+    e.append(Spacer(1, 4 * mm))
 
     lignes = [[Paragraph("<b>Risque</b>", S_PETIT), Paragraph("<b>Réponse prévue</b>", S_PETIT)]]
     for risque, reponse in DONNEES["risques"]:
