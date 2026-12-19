@@ -2,7 +2,7 @@
 
 > **Objet :** faire cartographier SAFISHA sur **fikiri.co** (plateforme nationale d'innovation / ODD du PNUD-RDC) et la présenter au **Festival de l'Innovation FIKIRI (FIF)**.
 > **Porteur :** LK TECH (Links Martech) — Goma, Nord-Kivu · Département Énergie Renouvelable & Assainissement.
-> **Porteur de la solution :** Fabrice Nzarubara Habimana.
+> **Porteur de la solution :** Fabrice Nzarubara Habimana, **Directeur Général** de LK TECH.
 > **Source :** `SAFISHA_Pitch.pdf` (novembre 2026, 13 pages) + `SAFISHA_Plan_Budgetaire.xlsx`.
 > **Règle de rédaction :** tous les chiffres viennent du pitch ; ceux marqués **⚠ à sourcer** doivent être vérifiés/justifiés avant l'envoi (le comité FIKIRI et les bailleurs demandent des sources).
 
@@ -52,7 +52,7 @@ Pré-amorçage — concept validé sur le terrain, MVP à financer (développeme
 
 ### Porteur / organisation
 ```
-Fabrice Nzarubara Habimana — porteur de la solution
+Fabrice Nzarubara Habimana — Directeur Général, LK TECH
 LK TECH (Links Martech) — Avenue du Lac, Goma, Nord-Kivu, RDC
 www.linksmartec.com · contact@linksmartec.com · +243 976 459 970
 Trois métiers intégrés : construction · informatique · énergie renouvelable
@@ -207,7 +207,7 @@ Une fiche cartographiée sur fikiri.co et une présentation au FIF donnent au pr
 
 ## 8. Équipe et capacités de mise en œuvre
 
-**Fabrice Nzarubara Habimana** porte la solution. Son profil combine **génie civil / travaux** et **développement d'outils numériques** : c'est exactement l'intersection dont SAFISHA a besoin (une app de collecte adossée à un métier d'infrastructures et de logistique).
+**Fabrice Nzarubara Habimana, Directeur Général de LK TECH,** porte la solution. Son profil combine **génie civil / travaux** et **développement d'outils numériques** : c'est exactement l'intersection dont SAFISHA a besoin (une app de collecte adossée à un métier d'infrastructures et de logistique).
 
 LK TECH (Links Martech), Goma — Avenue du Lac — est un opérateur multi-métiers :
 
@@ -228,7 +228,7 @@ Cette intégration verticale réduit le risque d'exécution : pas de prestataire
 
 Ces deux références répondent à l'objection classique des comités (« avez-vous déjà exécuté ? ») : elles ne prouvent pas la collecte de déchets, mais elles prouvent la **capacité opérationnelle** — engins, équipes, sécurité, reporting — qui est le vrai facteur de risque d'un pilote.
 
-> À compléter avant envoi : fonction exacte de Fabrice (fondateur, gérant, chef de projet ?), autres membres de l'équipe (responsable technique, responsable opérations), statut juridique de LK TECH (RCCM, ID Nat., NIF), références chiffrées des chantiers (maître d'ouvrage, montant, durée), lettres d'intention des partenaires pilotes. Les comités FIKIRI/PNUD évaluent systématiquement la capacité de l'équipe.
+> À compléter avant envoi : autres membres de l'équipe (responsable technique, responsable opérations), statut juridique de LK TECH (RCCM, ID Nat., NIF), références chiffrées des chantiers (maître d'ouvrage, montant, durée), lettres d'intention des partenaires pilotes. Les comités FIKIRI/PNUD évaluent systématiquement la capacité de l'équipe.
 
 ---
 
@@ -298,7 +298,7 @@ Le trio application + tournées + tri est indépendant de la ville : Bukavu en p
 > Vous trouverez ci-joint la fiche solution (2 pages) et le pitch deck. Nous restons disponibles pour un échange à votre convenance.
 >
 > Bien cordialement,
-> **[Nom, fonction]** — LK TECH, Avenue du Lac, Goma, Nord-Kivu, RDC
+> **Fabrice Nzarubara Habimana, Directeur Général** — LK TECH, Avenue du Lac, Goma, Nord-Kivu, RDC
 > +243 976 459 970 · contact@linksmartec.com · www.linksmartec.com
 
 **Message court (WhatsApp / LinkedIn, ≤ 500 caractères)**

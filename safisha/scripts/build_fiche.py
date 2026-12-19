@@ -40,7 +40,7 @@ DONNEES = {
     "accroche": "La collecte de déchets à la demande, un clic géolocalisé.",
     "porteur": "LK TECH (Links Martech) — Département Énergie Renouvelable & Assainissement",
     "porteur_nom": "Fabrice Nzarubara Habimana",
-    "porteur_role": "Porteur de la solution",
+    "porteur_role": "Directeur Général, LK TECH",
     "lieu": "Goma, Nord-Kivu, République démocratique du Congo · 18 quartiers",
     "site": "www.linksmartec.com",
     "email": "contact@linksmartec.com",
@@ -142,7 +142,7 @@ DONNEES = {
         "S'ancrer à Goma : recrutement local, relations communautaires, autorisations.",
     ],
     "equipe": [
-        ("Fabrice Nzarubara Habimana", "Porteur de la solution"),
+        ("Fabrice Nzarubara Habimana", "Directeur Général, LK TECH — porteur de la solution"),
         ("LK TECH — informatique", "Application, back-office, cybersécurité"),
         ("LK TECH — énergie", "Kits solaires des points de collecte et du tri"),
         ("LK TECH — construction", "Local de tri, bacs, infrastructures"),
