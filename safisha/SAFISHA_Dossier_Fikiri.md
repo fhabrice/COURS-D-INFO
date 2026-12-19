@@ -4,7 +4,7 @@
 > **Porteur :** LK TECH (Links Martech) — Goma, Nord-Kivu · Département Énergie Renouvelable & Assainissement.
 > **Porteur de la solution :** Fabrice Nzarubara Habimana, **Directeur Technique et exploitant** de l'établissement LK TECH (entreprise individuelle).
 > **Source :** `SAFISHA_Pitch.pdf` (novembre 2026, 13 pages) + `SAFISHA_Plan_Budgetaire.xlsx`.
-> **Règle de rédaction :** tous les chiffres viennent du pitch ; ceux marqués **⚠ à sourcer** doivent être vérifiés/justifiés avant l'envoi (le comité FIKIRI et les bailleurs demandent des sources).
+> **Règle de rédaction :** tous les chiffres viennent du pitch ; ceux marqués **⚠ à sourcer** doivent être vérifiés/justifiés avant l'envoi (le comité FIKIRI et les bailleurs demandent des sources) — voir [`soumission/sources_et_hypotheses.md`](soumission/sources_et_hypotheses.md).
 
 ---
 
@@ -341,6 +341,8 @@ Le trio application + tournées + tri est indépendant de la ville : Bukavu en p
 
 ## 13. Check-list avant envoi
 
+> Le paquet complet, l'ordre des pièces et les messages d'envoi sont dans [`soumission/`](soumission/README.md).
+
 - [ ] **Compte créé** sur `fikiri.co` (bouton « Proposer une solution ») et, si l'appel est encore ouvert, sur `festival.fikiri.co/rejoindre/innovateur`.
 - [x] **Photos de terrain** fournies (`images/terrain_volontaires.jpg`, `images/chantier_rn2.jpg`) — relire les légendes.
 - [ ] **Fiche 3 pages** (`SAFISHA_Fiche_Solution.pdf`) prête à joindre (accroche + solution / impact + économie / références terrain).
@@ -354,6 +356,9 @@ Le trio application + tournées + tri est indépendant de la ville : Bukavu en p
 - [ ] **Lettres d'intention** éventuelles : mairie de Goma, hôtels/écoles pilotes, acheteur de recyclables, opérateur mobile money.
 - [ ] **Cohérence des chiffres** : le pitch indique 5 850 abonnés moyens en An 3 et 610 k USD de CA — vérifier le calcul (abonnements + B2B + recyclables).
 - [ ] **Contact unique** désigné pour répondre aux sollicitations (e-mail + WhatsApp).
+- [ ] **Fiche d'identification** de l'établissement remplie : [`soumission/fiche_identification_etablissement.md`](soumission/fiche_identification_etablissement.md).
+- [ ] **Au moins une lettre d'intention** signée : [`soumission/lettres_intention/`](soumission/lettres_intention/README.md).
+- [ ] **Mail d'envoi** prêt : [`soumission/mail_soumission.md`](soumission/mail_soumission.md).
 - [ ] **Aucun frais** : FIKIRI/PNUD ne facturent jamais une candidature (voir §14).
 
 ---
