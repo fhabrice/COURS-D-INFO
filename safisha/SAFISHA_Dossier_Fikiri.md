@@ -1,8 +1,9 @@
 # SAFISHA — Dossier de soumission à la plateforme FIKIRI
 
 > **Objet :** faire cartographier SAFISHA sur **fikiri.co** (plateforme nationale d'innovation / ODD du PNUD-RDC) et la présenter au **Festival de l'Innovation FIKIRI (FIF)**.
-> **Porteur :** LK TECH (Links Martech) — Goma, Nord-Kivu · Département Énergie Renouvelable & Assainissement.
-> **Porteur de la solution :** Fabrice Nzarubara Habimana, **Directeur Technique et exploitant** de l'établissement LK TECH (entreprise individuelle).
+> **Porteur :** établissement **LINKSMARTECH** (nom d'usage : LK TECH) — Goma, Nord-Kivu · énergie renouvelable & assainissement.
+> **Porteur de la solution :** Fabrice Nzarubara Habimana, **Directeur Technique et exploitant** de l'établissement **LINKSMARTECH** (entreprise individuelle).
+> **Identification légale :** RCCM **CD/GOM/RCCM/24-A-02698** du 15/10/2024 · NIF **E2588955Y** · 010, Av. de la Conférence, Q. Kyeshero, Goma · www.linksmartec.com
 > **Source :** `SAFISHA_Pitch.pdf` (novembre 2026, 13 pages) + `SAFISHA_Plan_Budgetaire.xlsx`.
 > **Règle de rédaction :** tous les chiffres viennent du pitch ; ceux marqués **⚠ à sourcer** doivent être vérifiés/justifiés avant l'envoi (le comité FIKIRI et les bailleurs demandent des sources) — voir [`soumission/sources_et_hypotheses.md`](soumission/sources_et_hypotheses.md).
 
@@ -208,13 +209,13 @@ Une fiche cartographiée sur fikiri.co et une présentation au FIF donnent au pr
 
 ## 8. Équipe et capacités de mise en œuvre
 
-**Fabrice Nzarubara Habimana, Directeur Technique et exploitant de l'établissement LK TECH (entreprise individuelle),** porte la solution. Son profil combine **génie civil / travaux** et **développement d'outils numériques** : c'est exactement l'intersection dont SAFISHA a besoin (une app de collecte adossée à un métier d'infrastructures et de logistique).
+**Fabrice Nzarubara Habimana, Directeur Technique et exploitant de l'établissement LINKSMARTECH (entreprise individuelle, RCCM CD/GOM/RCCM/24-A-02698),** porte la solution. Son profil combine **génie civil / travaux** et **développement d'outils numériques** : c'est exactement l'intersection dont SAFISHA a besoin (une app de collecte adossée à un métier d'infrastructures et de logistique).
 
 **Équipe projet**
 
 | Membre | Fonction | Périmètre sur SAFISHA |
 |---|---|---|
-| **Fabrice Nzarubara Habimana** | Directeur Technique & exploitant, LK TECH — porteur de la solution · Master en hydraulique et environnement, licence en informatique et génie civil, 8 ans d'expérience IT | Vision, partenariats, exécution du pilote, relation bailleurs |
+| **Fabrice Nzarubara Habimana** | Directeur Technique & exploitant, LINKSMARTECH — porteur de la solution · Master en hydraulique et environnement, licence en informatique et génie civil, 8 ans d'expérience IT | Vision, partenariats, exécution du pilote, relation bailleurs |
 | **Esther Bwira Hangi** | Financière · licence en comptabilité (ISC), caisse et stage professionnel à la CADECO | Budget, trésorerie, coût par collecte, reporting aux bailleurs |
 | **Guillain Chetebo** | Logisticien | Tournées, tricycles et camion, équipements, points de collecte, centre de tri |
 | **Bienfait Bahati** | Marketeur | Adoption des ménages, mécanique ÉCO-POINTS, communication et partenaires |
@@ -240,16 +241,18 @@ LK TECH n'est pas une société : c'est un **établissement** exploité par une 
 
 | Point | Ce que cela implique |
 |---|---|
-| Dénomination | « **Établissement LK TECH** » (enseigne), pas « LK TECH SARL ». À écrire ainsi sur la fiche, les factures et les conventions. |
+| Dénomination | Nom commercial déclaré au RCCM : **LINKSMARTECH**. À écrire « **Établissement LINKSMARTECH (LK TECH)** » sur la fiche, les factures et les conventions — jamais « SARL ». |
+| Immatriculation | **RCCM CD/GOM/RCCM/24-A-02698** depuis le **15/10/2024** (greffe CD-GOM-01-2024-A-002698) · **NIF E2588955Y**. |
+| Objet déclaré | **Assainissement** et **travaux hydrauliques** y figurent explicitement, ainsi que technologie et innovation, finance numérique et formation : la collecte de déchets entre dans l'objet social. |
 | Titre du porteur | Ni gérant (SARL) ni directeur général (SA) : le terme exact est **exploitant**. Formulation retenue : **« Directeur Technique & exploitant »**. |
 | Personnalité morale | L'établissement **n'a pas de patrimoine distinct** de celui de l'exploitant : responsabilité **illimitée**. |
-| Signature | Les conventions se signent « Établissement LK TECH, représenté par son exploitant, Fabrice Nzarubara Habimana ». |
+| Signature | « Établissement LINKSMARTECH, RCCM CD/GOM/RCCM/24-A-02698, NIF E2588955Y, représenté par son exploitant, Fabrice Nzarubara Habimana ». |
 | Gouvernance | Pas d'assemblée ni de conseil : la décision est celle de l'exploitant. Esther, Guillain et Bienfait sont des **collaborateurs**, à formaliser par contrat ou lettre de mission. |
 | Financement | Un établissement **ne peut pas céder d'actions ni entrer au capital**. Un investisseur en *equity* exigera une **SARL** : c'est la limite à connaître avant toute levée. |
 | Continuité | L'activité peut être **transmise** par cession de fonds de commerce (ou apport en nature) vers une SARL, sans repartir de zéro : c'est la voie propre si la levée se concrétise. |
 | Bailleurs et marchés | L'établissement peut contracter, à condition d'avoir **RCCM, ID Nat., NIF et un compte bancaire au nom de l'établissement**. |
 
-**Recommandation** : déposer la fiche FIKIRI au nom de l'**établissement LK TECH** — c'est le titulaire réel, et une entreprise individuelle est parfaitement recevable par le PNUD pour un pilote et des marchés. La question de la SARL ne se pose qu'au moment où un investisseur veut entrer au capital (ou si un bailleur l'exige explicitement).
+**Recommandation** : déposer la fiche FIKIRI au nom de l'**établissement LINKSMARTECH** — c'est le titulaire réel (RCCM et NIF actifs), et une entreprise individuelle est parfaitement recevable par le PNUD pour un pilote et des marchés. La question de la SARL ne se pose qu'au moment où un investisseur veut entrer au capital (ou si un bailleur l'exige explicitement).
 
 **Références terrain (pièces à joindre)**
 
@@ -330,7 +333,7 @@ Le trio application + tournées + tri est indépendant de la ville : Bukavu en p
 > Vous trouverez ci-joint la fiche solution (2 pages) et le pitch deck. Nous restons disponibles pour un échange à votre convenance.
 >
 > Bien cordialement,
-> **Fabrice Nzarubara Habimana, Directeur Technique & exploitant** — Établissement LK TECH (entreprise individuelle), Avenue du Lac, Goma, Nord-Kivu, RDC
+> **Fabrice Nzarubara Habimana, Directeur Technique & exploitant** — Établissement LINKSMARTECH (RCCM CD/GOM/RCCM/24-A-02698 · NIF E2588955Y), Avenue du Lac, Goma, Nord-Kivu, RDC
 > +243 976 459 970 · contact@linksmartec.com · www.linksmartec.com
 
 **Message court (WhatsApp / LinkedIn, ≤ 500 caractères)**
@@ -351,7 +354,9 @@ Le trio application + tournées + tri est indépendant de la ville : Bukavu en p
 - [ ] **Budget** `SAFISHA_Plan_Budgetaire.xlsx` — vérifier que les chiffres correspondent au deck (recettes 75 k / 255 k / 610 k).
 - [ ] **Sources** ajoutées pour : 500 t/jour, > 15 % plastique, 3 kg/ménage/jour, 20 % assainissement, 780 000 habitants.
 - [ ] **Équipe** : noms, rôles, CV courts ou LinkedIn.
-- [ ] **Statut juridique** : RCCM, ID Nat. et NIF de l'**établissement LK TECH** ; dépôt de marque INAPI (à faire ou déjà fait ?).
+- [x] **Statut juridique** : RCCM CD/GOM/RCCM/24-A-02698 (15/10/2024) et NIF E2588955Y fournis.
+- [ ] **Extrait du RCCM** à demander au greffe (la déclaration fournie n'est pas un extrait) + **ID Nationale** de l'exploitant.
+- [ ] **Dépôt de marque INAPI** pour « SAFISHA » (prévu au poste juridique du seed).
 - [ ] **Structure demain** : établissement vs SARL — à trancher uniquement si un investisseur veut entrer au capital (voir § 8).
 - [ ] **Lettres d'intention** éventuelles : mairie de Goma, hôtels/écoles pilotes, acheteur de recyclables, opérateur mobile money.
 - [ ] **Cohérence des chiffres** : le pitch indique 5 850 abonnés moyens en An 3 et 610 k USD de CA — vérifier le calcul (abonnements + B2B + recyclables).

@@ -11,7 +11,7 @@ Licenciée en comptabilité (Institut supérieur de commerce), passée par la ca
 ## Expérience
 
 ### Financière
-*LK TECH (Linksmartech) — Goma, RDC* — [mois année] – aujourd'hui
+*LINKSMARTECH (LK TECH) — Goma, RDC* — [mois année] – aujourd'hui
 
 - Construction du plan budgétaire à 3 ans de SAFISHA : recettes 75 k → 255 k → 610 k USD.
 - Suivi de trésorerie : déficit maximal de 3 000 USD en M2, couvert par le financement seed.

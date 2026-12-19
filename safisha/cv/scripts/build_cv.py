@@ -90,20 +90,21 @@ CVS = [
     {
         "fichier": "CV_Fabrice_Nzarubara_Habimana",
         "nom": "Fabrice NZARUBARA HABIMANA",
-        "poste": "Directeur Technique & exploitant — LK TECH · porteur de la solution SAFISHA",
+        "poste": "Directeur Technique & exploitant — LINKSMARTECH (LK TECH) · porteur de la solution SAFISHA",
         "contact": (
-            "Goma, Nord-Kivu, RDC · +243 976 459 970 · fabricenzarubara@gmail.com · www.linkstechhub.com"
+            "010, Av. de la Conférence, Q. Kyeshero, Goma · +243 976 459 970 · "
+            "fabricenzarubara@gmail.com · www.linkstechhub.com"
         ),
         "profil": (
             "Ingénieur support IT et développeur full stack — 8 ans d'expérience en systèmes, réseaux et "
-            "développement, dont trois ans en contexte humanitaire au Kenya. Exploitant et directeur technique de LK TECH à "
+            "développement, dont trois ans en contexte humanitaire au Kenya. Exploitant et directeur technique de LINKSMARTECH à "
             "Goma, formateur full stack. Master en hydraulique et environnement ; licence en informatique et "
             "génie civil."
         ),
         "experiences": [
             {
                 "poste": "Directeur Technique & exploitant",
-                "org": "LK TECH (Linksmartech) — Goma, RDC",
+                "org": "LINKSMARTECH (LK TECH) — Goma, RDC",
                 "periode": "depuis 2024",
                 "puces": [
                     "Direction technique des trois départements de l'entreprise : construction, informatique, énergie renouvelable.",
@@ -190,7 +191,7 @@ CVS = [
         "experiences": [
             {
                 "poste": "Financière",
-                "org": "LK TECH (Linksmartech) — Goma, RDC",
+                "org": "LINKSMARTECH (LK TECH) — Goma, RDC",
                 "periode": "[mois année] – aujourd'hui",
                 "puces": [
                     "Construction du plan budgétaire à 3 ans de SAFISHA : recettes 75 k → 255 k → 610 k USD.",
@@ -269,7 +270,7 @@ def pied(canvas, doc):
         16 * mm, 8.5 * mm,
         "CV préparé pour la candidature SAFISHA — plateforme FIKIRI (PNUD-RDC).",
     )
-    canvas.drawRightString(largeur - 16 * mm, 8.5 * mm, "LK TECH — Goma, Nord-Kivu, RDC")
+    canvas.drawRightString(largeur - 16 * mm, 8.5 * mm, "LINKSMARTECH — Goma, Nord-Kivu, RDC")
     canvas.restoreState()
 
 

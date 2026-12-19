@@ -38,10 +38,10 @@ DONNEES = {
     "nom": "SAFISHA",
     "signification": "« Nettoyez ! » en swahili",
     "accroche": "La collecte de déchets à la demande, un clic géolocalisé.",
-    "porteur": "LK TECH (Links Martech) — Département Énergie Renouvelable & Assainissement",
+    "porteur": "LINKSMARTECH (LK TECH) — Énergie renouvelable & assainissement",
     "porteur_nom": "Fabrice Nzarubara Habimana",
-    "porteur_role": "Directeur Technique & exploitant, LK TECH",
-    "lieu": "Goma, Nord-Kivu, République démocratique du Congo · 18 quartiers",
+    "porteur_role": "Directeur Technique & exploitant, LINKSMARTECH",
+    "lieu": "010, Av. de la Conférence, Q. Kyeshero, Goma — Nord-Kivu · 18 quartiers",
     "site": "www.linksmartec.com",
     "email": "contact@linksmartec.com",
     "tel": "+243 976 459 970",
@@ -147,7 +147,7 @@ DONNEES = {
         ("Esther Hangi", "Financière — budget & trésorerie"),
         ("Guillain Chetebo", "Logisticien — tournées & équipements"),
         ("Bienfait Bahati", "Marketeur — adoption & ÉCO-POINTS"),
-        ("LK TECH", "Construction · informatique · énergie solaire"),
+        ("LINKSMARTECH", "Construction · informatique · énergie solaire"),
     ],
     "seed": ("150 000 USD", "18 mois de déploiement"),
     "allocation": [
@@ -252,7 +252,7 @@ def pied(canvas, doc):
     canvas.setFillColor(GRIS)
     canvas.drawString(
         18 * mm, 10.5 * mm,
-        "SAFISHA × LK TECH — Goma, Nord-Kivu — chiffres issus du pitch de novembre 2026, à confirmer en due diligence",
+        "SAFISHA × LINKSMARTECH — Goma, Nord-Kivu — RCCM CD/GOM/RCCM/24-A-02698 · chiffres du pitch de novembre 2026, à confirmer en due diligence",
     )
     canvas.drawRightString(largeur - 18 * mm, 10.5 * mm, f"{doc.page} / {TOTAL_PAGES}")
     canvas.restoreState()
@@ -440,7 +440,7 @@ def construire():
         topMargin=haut_page1,
         bottomMargin=20 * mm,
         title="SAFISHA — fiche solution FIKIRI",
-        author="LK TECH — Goma, Nord-Kivu, RDC",
+        author="LINKSMARTECH — Goma, Nord-Kivu, RDC",
         subject="Collecte de déchets à la demande, géolocalisée et récompensée",
         keywords="SAFISHA, FIKIRI, ODD, déchets, Goma, RDC, LK TECH",
     )
@@ -534,7 +534,7 @@ def construire():
     gauche += [
         Spacer(1, 3 * mm),
         Paragraph(
-            "Levier humain : LK TECH réunit en interne informatique, énergie solaire et construction — "
+            "Levier humain : LINKSMARTECH réunit en interne informatique, énergie solaire et construction — "
             "application, kits solaires des points de tri et local de tri sont réalisés sans prestataire "
             "critique. 40 à 60 emplois directs visés à 18 mois, avec intégration des ramasseurs informels.",
             S_PETIT),
@@ -586,9 +586,10 @@ def construire():
         tableau_simple(lignes_equipe, [34 * mm, 40 * mm], entete_sable=False),
         Spacer(1, 3 * mm),
         Paragraph(
-            "<b>LK TECH est un établissement (entreprise individuelle) exploité par Fabrice Nzarubara "
-            "Habimana</b> : informatique, énergie solaire et construction sont réalisées en interne. "
-            "À compléter : RCCM / ID Nat. / NIF, marque INAPI, lettres d'intention.",
+            "<b>LINKSMARTECH est un établissement (entreprise individuelle) exploité par Fabrice "
+            "Nzarubara Habimana</b> — RCCM CD/GOM/RCCM/24-A-02698 du 15/10/2024 · NIF E2588955Y. "
+            "Informatique, énergie solaire et construction réalisées en interne. "
+            "À compléter : ID Nationale, marque INAPI, lettres d'intention.",
             S_PETIT),
     ]
 

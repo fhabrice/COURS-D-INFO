@@ -12,8 +12,8 @@ du **PNUD-RDC**.
 | `images/chantier_rn2.jpg` | Photo de terrain — chantier de modernisation et asphaltage de la RN2 (116 km) |
 | `images/safisha_card.png` | Illustration de secours, au format paysage (carte + tricycle), sans photo réelle |
 | [`scripts/build_fiche.py`](scripts/build_fiche.py) | Générateur de la fiche PDF (`python3 scripts/build_fiche.py`) |
-| [`soumission/`](soumission/README.md) | **Paquet de soumission** : ordre des pièces, mail d'envoi (3 versions), fiche d'identification de l'établissement, 4 modèles de lettres d'intention, note sur les sources des chiffres |
-| [`cv/`](cv/README.md) | **CV joints au dossier** : Fabrice Nzarubara Habimana (directeur technique & exploitant de l'établissement LK TECH) et Esther Bwira Hangi (financière) — 1 page chacun, PDF + Markdown, établis à partir de leurs CV réels |
+| [`soumission/`](soumission/README.md) | **Paquet de soumission** : ordre des pièces, mail d'envoi (3 versions), fiche d'identification de l'établissement (RCCM, NIF + scan), 4 modèles de lettres d'intention, note sur les sources des chiffres |
+| [`cv/`](cv/README.md) | **CV joints au dossier** : Fabrice Nzarubara Habimana (directeur technique & exploitant de l'établissement LINKSMARTECH) et Esther Bwira Hangi (financière) — 1 page chacun, PDF + Markdown, établis à partir de leurs CV réels |
 
 ---
 
