@@ -11,7 +11,7 @@ Logisticien chargé de l'organisation des tournées de collecte, de la flotte et
 ## Expérience
 
 ### Logisticien
-*LK TECH (Links Martech) — Goma* — [mois année] – aujourd'hui
+*LK TECH (Linksmartech) — Goma* — [mois année] – aujourd'hui
 
 - Conception des tournées de collecte sur 18 quartiers (objectif : délai inférieur à 48 h).
 - Dimensionnement et gestion de la flotte : 3 tricycles, 1 camion, plan de maintenance.
@@ -47,6 +47,10 @@ Logisticien chargé de l'organisation des tournées de collecte, de la flotte et
 
 **Langues** — Français · Swahili · Anglais — [niveaux à préciser]
 
+## Références
+
+- [Références professionnelles à ajouter : nom, fonction, téléphone]
+
 ---
 
-*CV préparé pour la candidature SAFISHA — plateforme FIKIRI (PNUD-RDC). Les mentions entre crochets sont à compléter avant envoi.*
+*CV préparé pour la candidature SAFISHA — plateforme FIKIRI (PNUD-RDC).*

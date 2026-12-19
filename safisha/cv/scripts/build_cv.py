@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Génère les CV de l'équipe SAFISHA / LK TECH (1 page A4 chacun, PDF + Markdown).
+Génère les CV de l'équipe SAFISHA / LK TECH (PDF + Markdown, même charte).
 
 Usage :
     python3 scripts/build_cv.py
 
-Règle : aucune information inventée. Tout ce qui n'a pas été fourni est écrit
-entre crochets et affiché en gris — c'est ce qui reste à compléter avant envoi.
+État des sources :
+  • Fabrice NZARUBARA HABIMANA  → contenu réel, repris de son CV fourni
+    (`sources/CV_Fabrice_source_Virunga_2026.pdf`), réorienté vers SAFISHA.
+  • Esther BWIRA HANGI          → contenu réel, repris de son CV fourni
+    (`sources/CV_Esther_source_2026.pdf`).
+  • Guillain CHETEBO et Bienfait BAHATI → aucun CV fourni : squelette à compléter,
+    les champs inconnus sont entre crochets.
 """
 
 from pathlib import Path
@@ -22,7 +27,6 @@ from reportlab.platypus import (
     BaseDocTemplate,
     Frame,
     KeepTogether,
-    PageBreak,
     PageTemplate,
     Paragraph,
     Spacer,
@@ -38,7 +42,6 @@ RACINE = Path(__file__).resolve().parent.parent
 ENCRE = colors.HexColor("#12292B")
 PROFOND = colors.HexColor("#0E3B3E")
 ACCENT = colors.HexColor("#B7E04A")
-SABLE = colors.HexColor("#F6F2E7")
 TRAIT = colors.HexColor("#D9D5C7")
 GRIS = colors.HexColor("#5F6E6C")
 GRIS_CLAIR = colors.HexColor("#9AA7A4")
@@ -59,106 +62,135 @@ def _polices():
 _polices()
 
 
-def st(nom, taille, couleur=ENCRE, gras=False, interligne=1.35, avant=0, apres=0, espac=0):
+def st(nom, taille, couleur=ENCRE, gras=False, interligne=1.35, apres=0, espac=0):
     return ParagraphStyle(
         nom,
         fontName=POLICE_G if gras else POLICE,
         fontSize=taille,
         leading=taille * interligne,
         textColor=couleur,
-        spaceBefore=avant,
         spaceAfter=apres,
         charSpace=espac,
     )
 
 
-S_NOM = st("nom", 22, colors.white, gras=True, interligne=1.05)
-S_POSTE = st("poste", 10.5, ACCENT, interligne=1.2, apres=3)
+S_NOM = st("nom", 21, colors.white, gras=True, interligne=1.05)
+S_POSTE = st("poste", 10.2, ACCENT, interligne=1.2, apres=3)
 S_CONTACT = st("contact", 7.8, colors.HexColor("#C7D8D5"), interligne=1.5)
-S_H2 = st("h2", 10.4, PROFOND, gras=True, interligne=1.1, apres=2.5, espac=0.6)
-S_CORPS = st("corps", 9.2, ENCRE, interligne=1.5)
-S_PUCE = st("puce", 9.0, ENCRE, interligne=1.45)
-S_META = st("meta", 8.7, GRIS, interligne=1.35)
-S_PERIODE = st("periode", 7.8, GRIS, interligne=1.3)
-S_FOOT = st("foot", 6.6, GRIS_CLAIR, interligne=1.35)
-
-# Mise en évidence des champs à compléter : « [ ... ] » en gris clair
-def completable(texte: str) -> str:
-    return texte
-
+S_H2 = st("h2", 10.2, PROFOND, gras=True, interligne=1.1, apres=2.5, espac=0.6)
+S_CORPS = st("corps", 8.8, ENCRE, interligne=1.42)
+S_PUCE = st("puce", 8.6, ENCRE, interligne=1.36)
+S_META = st("meta", 8.4, GRIS, interligne=1.35)
+S_PERIODE = st("periode", 7.6, GRIS, interligne=1.3)
 
 # ---------------------------------------------------------------------------
-# Données — seuls les éléments connus sont renseignés
+# Données
 # ---------------------------------------------------------------------------
 CVS = [
     {
         "fichier": "CV_Fabrice_Nzarubara_Habimana",
         "nom": "Fabrice NZARUBARA HABIMANA",
         "poste": "Directeur Général — LK TECH · porteur de la solution SAFISHA",
-        "contact": "+243 976 459 970 · contact@linksmartec.com · Avenue du Lac, Goma, Nord-Kivu, RDC",
+        "contact": (
+            "Goma, Nord-Kivu, RDC · +243 976 459 970 · fabricenzarubara@gmail.com · www.linkstechhub.com"
+        ),
         "profil": (
-            "Dirigeant d'une entreprise multi-métiers à Goma (construction, informatique, énergie "
-            "renouvelable). Conçoit et développe lui-même les outils numériques de l'entreprise — "
-            "dimensionnement de béton armé, gestion scolaire, édition de documents — et conduit des "
-            "chantiers de travaux publics. Porte SAFISHA, la collecte de déchets à la demande, "
-            "géolocalisée et récompensée."
+            "Ingénieur support IT et développeur full stack — 8 ans d'expérience en systèmes, réseaux et "
+            "développement, dont trois ans en contexte humanitaire au Kenya. Directeur général de LK TECH à "
+            "Goma, formateur full stack. Master en hydraulique et environnement ; licence en informatique et "
+            "génie civil."
         ),
         "experiences": [
             {
                 "poste": "Directeur Général",
-                "org": "LK TECH (Links Martech) — Goma",
-                "periode": "[mois année] – aujourd'hui",
+                "org": "LK TECH (Linksmartech) — Goma, RDC",
+                "periode": "depuis 2024",
                 "puces": [
                     "Direction d'une entreprise à trois départements : construction, informatique, énergie renouvelable.",
-                    "Pilotage de chantiers de travaux publics, dont la modernisation et l'asphaltage de la RN2 (116 km) : terrassement, engins, sécurité EPI, suivi de chantier.",
-                    "Développement des applications internes et de la plateforme numérique de l'entreprise.",
-                    "Portage de SAFISHA : collecte de déchets à la demande, géolocalisée et récompensée (Goma, 18 quartiers).",
+                    "Direction technique de bout en bout : applications, bases de données, serveurs Linux, cloud, sécurité.",
+                    "Supervision des déploiements, revues de code et résolution d'incidents.",
+                    "Pilotage de chantiers de travaux publics, dont la modernisation et l'asphaltage de la RN2 (116 km).",
                 ],
             },
             {
-                "poste": "Concepteur et développeur d'outils métier",
-                "org": "Projets propres — Goma",
-                "periode": "[année] – aujourd'hui",
+                "poste": "Lead Formateur Full Stack & Software Engineering",
+                "org": "Un Jour Nouveau — Goma, RDC",
+                "periode": "depuis 2023",
                 "puces": [
-                    "STRUCTO — application web et desktop Windows de dimensionnement béton armé et de devis à partir d'un plan DXF (Eurocode 2 ⇄ BAEL 91), rapports PDF, installateur publié par intégration continue.",
-                    "Klaso — prototype de gestion scolaire : élèves, paiements, reçus et résultats.",
-                    "Générateur de journal annuel de classe (Python / reportlab) pour l'enseignement primaire en RDC.",
+                    "Formation d'apprenants en développement logiciel, bases de données et collecte mobile.",
+                    "Encadrement de projets en Agile (Scrum / Kanban) et mentorat technique.",
+                ],
+            },
+            {
+                "poste": "Développeur Full Stack & Database Engineer",
+                "org": "Ets Grecom-RDC — Goma, RDC",
+                "periode": "2021 – 2023",
+                "puces": [
+                    "Développement d'outils de gestion et de reporting automatisés (suivi logistique et opérationnel).",
+                    "Modélisation et optimisation des bases de données, tableaux de bord d'aide à la décision.",
+                ],
+            },
+            {
+                "poste": "Software Engineer Full Stack PHP",
+                "org": "TechPlus SARL — Goma, RDC",
+                "periode": "2020 – 2021",
+                "puces": [
+                    "Applications web sur mesure (PHP / MVC), migrations de bases de données, support technique.",
+                ],
+            },
+            {
+                "poste": "IT Systems & Software Support Engineer",
+                "org": "Conseil danois pour les réfugiés (DRC) — Kenya",
+                "periode": "2015 – 2018",
+                "puces": [
+                    "Support helpdesk et escalade des incidents de niveau 2 et 3 en contexte humanitaire.",
+                    "Administration Linux, serveurs, sauvegardes, Active Directory et firewall.",
+                    "Réseaux : TCP/IP, Wi-Fi, routeurs, switches, VSAT, liaisons point à point.",
+                    "Formation des utilisateurs à la cybersécurité et à la protection des données.",
                 ],
             },
         ],
         "contribution": [
             "Porte la solution et la relation avec les partenaires, bailleurs et autorités locales.",
-            "Aligne le produit (application, back-office) sur les besoins réels du terrain et les contraintes de la ville.",
+            "Conçoit l'application et le back-office de SAFISHA : aucun prestataire critique sur le numérique.",
             "Garantit l'exécution du pilote : équipe, engins, sécurité, reporting.",
         ],
         "formation": [
-            "[Diplôme — ex. ingénieur civil, graduat en construction] — [Établissement], [année]",
-            "[Autre formation ou certification] — [organisme], [année]",
+            "Master en hydraulique et environnement — UNITECH, 2023",
+            "Licence en informatique et génie civil — IAT, Kenya, 2017",
+            "Certificats : ICDL · WASH (INPP) · Logistique & IT (INPP)",
         ],
         "competences": [
-            "Direction générale et gestion de projet",
-            "Génie civil et structures : Eurocode 2, BAEL 91",
-            "Conduite de travaux et coordination de chantiers",
-            "Développement web et desktop (JavaScript, Python)",
-            "Automatisation de documents et reporting",
-            "Numérisation des processus métier",
+            "Support IT, helpdesk et gestion de parc",
+            "Systèmes : Windows, macOS, Microsoft 365, Linux, AD, firewall",
+            "Réseaux et télécoms : TCP/IP, Wi-Fi, VSAT, PTP, VoIP",
+            "Développement : PHP / Symfony, JavaScript, HTML/CSS, API REST",
+            "Données : MySQL, PostgreSQL, SIG, KoBo / ODK",
+            "Méthodes : Git, Agile (Scrum / Kanban), CI/CD",
         ],
-        "langues": "Français · Swahili · Anglais — [niveaux à préciser]",
+        "langues": "Français : courant professionnel · Anglais : expérience de travail au Kenya · Swahili : [niveau à préciser]",
+        "references": [
+            "Rosemary Wanjiku — Superviseur, DRC Kenya · +254 721 357 002",
+            "Patrick Abedi — CEO, AlphaGroup SARL, RDC · +243 993 328 512",
+        ],
     },
     {
         "fichier": "CV_Esther_Hangi",
-        "nom": "Esther HANGI",
+        "nom": "Esther BWIRA HANGI",
         "poste": "Financière — LK TECH · équipe projet SAFISHA",
-        "contact": "[+243 …] · [adresse e-mail] · Goma, Nord-Kivu, RDC",
+        "contact": (
+            "Q. Kyeshero, Av. Rivuzimwami, Goma, Nord-Kivu · +243 998 948 819 · bwirahangihb@gmail.com"
+        ),
         "profil": (
-            "Responsable financière d'une entreprise multi-métiers et du projet SAFISHA : structure le "
-            "budget, la trésorerie et le reporting, et suit les coûts unitaires ainsi que les indicateurs "
-            "présentés aux bailleurs et investisseurs."
+            "Licenciée en comptabilité (Institut supérieur de commerce), passée par la caisse et les "
+            "opérations financières : station-service, stage professionnel à la Caisse d'épargne du Congo "
+            "(CADECO). Responsable financière de LK TECH et du projet SAFISHA : budget, trésorerie, coûts "
+            "unitaires et reporting aux bailleurs."
         ),
         "experiences": [
             {
                 "poste": "Financière",
-                "org": "LK TECH (Links Martech) — Goma",
+                "org": "LK TECH (Linksmartech) — Goma, RDC",
                 "periode": "[mois année] – aujourd'hui",
                 "puces": [
                     "Construction du plan budgétaire à 3 ans de SAFISHA : recettes 75 k → 255 k → 610 k USD.",
@@ -168,27 +200,55 @@ CVS = [
                 ],
             },
             {
-                "poste": "[Poste précédent — comptabilité, gestion ou audit]",
-                "org": "[Organisation] — [lieu]",
-                "periode": "[année] – [année]",
-                "puces": ["[Missions principales]", "[Réalisation chiffrée]", "[Outils utilisés]"],
+                "poste": "Stagiaire professionnelle",
+                "org": "Caisse d'épargne du Congo (CADECO), Nord-Kivu",
+                "periode": "2024",
+                "puces": [
+                    "Stage au service financier : [missions et service exacts à préciser].",
+                    "Référence professionnelle : M. Kisimba Nduutse Jérémie, comptable à la CADECO Nord-Kivu.",
+                ],
+            },
+            {
+                "poste": "Stagiaire caissière",
+                "org": "Station-service KASHABANA MWANASAFI Jean (KMJ) — Goma",
+                "periode": "2020 – 2023",
+                "puces": [
+                    "Tenue de la caisse et encaissements au quotidien.",
+                    "Contrôle des pièces et rapprochements de caisse — [volumes et outils à préciser].",
+                ],
+            },
+            {
+                "poste": "Stagiaire",
+                "org": "Office de gestion du fret multimodal (OGEFREM)",
+                "periode": "2018",
+                "puces": ["Stage découverte : [service et missions à préciser]."],
             },
         ],
         "contribution": [
             "Tient le budget de 150 000 USD sur 18 mois et la trésorerie du pilote.",
             "Produit les indicateurs financiers attendus par les bailleurs : coût par collecte, marge, panier moyen.",
-            "Documente les hypothèses du prévisionnel pour la due diligence et le reporting.",
+            "Sécurise les encaissements mobile money et les rapprochements de caisse — acquis en station-service et en banque.",
         ],
-        "formation": ["[Diplôme — ex. licence en sciences de gestion, comptabilité] — [Établissement], [année]"],
+        "formation": [
+            "Licence en comptabilité — Institut supérieur de commerce (ISC), 2021",
+            "Grade en comptabilité — Institut supérieur de commerce (ISC), 2019",
+            "Diplôme d'État, section commerciale et administrative — 2016",
+            "Formation en informatique : Windows, Word, Excel, initiation à internet — 2020",
+        ],
         "competences": [
-            "Budget et prévisionnel financier",
-            "Trésorerie et plan de financement",
-            "Comptabilité générale — [référentiel pratiqué : SYSCOHADA]",
-            "Contrôle de gestion et coûts unitaires",
-            "Reporting bailleurs et investisseurs",
-            "Excel / Google Sheets avancés",
+            "Comptabilité générale et contrôle des pièces",
+            "Caisse, encaissements et rapprochements",
+            "Budget, prévisionnel et trésorerie",
+            "Coût unitaire et contrôle de gestion",
+            "Reporting bailleurs (tableaux de suivi, justification des dépenses)",
+            "Excel / Word — bon niveau d'usage",
         ],
-        "langues": "Français · Swahili · Anglais — [niveaux à préciser]",
+        "langues": "Français : parfaitement · Swahili : parfaitement · Anglais : moyennement",
+        "references": [
+            "M. Gilbert Kambale — Superviseur du secrétariat, Public TUKO TU Service · +243 895 040 620",
+            "Mme Salima Uwzaye — Gérante, station KMJ, Goma · +243 977 298 865",
+            "M. Kisimba Nduutse Jérémie — Comptable, CADECO Nord-Kivu · +243 991 613 191",
+        ],
     },
     {
         "fichier": "CV_Guillain_Chetebo",
@@ -203,7 +263,7 @@ CVS = [
         "experiences": [
             {
                 "poste": "Logisticien",
-                "org": "LK TECH (Links Martech) — Goma",
+                "org": "LK TECH (Linksmartech) — Goma",
                 "periode": "[mois année] – aujourd'hui",
                 "puces": [
                     "Conception des tournées de collecte sur 18 quartiers (objectif : délai inférieur à 48 h).",
@@ -225,7 +285,9 @@ CVS = [
             "Optimise tournées et flotte pour tenir le coût par collecte.",
             "Organise le tri et la traçabilité des tonnages (preuve de collecte, données pour la ville).",
         ],
-        "formation": ["[Diplôme — ex. licence en logistique, gestion des transports] — [Établissement], [année]"],
+        "formation": [
+            "[Diplôme — ex. licence en logistique, gestion des transports] — [Établissement], [année]"
+        ],
         "competences": [
             "Planification et optimisation de tournées",
             "Gestion de flotte et maintenance",
@@ -235,6 +297,7 @@ CVS = [
             "Suivi GPS et outils de reporting",
         ],
         "langues": "Français · Swahili · Anglais — [niveaux à préciser]",
+        "references": ["[Références professionnelles à ajouter : nom, fonction, téléphone]"],
     },
     {
         "fichier": "CV_Bienfait_Bahati",
@@ -249,13 +312,13 @@ CVS = [
         "experiences": [
             {
                 "poste": "Marketeur",
-                "org": "LK TECH (Links Martech) — Goma",
+                "org": "LK TECH (Linksmartech) — Goma",
                 "periode": "[mois année] – aujourd'hui",
                 "puces": [
                     "Lancement de SAFISHA : campagne de quartier, radio locale, réseau d'ambassadeurs.",
                     "Mécanique ÉCO-POINTS : ×3 sur le plastique, bonus de volume, parrainage, challenges de quartier.",
                     "Partenariats commerçants (boutiques, hôtels, écoles, santé) pour la sortie des points.",
-                    "Animation des réseaux sociaux et de la production de contenus (Facebook, WhatsApp, TikTok, Instagram).",
+                    "Animation des réseaux sociaux et production de contenus (Facebook, WhatsApp, TikTok, Instagram).",
                     "Suivi des indicateurs : abonnés actifs, rétention (objectif ≥ 85 %), coût d'acquisition.",
                 ],
             },
@@ -281,6 +344,7 @@ CVS = [
             "Analyse de performance : conversion, rétention",
         ],
         "langues": "Français · Swahili · Anglais — [niveaux à préciser]",
+        "references": ["[Références professionnelles à ajouter : nom, fonction, téléphone]"],
     },
 ]
 
@@ -294,23 +358,23 @@ def pied(canvas, doc):
     canvas.setStrokeColor(TRAIT)
     canvas.setLineWidth(0.6)
     canvas.line(16 * mm, 13 * mm, largeur - 16 * mm, 13 * mm)
-    canvas.setFont(POLICE, 6.4)
+    canvas.setFont(POLICE, 6.3)
     canvas.setFillColor(GRIS_CLAIR)
     canvas.drawString(
         16 * mm, 8.5 * mm,
-        "CV préparé pour la candidature SAFISHA — plateforme FIKIRI (PNUD-RDC). "
-        "Les mentions entre crochets sont à compléter avant envoi.",
+        "CV préparé pour la candidature SAFISHA — plateforme FIKIRI (PNUD-RDC).",
     )
+    canvas.drawRightString(largeur - 16 * mm, 8.5 * mm, "LK TECH — Goma, Nord-Kivu, RDC")
     canvas.restoreState()
 
 
 def bandeau(cv, largeur_utile):
     contenu = [
-        Spacer(1, 5 * mm),
+        Spacer(1, 4 * mm),
         Paragraph(cv["nom"], S_NOM),
         Paragraph(cv["poste"], S_POSTE),
         Paragraph(cv["contact"], S_CONTACT),
-        Spacer(1, 4.5 * mm),
+        Spacer(1, 4 * mm),
     ]
     bloc = Table([[contenu]], colWidths=[largeur_utile])
     bloc.setStyle(TableStyle([
@@ -323,8 +387,22 @@ def bandeau(cv, largeur_utile):
     return bloc
 
 
-def titre_section(texte):
-    return Paragraph(texte, S_H2)
+def ligne_poste(exp, largeur_utile):
+    return Table(
+        [[
+            Paragraph(f"<b>{exp['poste']}</b>", st("p", 9.3, ENCRE, gras=True, interligne=1.2)),
+            Paragraph(exp["periode"], S_PERIODE),
+        ]],
+        colWidths=[largeur_utile - 42 * mm, 42 * mm],
+        style=TableStyle([
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("ALIGN", (1, 0), (1, 0), "RIGHT"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 0),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+            ("TOPPADDING", (0, 0), (-1, -1), 0),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+        ]),
+    )
 
 
 def rendre(cv):
@@ -347,55 +425,29 @@ def rendre(cv):
     frame = Frame(marge, 17 * mm, largeur_utile, hauteur - 14 * mm - 17 * mm, id="cv", **cadre)
     doc.addPageTemplates([PageTemplate(id="cv", frames=[frame], onPage=pied)])
 
-    e = [bandeau(cv, largeur_utile), Spacer(1, 6 * mm)]
+    e = [bandeau(cv, largeur_utile), Spacer(1, 5 * mm)]
 
-    e.append(titre_section("PROFIL"))
-    e.append(Paragraph(cv["profil"], S_CORPS))
-    e.append(Spacer(1, 6 * mm))
+    e.append(KeepTogether([Paragraph("PROFIL", S_H2), Paragraph(cv["profil"], S_CORPS)]))
+    e.append(Spacer(1, 5 * mm))
 
-    e.append(titre_section("EXPÉRIENCE"))
+    e.append(Paragraph("EXPÉRIENCE", S_H2))
     for exp in cv["experiences"]:
-        bloc = [
-            Table(
-                [[
-                    Paragraph(f"<b>{exp['poste']}</b>", st("p", 9, ENCRE, gras=True, interligne=1.2)),
-                    Paragraph(exp["periode"], S_PERIODE),
-                ]],
-                colWidths=[largeur_utile - 42 * mm, 42 * mm],
-                style=TableStyle([
-                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                    ("ALIGN", (1, 0), (1, 0), "RIGHT"),
-                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
-                    ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-                    ("TOPPADDING", (0, 0), (-1, -1), 0),
-                    ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
-                ]),
-            ),
-            Paragraph(exp["org"], S_META),
-            Spacer(1, 1 * mm),
-        ]
+        bloc = [ligne_poste(exp, largeur_utile), Paragraph(exp["org"], S_META), Spacer(1, 1 * mm)]
         for puce in exp["puces"]:
             bloc.append(Paragraph(f"•&nbsp;&nbsp;{puce}", S_PUCE))
-        bloc.append(Spacer(1, 3.5 * mm))
+        bloc.append(Spacer(1, 2.4 * mm))
         e.append(KeepTogether(bloc))
 
-    e.append(titre_section("CONTRIBUTION AU PROJET SAFISHA"))
-    for item in cv["contribution"]:
-        e.append(Paragraph(f"•&nbsp;&nbsp;{item}", S_PUCE))
-    e.append(Spacer(1, 6 * mm))
+    e.append(Paragraph("CONTRIBUTION AU PROJET SAFISHA", S_H2))
+    e.append(KeepTogether([Paragraph(f"•&nbsp;&nbsp;{i}", S_PUCE) for i in cv["contribution"]]))
+    e.append(Spacer(1, 3.5 * mm))
 
     deux_colonnes = Table(
         [[
-            [
-                titre_section("FORMATION"),
-                *[Paragraph(f"•&nbsp;&nbsp;{f}", S_PUCE) for f in cv["formation"]],
-            ],
-            [
-                titre_section("COMPÉTENCES"),
-                *[Paragraph(f"•&nbsp;&nbsp;{c}", S_PUCE) for c in cv["competences"]],
-            ],
+            [Paragraph("FORMATION", S_H2), *[Paragraph(f"•&nbsp;&nbsp;{f}", S_PUCE) for f in cv["formation"]]],
+            [Paragraph("COMPÉTENCES", S_H2), *[Paragraph(f"•&nbsp;&nbsp;{c}", S_PUCE) for c in cv["competences"]]],
         ]],
-        colWidths=[largeur_utile * 0.42, largeur_utile * 0.58],
+        colWidths=[largeur_utile * 0.44, largeur_utile * 0.56],
     )
     deux_colonnes.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -406,31 +458,23 @@ def rendre(cv):
         ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
         ("LINEBEFORE", (1, 0), (1, 0), 0.6, TRAIT),
     ]))
-    e.append(KeepTogether([deux_colonnes, Spacer(1, 4 * mm), Paragraph(f"<b>Langues</b> — {cv['langues']}", S_PUCE)]))
+    e.append(deux_colonnes)
+    e.append(Spacer(1, 3 * mm))
+    e.append(KeepTogether([
+        Paragraph(f"<b>Langues</b> — {cv['langues']}", S_PUCE),
+        Spacer(1, 2.5 * mm),
+        Paragraph("RÉFÉRENCES", S_H2),
+        *[Paragraph(f"•&nbsp;&nbsp;{r}", S_PUCE) for r in cv["references"]],
+    ]))
 
     doc.build(e)
     return doc.filename
 
 
 def rendre_markdown(cv):
-    lignes = [
-        f"# {cv['nom']}",
-        "",
-        f"**{cv['poste']}**",
-        "",
-        f"{cv['contact']}",
-        "",
-        "## Profil",
-        "",
-        cv["profil"],
-        "",
-        "## Expérience",
-        "",
-    ]
+    lignes = [f"# {cv['nom']}", "", f"**{cv['poste']}**", "", cv["contact"], "", "## Profil", "", cv["profil"], "", "## Expérience", ""]
     for exp in cv["experiences"]:
-        lignes.append(f"### {exp['poste']}")
-        lignes.append(f"*{exp['org']}* — {exp['periode']}")
-        lignes.append("")
+        lignes += [f"### {exp['poste']}", f"*{exp['org']}* — {exp['periode']}", ""]
         lignes += [f"- {p}" for p in exp["puces"]]
         lignes.append("")
     lignes += ["## Contribution au projet SAFISHA", ""]
@@ -439,14 +483,9 @@ def rendre_markdown(cv):
     lignes += [f"- {f}" for f in cv["formation"]]
     lignes += ["", "## Compétences", ""]
     lignes += [f"- {c}" for c in cv["competences"]]
-    lignes += ["", f"**Langues** — {cv['langues']}", ""]
-    lignes += [
-        "---",
-        "",
-        "*CV préparé pour la candidature SAFISHA — plateforme FIKIRI (PNUD-RDC). "
-        "Les mentions entre crochets sont à compléter avant envoi.*",
-        "",
-    ]
+    lignes += ["", f"**Langues** — {cv['langues']}", "", "## Références", ""]
+    lignes += [f"- {r}" for r in cv["references"]]
+    lignes += ["", "---", "", "*CV préparé pour la candidature SAFISHA — plateforme FIKIRI (PNUD-RDC).*", ""]
     chemin = RACINE / f"{cv['fichier']}.md"
     chemin.write_text("\n".join(lignes), encoding="utf-8")
     return chemin
@@ -454,6 +493,6 @@ def rendre_markdown(cv):
 
 if __name__ == "__main__":
     for cv in CVS:
-        pdf = rendre(cv)
-        md = rendre_markdown(cv)
-        print(f"✓ {cv['fichier']}.pdf  ·  {cv['fichier']}.md")
+        rendre(cv)
+        rendre_markdown(cv)
+        print(f"✓ {cv['fichier']}.pdf  ·  .md")

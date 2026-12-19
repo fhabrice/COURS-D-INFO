@@ -2,51 +2,75 @@
 
 **Directeur Général — LK TECH · porteur de la solution SAFISHA**
 
-+243 976 459 970 · contact@linksmartec.com · Avenue du Lac, Goma, Nord-Kivu, RDC
+Goma, Nord-Kivu, RDC · +243 976 459 970 · fabricenzarubara@gmail.com · www.linkstechhub.com
 
 ## Profil
 
-Dirigeant d'une entreprise multi-métiers à Goma (construction, informatique, énergie renouvelable). Conçoit et développe lui-même les outils numériques de l'entreprise — dimensionnement de béton armé, gestion scolaire, édition de documents — et conduit des chantiers de travaux publics. Porte SAFISHA, la collecte de déchets à la demande, géolocalisée et récompensée.
+Ingénieur support IT et développeur full stack — 8 ans d'expérience en systèmes, réseaux et développement, dont trois ans en contexte humanitaire au Kenya. Directeur général de LK TECH à Goma, formateur full stack. Master en hydraulique et environnement ; licence en informatique et génie civil.
 
 ## Expérience
 
 ### Directeur Général
-*LK TECH (Links Martech) — Goma* — [mois année] – aujourd'hui
+*LK TECH (Linksmartech) — Goma, RDC* — depuis 2024
 
 - Direction d'une entreprise à trois départements : construction, informatique, énergie renouvelable.
-- Pilotage de chantiers de travaux publics, dont la modernisation et l'asphaltage de la RN2 (116 km) : terrassement, engins, sécurité EPI, suivi de chantier.
-- Développement des applications internes et de la plateforme numérique de l'entreprise.
-- Portage de SAFISHA : collecte de déchets à la demande, géolocalisée et récompensée (Goma, 18 quartiers).
+- Direction technique de bout en bout : applications, bases de données, serveurs Linux, cloud, sécurité.
+- Supervision des déploiements, revues de code et résolution d'incidents.
+- Pilotage de chantiers de travaux publics, dont la modernisation et l'asphaltage de la RN2 (116 km).
 
-### Concepteur et développeur d'outils métier
-*Projets propres — Goma* — [année] – aujourd'hui
+### Lead Formateur Full Stack & Software Engineering
+*Un Jour Nouveau — Goma, RDC* — depuis 2023
 
-- STRUCTO — application web et desktop Windows de dimensionnement béton armé et de devis à partir d'un plan DXF (Eurocode 2 ⇄ BAEL 91), rapports PDF, installateur publié par intégration continue.
-- Klaso — prototype de gestion scolaire : élèves, paiements, reçus et résultats.
-- Générateur de journal annuel de classe (Python / reportlab) pour l'enseignement primaire en RDC.
+- Formation d'apprenants en développement logiciel, bases de données et collecte mobile.
+- Encadrement de projets en Agile (Scrum / Kanban) et mentorat technique.
+
+### Développeur Full Stack & Database Engineer
+*Ets Grecom-RDC — Goma, RDC* — 2021 – 2023
+
+- Développement d'outils de gestion et de reporting automatisés (suivi logistique et opérationnel).
+- Modélisation et optimisation des bases de données, tableaux de bord d'aide à la décision.
+
+### Software Engineer Full Stack PHP
+*TechPlus SARL — Goma, RDC* — 2020 – 2021
+
+- Applications web sur mesure (PHP / MVC), migrations de bases de données, support technique.
+
+### IT Systems & Software Support Engineer
+*Conseil danois pour les réfugiés (DRC) — Kenya* — 2015 – 2018
+
+- Support helpdesk et escalade des incidents de niveau 2 et 3 en contexte humanitaire.
+- Administration Linux, serveurs, sauvegardes, Active Directory et firewall.
+- Réseaux : TCP/IP, Wi-Fi, routeurs, switches, VSAT, liaisons point à point.
+- Formation des utilisateurs à la cybersécurité et à la protection des données.
 
 ## Contribution au projet SAFISHA
 
 - Porte la solution et la relation avec les partenaires, bailleurs et autorités locales.
-- Aligne le produit (application, back-office) sur les besoins réels du terrain et les contraintes de la ville.
+- Conçoit l'application et le back-office de SAFISHA : aucun prestataire critique sur le numérique.
 - Garantit l'exécution du pilote : équipe, engins, sécurité, reporting.
 
 ## Formation
 
-- [Diplôme — ex. ingénieur civil, graduat en construction] — [Établissement], [année]
-- [Autre formation ou certification] — [organisme], [année]
+- Master en hydraulique et environnement — UNITECH, 2023
+- Licence en informatique et génie civil — IAT, Kenya, 2017
+- Certificats : ICDL · WASH (INPP) · Logistique & IT (INPP)
 
 ## Compétences
 
-- Direction générale et gestion de projet
-- Génie civil et structures : Eurocode 2, BAEL 91
-- Conduite de travaux et coordination de chantiers
-- Développement web et desktop (JavaScript, Python)
-- Automatisation de documents et reporting
-- Numérisation des processus métier
+- Support IT, helpdesk et gestion de parc
+- Systèmes : Windows, macOS, Microsoft 365, Linux, AD, firewall
+- Réseaux et télécoms : TCP/IP, Wi-Fi, VSAT, PTP, VoIP
+- Développement : PHP / Symfony, JavaScript, HTML/CSS, API REST
+- Données : MySQL, PostgreSQL, SIG, KoBo / ODK
+- Méthodes : Git, Agile (Scrum / Kanban), CI/CD
 
-**Langues** — Français · Swahili · Anglais — [niveaux à préciser]
+**Langues** — Français : courant professionnel · Anglais : expérience de travail au Kenya · Swahili : [niveau à préciser]
+
+## Références
+
+- Rosemary Wanjiku — Superviseur, DRC Kenya · +254 721 357 002
+- Patrick Abedi — CEO, AlphaGroup SARL, RDC · +243 993 328 512
 
 ---
 
-*CV préparé pour la candidature SAFISHA — plateforme FIKIRI (PNUD-RDC). Les mentions entre crochets sont à compléter avant envoi.*
+*CV préparé pour la candidature SAFISHA — plateforme FIKIRI (PNUD-RDC).*

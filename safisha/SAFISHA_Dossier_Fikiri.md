@@ -213,11 +213,13 @@ Une fiche cartographiée sur fikiri.co et une présentation au FIF donnent au pr
 
 | Membre | Fonction | Périmètre sur SAFISHA |
 |---|---|---|
-| **Fabrice Nzarubara Habimana** | Directeur Général, LK TECH — porteur de la solution | Vision, partenariats, exécution du pilote, relation bailleurs |
-| **Esther Hangi** | Financière | Budget, trésorerie, coût par collecte, reporting aux bailleurs |
+| **Fabrice Nzarubara Habimana** | Directeur Général, LK TECH — porteur de la solution · Master en hydraulique et environnement, licence en informatique et génie civil, 8 ans d'expérience IT | Vision, partenariats, exécution du pilote, relation bailleurs |
+| **Esther Bwira Hangi** | Financière · licence en comptabilité (ISC), caisse et stage professionnel à la CADECO | Budget, trésorerie, coût par collecte, reporting aux bailleurs |
 | **Guillain Chetebo** | Logisticien | Tournées, tricycles et camion, équipements, points de collecte, centre de tri |
 | **Bienfait Bahati** | Marketeur | Adoption des ménages, mécanique ÉCO-POINTS, communication et partenaires |
 
+> **Point d'entrée à exploiter** : Fabrice est **Lead Formateur à Un Jour Nouveau (Goma)** depuis 2023 — or la documentation FIKIRI cite « Hub Un Jour Nouveau » comme ambassadeur du **pôle Est** de l'écosystème. À mentionner explicitement dans le message de soumission (⚠ vérifier qu'il s'agit bien de la même structure) : c'est un lien direct avec l'équipe qui instruit les dossiers de la région.
+>
 > Quatre fonctions couvertes — direction, finances, logistique, marché — c'est exactement le quatuor qu'un comité cherche avant de financer un pilote. 
 
 LK TECH (Links Martech), Goma — Avenue du Lac — est un opérateur multi-métiers :
@@ -239,7 +241,7 @@ Cette intégration verticale réduit le risque d'exécution : pas de prestataire
 
 Ces deux références répondent à l'objection classique des comités (« avez-vous déjà exécuté ? ») : elles ne prouvent pas la collecte de déchets, mais elles prouvent la **capacité opérationnelle** — engins, équipes, sécurité, reporting — qui est le vrai facteur de risque d'un pilote.
 
-> À compléter avant envoi : un CV par membre est fourni dans [`cv/`](cv/README.md) — compléter les champs entre crochets, puis statut juridique de LK TECH (RCCM, ID Nat., NIF), références chiffrées des chantiers (maître d'ouvrage, montant, durée), lettres d'intention des partenaires pilotes. Les comités FIKIRI/PNUD évaluent systématiquement la capacité de l'équipe.
+> Les CV de Fabrice et d'Esther sont établis à partir de leurs CV réels ([`cv/`](cv/README.md)) ; ceux de Guillain et Bienfait restent à compléter. À compléter avant envoi : ces deux CV, puis statut juridique de LK TECH (RCCM, ID Nat., NIF), références chiffrées des chantiers (maître d'ouvrage, montant, durée), lettres d'intention des partenaires pilotes. Les comités FIKIRI/PNUD évaluent systématiquement la capacité de l'équipe.
 
 ---
 

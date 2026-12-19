@@ -140,6 +140,7 @@ DONNEES = {
         "Maîtriser la logistique de chantier (terrassement, engins, EPI, sécurité).",
         "Tenir un suivi de chantier et un reporting — la culture des KPI SAFISHA.",
         "S'ancrer à Goma : recrutement local, relations communautaires, autorisations.",
+        "Une équipe qualifiée : master en hydraulique et licence en informatique/génie civil (8 ans d'expérience IT, dont 3 en contexte humanitaire), licence en comptabilité (CADECO, OGEFREM).",
     ],
     "equipe": [
         ("Fabrice Nzarubara Habimana", "Directeur Général — porteur de la solution"),

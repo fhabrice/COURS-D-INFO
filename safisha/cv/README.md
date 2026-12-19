@@ -3,12 +3,15 @@
 Un CV d'une page par membre, au même format, à joindre au dossier de soumission FIKIRI
 (et à toute candidature : bailleurs, incubateurs, appels à projets).
 
-| Membre | Fonction | Fichiers |
-| --- | --- | --- |
-| Fabrice Nzarubara Habimana | Directeur Général — porteur de la solution | [`CV_Fabrice_Nzarubara_Habimana.pdf`](CV_Fabrice_Nzarubara_Habimana.pdf) · [`.md`](CV_Fabrice_Nzarubara_Habimana.md) |
-| Esther Hangi | Financière | [`CV_Esther_Hangi.pdf`](CV_Esther_Hangi.pdf) · [`.md`](CV_Esther_Hangi.md) |
-| Guillain Chetebo | Logisticien | [`CV_Guillain_Chetebo.pdf`](CV_Guillain_Chetebo.pdf) · [`.md`](CV_Guillain_Chetebo.md) |
-| Bienfait Bahati | Marketeur | [`CV_Bienfait_Bahati.pdf`](CV_Bienfait_Bahati.pdf) · [`.md`](CV_Bienfait_Bahati.md) |
+| Membre | Fonction | Base du CV | Fichiers |
+| --- | --- | --- | --- |
+| Fabrice Nzarubara Habimana | Directeur Général — porteur de la solution | **CV réel** fourni (`sources/CV_Fabrice_source_Virunga_2026.pdf`), réorienté SAFISHA | [`PDF`](CV_Fabrice_Nzarubara_Habimana.pdf) · [`.md`](CV_Fabrice_Nzarubara_Habimana.md) |
+| Esther Bwira Hangi | Financière | **CV réel** fourni (`sources/CV_Esther_source_2026.pdf`) | [`PDF`](CV_Esther_Hangi.pdf) · [`.md`](CV_Esther_Hangi.md) |
+| Guillain Chetebo | Logisticien | squelette — aucun CV fourni | [`PDF`](CV_Guillain_Chetebo.pdf) · [`.md`](CV_Guillain_Chetebo.md) |
+| Bienfait Bahati | Marketeur | squelette — aucun CV fourni | [`PDF`](CV_Bienfait_Bahati.pdf) · [`.md`](CV_Bienfait_Bahati.md) |
+
+Les CV d'origine sont conservés tels quels dans [`sources/`](sources/) : ce sont les pièces de
+référence, les versions SAFISHA en sont la mise en forme pour la candidature FIKIRI.
 
 Générateur : [`scripts/build_cv.py`](scripts/build_cv.py) — `python3 scripts/build_cv.py`
 (régénère les 4 PDF et les 4 fichiers Markdown d'un coup).

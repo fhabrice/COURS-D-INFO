@@ -11,12 +11,12 @@ Marketeur chargé de l'adoption de SAFISHA auprès des ménages et des entrepris
 ## Expérience
 
 ### Marketeur
-*LK TECH (Links Martech) — Goma* — [mois année] – aujourd'hui
+*LK TECH (Linksmartech) — Goma* — [mois année] – aujourd'hui
 
 - Lancement de SAFISHA : campagne de quartier, radio locale, réseau d'ambassadeurs.
 - Mécanique ÉCO-POINTS : ×3 sur le plastique, bonus de volume, parrainage, challenges de quartier.
 - Partenariats commerçants (boutiques, hôtels, écoles, santé) pour la sortie des points.
-- Animation des réseaux sociaux et de la production de contenus (Facebook, WhatsApp, TikTok, Instagram).
+- Animation des réseaux sociaux et production de contenus (Facebook, WhatsApp, TikTok, Instagram).
 - Suivi des indicateurs : abonnés actifs, rétention (objectif ≥ 85 %), coût d'acquisition.
 
 ### [Poste précédent — marketing, vente ou communication]
@@ -47,6 +47,10 @@ Marketeur chargé de l'adoption de SAFISHA auprès des ménages et des entrepris
 
 **Langues** — Français · Swahili · Anglais — [niveaux à préciser]
 
+## Références
+
+- [Références professionnelles à ajouter : nom, fonction, téléphone]
+
 ---
 
-*CV préparé pour la candidature SAFISHA — plateforme FIKIRI (PNUD-RDC). Les mentions entre crochets sont à compléter avant envoi.*
+*CV préparé pour la candidature SAFISHA — plateforme FIKIRI (PNUD-RDC).*
