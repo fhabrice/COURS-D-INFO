@@ -23,6 +23,7 @@ Le pitch deck (SAFISHA_Pitch.pdf) est repris depuis safisha/sources/ s'il est pr
 """
 
 import shutil
+import sys
 import zipfile
 from datetime import date
 from pathlib import Path
@@ -44,6 +45,9 @@ from reportlab.platypus import (
     TableStyle,
 )
 from pypdf import PdfReader, PdfWriter
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from md2pdf import rendre_markdown  # noqa: E402
 
 RACINE = Path(__file__).resolve().parent.parent
 ENVOI = RACINE / "envoi"
@@ -429,7 +433,9 @@ Pieces jointes :
 05_Fiche_identification_LINKSMARTECH.pdf
 06_Note_sources_et_hypotheses.pdf
 07_Piece_RCCM_LINKSMARTECH.jpg
-(08_Plan_budgetaire_SAFISHA.xlsx - a joindre par l'equipe)
+09_Dossier_complet_SAFISHA_FIKIRI.pdf  (tous les champs detailles, pour le comite)
+Plan_budgetaire_SAFISHA.xlsx - a joindre par l'equipe
+Carte d'electeur de l'exploitant - uniquement sur demande (piece d'identite)
 
 Nous sommes disponibles pour un echange a votre convenance, a Goma ou en visioconference.
 
@@ -445,7 +451,8 @@ LIRE = """SAFISHA - DOSSIER A ENVOYER (FIKIRI / PNUD-RDC)
 ================================================
 
 CONTENU
-  01  Dossier de soumission complet (PDF, 9 pages) : couverture, sommaire, fiche solution
+  00  Ce lisez-moi (version PDF : 00_LIRE_AVANT_ENVOI.pdf)
+  01  Dossier de soumission assemble (PDF, 9 pages) : couverture, sommaire, fiche solution
       3 pages, fiche d'identification, note sur les sources, les 2 CV.
   02  Pitch deck SAFISHA (novembre 2026).
   03  CV Fabrice Nzarubara Habimana (Directeur Technique & exploitant).
@@ -453,15 +460,30 @@ CONTENU
   05  Fiche d'identification de l'etablissement (1 page, a joindre aussi au formulaire).
   06  Note sur les sources et hypotheses (1 page).
   07  Declaration d'immatriculation RCCM (scan).
-  08  Texte du mail a envoyer (a copier-coller dans votre messagerie).
-  09  Plan budgetaire SAFISHA (xlsx) - A AJOUTER PAR L'EQUIPE (fichier non fourni).
+  08  Carte d'electeur de l'exploitant (piece d'identite, scan).
+  09  Dossier de soumission complet, version longue (PDF) : tous les champs du formulaire,
+      le defi, l'impact, le modele economique, la forme juridique, le pitch 60 s, les
+      questions du comite, les e-mails types.
+  10  Les 4 modeles de lettres d'intention (PDF).
+  11  Mail d'envoi + check-list, version PDF (le .txt reste fourni pour le copier-coller).
+  12  Plan budgetaire SAFISHA (xlsx) - A AJOUTER PAR L'EQUIPE (fichier non fourni).
 
 A FAIRE AVANT D'ENVOYER
-  [ ] Ajouter 09_Plan_budgetaire_SAFISHA.xlsx
+  [ ] Ajouter 12_Plan_budgetaire_SAFISHA.xlsx
   [ ] Verifier que le poids total reste sous 10 Mo (sinon compresser le pitch)
   [ ] Completer le mail : nom du destinataire, date, formule d'appel
   [ ] Deposer la fiche sur https://fikiri.co (bouton "Proposer une solution")
   [ ] Envoyer le mail au pole Est (Hub Un Jour Nouveau, Goma) et a Cinolu
+
+DEUX ARCHIVES
+  SAFISHA_FIKIRI_dossier_a_envoyer.zip          -> la version recommandee, SANS piece d'identite.
+  SAFISHA_FIKIRI_dossier_AVEC_piece_identite.zip -> avec la carte d'electeur (08), a envoyer
+      uniquement si FIKIRI, le bailleur ou le greffe la demande expressement.
+
+DONNEE PERSONNELLE - CARTE D'ELECTEUR (piece 08)
+  C'est une piece d'identite, pas une piece commerciale.
+  - Ne jamais la publier sur fikiri.co ni dans un depot public : envoi par mail prive seulement.
+  - La carte n'est pas versionnee dans le depot (voir .gitignore) : elle reste dans ce dossier local.
 
 A DEMANDER AU GREFFE (piece manquante pour une due diligence)
   - Extrait du registre de commerce (la declaration fournie n'est pas un extrait)
@@ -518,16 +540,71 @@ def main():
     if pitch.exists():
         shutil.copy2(pitch, ENVOI / "02_Pitch_deck_SAFISHA_2026-11.pdf")
 
-    (ENVOI / "08_Mail_a_envoyer.txt").write_text(MAIL, encoding="utf-8")
+    carte = RACINE / "soumission" / "pieces" / "Carte_electeur_Fabrice_Nzarubara.pdf"
+    if carte.exists():
+        shutil.copy2(carte, ENVOI / "08_Piece_carte_electeur.pdf")
+
+    (ENVOI / "11_Mail_a_envoyer_copier_coller.txt").write_text(MAIL, encoding="utf-8")
     (ENVOI / "00_LIRE_AVANT_ENVOI.txt").write_text(LIRE, encoding="utf-8")
+
+    # Documents Markdown → PDF (tout le dossier au format PDF)
+    rendre_markdown(
+        RACINE / "SAFISHA_Dossier_Fikiri.md",
+        ENVOI / "09_Dossier_complet_SAFISHA_FIKIRI.pdf",
+        titre="SAFISHA — dossier de soumission à la plateforme FIKIRI",
+        sous_titre="Établissement LINKSMARTECH · RCCM CD/GOM/RCCM/24-A-02698 · NIF E2588955Y · Goma, Nord-Kivu",
+    )
+    lettres = RACINE / "soumission" / "lettres_intention"
+    tmp_lettres = ENVOI / "_lettres.md"
+    morceaux = [(lettres / "README.md").read_text(encoding="utf-8")]
+    for nom in ("01_mairie_goma.md", "02_entreprise_pilote.md", "03_acheteur_recyclables.md", "04_mobile_money.md"):
+        morceaux.append((lettres / nom).read_text(encoding="utf-8"))
+    tmp_lettres.write_text("\n\n".join(morceaux), encoding="utf-8")
+    rendre_markdown(
+        tmp_lettres,
+        ENVOI / "10_Lettres_intention_4_modeles.pdf",
+        titre="SAFISHA — lettres d'intention à faire signer",
+        sous_titre="Quatre modèles : mairie de Goma, entreprise pilote, acheteur de recyclables, mobile money",
+    )
+    tmp_lettres.unlink()
+
+    tmp_mail = ENVOI / "_mail.md"
+    tmp_mail.write_text(
+        "# Mail d'envoi et conduite à tenir\n\n```\n" + MAIL + "```\n\n\\pagebreak\n\n## Avant d'envoyer\n\n```\n" + LIRE + "```\n",
+        encoding="utf-8",
+    )
+    rendre_markdown(
+        tmp_mail,
+        ENVOI / "11_Mail_et_checklist.pdf",
+        titre="SAFISHA — mail d'envoi et check-list",
+        sous_titre="À copier-coller dans votre messagerie, puis vérifier les points de la check-list",
+    )
+    tmp_mail.unlink()
+
+    rendre_markdown(
+        ENVOI / "00_LIRE_AVANT_ENVOI.txt",
+        ENVOI / "00_LIRE_AVANT_ENVOI.pdf",
+        titre="SAFISHA — lire avant envoi",
+        sous_titre="Contenu du dossier, actions avant envoi, pièces manquantes, règle de cohérence",
+    )
 
     # 5. Archive prête à envoyer
     archive = ENVOI / "SAFISHA_FIKIRI_dossier_a_envoyer.zip"
+    # 1) archive « à envoyer » : sans pièce d'identité (c'est la version recommandée)
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
         for fichier in sorted(ENVOI.iterdir()):
-            if fichier.name.endswith(".zip") or fichier.name.startswith("_"):
+            if fichier.name.endswith(".zip") or fichier.name.startswith("_") or fichier.name.startswith("08_Piece"):
                 continue
             z.write(fichier, f"SAFISHA_FIKIRI_{date.today():%Y-%m}/{fichier.name}")
+
+    # 2) archive « avec pièce d'identité » : à garder en local, à n'envoyer que sur demande
+    if (ENVOI / "08_Piece_carte_electeur.pdf").exists():
+        archive_id = ENVOI / "SAFISHA_FIKIRI_dossier_AVEC_piece_identite.zip"
+        with zipfile.ZipFile(archive_id, "w", zipfile.ZIP_DEFLATED) as z:
+            for fichier in sorted(ENVOI.iterdir()):
+                if fichier.name.endswith(".zip") or fichier.name.startswith("_"):
+                    continue
+                z.write(fichier, f"SAFISHA_FIKIRI_{date.today():%Y-%m}/{fichier.name}")
 
     for f in sorted(ENVOI.iterdir()):
         print(f"  {f.name:52s} {f.stat().st_size // 1024:5d} Ko")

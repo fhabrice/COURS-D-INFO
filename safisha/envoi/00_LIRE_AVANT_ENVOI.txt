@@ -2,7 +2,8 @@ SAFISHA - DOSSIER A ENVOYER (FIKIRI / PNUD-RDC)
 ================================================
 
 CONTENU
-  01  Dossier de soumission complet (PDF, 9 pages) : couverture, sommaire, fiche solution
+  00  Ce lisez-moi (version PDF : 00_LIRE_AVANT_ENVOI.pdf)
+  01  Dossier de soumission assemble (PDF, 9 pages) : couverture, sommaire, fiche solution
       3 pages, fiche d'identification, note sur les sources, les 2 CV.
   02  Pitch deck SAFISHA (novembre 2026).
   03  CV Fabrice Nzarubara Habimana (Directeur Technique & exploitant).
@@ -10,15 +11,30 @@ CONTENU
   05  Fiche d'identification de l'etablissement (1 page, a joindre aussi au formulaire).
   06  Note sur les sources et hypotheses (1 page).
   07  Declaration d'immatriculation RCCM (scan).
-  08  Texte du mail a envoyer (a copier-coller dans votre messagerie).
-  09  Plan budgetaire SAFISHA (xlsx) - A AJOUTER PAR L'EQUIPE (fichier non fourni).
+  08  Carte d'electeur de l'exploitant (piece d'identite, scan).
+  09  Dossier de soumission complet, version longue (PDF) : tous les champs du formulaire,
+      le defi, l'impact, le modele economique, la forme juridique, le pitch 60 s, les
+      questions du comite, les e-mails types.
+  10  Les 4 modeles de lettres d'intention (PDF).
+  11  Mail d'envoi + check-list, version PDF (le .txt reste fourni pour le copier-coller).
+  12  Plan budgetaire SAFISHA (xlsx) - A AJOUTER PAR L'EQUIPE (fichier non fourni).
 
 A FAIRE AVANT D'ENVOYER
-  [ ] Ajouter 09_Plan_budgetaire_SAFISHA.xlsx
+  [ ] Ajouter 12_Plan_budgetaire_SAFISHA.xlsx
   [ ] Verifier que le poids total reste sous 10 Mo (sinon compresser le pitch)
   [ ] Completer le mail : nom du destinataire, date, formule d'appel
   [ ] Deposer la fiche sur https://fikiri.co (bouton "Proposer une solution")
   [ ] Envoyer le mail au pole Est (Hub Un Jour Nouveau, Goma) et a Cinolu
+
+DEUX ARCHIVES
+  SAFISHA_FIKIRI_dossier_a_envoyer.zip          -> la version recommandee, SANS piece d'identite.
+  SAFISHA_FIKIRI_dossier_AVEC_piece_identite.zip -> avec la carte d'electeur (08), a envoyer
+      uniquement si FIKIRI, le bailleur ou le greffe la demande expressement.
+
+DONNEE PERSONNELLE - CARTE D'ELECTEUR (piece 08)
+  C'est une piece d'identite, pas une piece commerciale.
+  - Ne jamais la publier sur fikiri.co ni dans un depot public : envoi par mail prive seulement.
+  - La carte n'est pas versionnee dans le depot (voir .gitignore) : elle reste dans ce dossier local.
 
 A DEMANDER AU GREFFE (piece manquante pour une due diligence)
   - Extrait du registre de commerce (la declaration fournie n'est pas un extrait)

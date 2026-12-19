@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+
+# Données personnelles : jamais dans un dépôt (carte d'électeur de l'exploitant)
+safisha/soumission/pieces/Carte_electeur_Fabrice_Nzarubara.pdf
+safisha/envoi/08_Piece_carte_electeur.pdf
+safisha/envoi/SAFISHA_FIKIRI_dossier_AVEC_piece_identite.zip

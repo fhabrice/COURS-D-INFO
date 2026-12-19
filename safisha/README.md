@@ -12,7 +12,8 @@ du **PNUD-RDC**.
 | `images/chantier_rn2.jpg` | Photo de terrain — chantier de modernisation et asphaltage de la RN2 (116 km) |
 | `images/safisha_card.png` | Illustration de secours, au format paysage (carte + tricycle), sans photo réelle |
 | [`scripts/build_fiche.py`](scripts/build_fiche.py) | Générateur de la fiche PDF (`python3 scripts/build_fiche.py`) |
-| [`envoi/`](envoi/00_LIRE_AVANT_ENVOI.txt) | **Dossier prêt à envoyer** : `01_Dossier_de_soumission_SAFISHA.pdf` (9 pages : couverture, sommaire, fiche, identification, sources, CV), pitch, CV, fiche d'identification, note sources, scan RCCM, texte du mail, et `SAFISHA_FIKIRI_dossier_a_envoyer.zip` |
+| [`scripts/md2pdf.py`](scripts/md2pdf.py) | Convertisseur Markdown → PDF maison (aucune dépendance hors reportlab) : titres, listes, cases à cocher, citations, tableaux, blocs de code, pied de page (`python3 scripts/md2pdf.py entree.md sortie.pdf`) |
+| [`envoi/`](envoi/00_LIRE_AVANT_ENVOI.pdf) | **Dossier prêt à envoyer, tout en PDF** : `01_Dossier_de_soumission_SAFISHA.pdf` (9 pages : couverture, sommaire, fiche, identification, sources, CV), pitch, CV, fiche d'identification, note sources, scan RCCM, carte d'électeur (pièce d'identité optionnelle), dossier complet 9 pages, 4 lettres d'intention, mail + check-list, et deux archives : `SAFISHA_FIKIRI_dossier_a_envoyer.zip` (sans pièce d'identité, version recommandée) et `SAFISHA_FIKIRI_dossier_AVEC_piece_identite.zip` (avec la carte d'électeur, à n'envoyer que sur demande) |
 | [`soumission/`](soumission/README.md) | **Paquet de soumission** : ordre des pièces, mail d'envoi (3 versions), fiche d'identification de l'établissement (RCCM, NIF + scan), 4 modèles de lettres d'intention, note sur les sources des chiffres |
 | [`cv/`](cv/README.md) | **CV joints au dossier** : Fabrice Nzarubara Habimana (directeur technique & exploitant de l'établissement LINKSMARTECH) et Esther Bwira Hangi (financière) — 1 page chacun, PDF + Markdown, établis à partir de leurs CV réels |
 
@@ -119,7 +120,9 @@ python3 scripts/build_dossier_envoi.py    # → envoi/ (PDF fusionné + pièces 
 
 Le script assemble la couverture, le sommaire paginé, la fiche, la fiche d'identification, la note
 sur les sources et les deux CV en **un seul PDF de 9 pages**, copie le pitch et les pièces séparées,
-écrit le mail prêt à copier-coller, puis compresse le tout dans `envoi/SAFISHA_FIKIRI_dossier_a_envoyer.zip`.
+écrit le mail prêt à copier-coller, convertit en PDF tous les documents restés en Markdown
+(dossier complet, 4 lettres d'intention, mail + check-list, lisez-moi) via `scripts/md2pdf.py`,
+puis compresse le tout dans `envoi/SAFISHA_FIKIRI_dossier_a_envoyer.zip`.
 
 > **Rappel** : les chiffres proviennent du pitch SAFISHA de novembre 2026 et sont, dans le
 > document d'origine, « à confirmer en due diligence ». La fiche PDF le mentionne en pied de page.
