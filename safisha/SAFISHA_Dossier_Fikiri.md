@@ -2,6 +2,7 @@
 
 > **Objet :** faire cartographier SAFISHA sur **fikiri.co** (plateforme nationale d'innovation / ODD du PNUD-RDC) et la présenter au **Festival de l'Innovation FIKIRI (FIF)**.
 > **Porteur :** LK TECH (Links Martech) — Goma, Nord-Kivu · Département Énergie Renouvelable & Assainissement.
+> **Porteur de la solution :** Fabrice Nzarubara Habimana.
 > **Source :** `SAFISHA_Pitch.pdf` (novembre 2026, 13 pages) + `SAFISHA_Plan_Budgetaire.xlsx`.
 > **Règle de rédaction :** tous les chiffres viennent du pitch ; ceux marqués **⚠ à sourcer** doivent être vérifiés/justifiés avant l'envoi (le comité FIKIRI et les bailleurs demandent des sources).
 
@@ -51,13 +52,22 @@ Pré-amorçage — concept validé sur le terrain, MVP à financer (développeme
 
 ### Porteur / organisation
 ```
+Fabrice Nzarubara Habimana — porteur de la solution
 LK TECH (Links Martech) — Avenue du Lac, Goma, Nord-Kivu, RDC
 www.linksmartec.com · contact@linksmartec.com · +243 976 459 970
 Trois métiers intégrés : construction · informatique · énergie renouvelable
 ```
 
 ### Visuel de la fiche
-`images/safisha_card.png` (fourni dans ce dossier) — ou une photo réelle de terrain si disponible (préférable pour crédibiliser).
+Deux photos de terrain sont désormais disponibles et **préférables à l'illustration** pour un dossier de candidature :
+
+| Fichier | Légende proposée |
+|---|---|
+| `images/terrain_volontaires.jpg` | Travaux de terrain avec les volontaires — Goma, Nord-Kivu |
+| `images/chantier_rn2.jpg` | Chantier de modernisation et asphaltage de la RN2 (116 km) |
+| `images/safisha_card.png` | Illustration de secours (visuel de carte, sans photo réelle) |
+
+> ⚠ **Relire les légendes** : elles décrivent ce que montrent les photos (mobilisation de volontaires sur un site ; chantier de travaux publics). Si la scène ou le chantier a un intitulé officiel différent, l'ajuster — une légende fausse se retourne contre le candidat en entretien.
 
 ---
 
@@ -197,6 +207,8 @@ Une fiche cartographiée sur fikiri.co et une présentation au FIF donnent au pr
 
 ## 8. Équipe et capacités de mise en œuvre
 
+**Fabrice Nzarubara Habimana** porte la solution. Son profil combine **génie civil / travaux** et **développement d'outils numériques** : c'est exactement l'intersection dont SAFISHA a besoin (une app de collecte adossée à un métier d'infrastructures et de logistique).
+
 LK TECH (Links Martech), Goma — Avenue du Lac — est un opérateur multi-métiers :
 
 | Métier | Rôle dans SAFISHA |
@@ -207,7 +219,16 @@ LK TECH (Links Martech), Goma — Avenue du Lac — est un opérateur multi-mét
 
 Cette intégration verticale réduit le risque d'exécution : pas de prestataire critique pour l'app, l'énergie ou le génie civil. **40 à 60 emplois directs à 18 mois**, avec priorité aux jeunes du quartier pour SAFISHA Services.
 
-> À compléter avant envoi : composition nominative de l'équipe (fondateur, responsable technique, responsable opérations), références de chantiers ou de réalisations LK TECH, statut juridique de l'entreprise, RCCM/ID Nat. Les comités FIKIRI/PNUD évaluent systématiquement la capacité de l'équipe.
+**Références terrain (pièces à joindre)**
+
+| Référence | Ce qu'elle démontre pour SAFISHA |
+|---|---|
+| Travaux de terrain avec les volontaires (Goma) | Capacité à mobiliser et encadrer une équipe, y compris des volontaires de quartier, sur un site réel |
+| Chantier de modernisation et asphaltage de la RN2 (116 km) | Maîtrise des travaux publics : terrassement, engins, sécurité EPI, suivi de chantier en zone urbaine dense |
+
+Ces deux références répondent à l'objection classique des comités (« avez-vous déjà exécuté ? ») : elles ne prouvent pas la collecte de déchets, mais elles prouvent la **capacité opérationnelle** — engins, équipes, sécurité, reporting — qui est le vrai facteur de risque d'un pilote.
+
+> À compléter avant envoi : fonction exacte de Fabrice (fondateur, gérant, chef de projet ?), autres membres de l'équipe (responsable technique, responsable opérations), statut juridique de LK TECH (RCCM, ID Nat., NIF), références chiffrées des chantiers (maître d'ouvrage, montant, durée), lettres d'intention des partenaires pilotes. Les comités FIKIRI/PNUD évaluent systématiquement la capacité de l'équipe.
 
 ---
 
@@ -289,8 +310,9 @@ Le trio application + tournées + tri est indépendant de la ville : Bukavu en p
 ## 13. Check-list avant envoi
 
 - [ ] **Compte créé** sur `fikiri.co` (bouton « Proposer une solution ») et, si l'appel est encore ouvert, sur `festival.fikiri.co/rejoindre/innovateur`.
-- [ ] **Visuel** de la fiche (photo de terrain > illustration) au format paysage, < 2 Mo.
-- [ ] **Fiche 2 pages** (`SAFISHA_Fiche_Solution.pdf`) prête à joindre.
+- [x] **Photos de terrain** fournies (`images/terrain_volontaires.jpg`, `images/chantier_rn2.jpg`) — relire les légendes.
+- [ ] **Fiche 3 pages** (`SAFISHA_Fiche_Solution.pdf`) prête à joindre (accroche + solution / impact + économie / références terrain).
+- [ ] **Accord écrit** des personnes reconnaissables sur les photos avant diffusion publique (droit à l'image).
 - [ ] **Pitch deck** renommé `SAFISHA_Pitch_LKTECH_2026-12.pdf` (éviter « novembre 2026 » si vous envoyez en décembre).
 - [ ] **Budget** `SAFISHA_Plan_Budgetaire.xlsx` — vérifier que les chiffres correspondent au deck (recettes 75 k / 255 k / 610 k).
 - [ ] **Sources** ajoutées pour : 500 t/jour, > 15 % plastique, 3 kg/ménage/jour, 20 % assainissement, 780 000 habitants.

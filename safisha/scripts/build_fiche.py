@@ -39,6 +39,8 @@ DONNEES = {
     "signification": "« Nettoyez ! » en swahili",
     "accroche": "La collecte de déchets à la demande, un clic géolocalisé.",
     "porteur": "LK TECH (Links Martech) — Département Énergie Renouvelable & Assainissement",
+    "porteur_nom": "Fabrice Nzarubara Habimana",
+    "porteur_role": "Porteur de la solution",
     "lieu": "Goma, Nord-Kivu, République démocratique du Congo · 18 quartiers",
     "site": "www.linksmartec.com",
     "email": "contact@linksmartec.com",
@@ -119,6 +121,32 @@ DONNEES = {
         ("Résultat", "+7 200 $", "+43 800 $", "+113 000 $"),
         ("Marge nette", "10 %", "17 %", "19 %"),
     ],
+    "photos": [
+        (
+            "images/terrain_volontaires.jpg",
+            "Travaux de terrain avec les volontaires — Goma, Nord-Kivu",
+            "Mobilisation communautaire et préparation de site : une équipe encadrée, "
+            "sur un terrain réel, avec des moyens simples.",
+        ),
+        (
+            "images/chantier_rn2.jpg",
+            "Chantier de modernisation et asphaltage de la RN2 (116 km)",
+            "Travaux publics : terrassement, engins, sécurité EPI et suivi de chantier "
+            "en zone urbaine dense.",
+        ),
+    ],
+    "capacite": [
+        "Mobiliser et encadrer une équipe sur site, y compris des volontaires du quartier.",
+        "Maîtriser la logistique de chantier (terrassement, engins, EPI, sécurité).",
+        "Tenir un suivi de chantier et un reporting — la culture des KPI SAFISHA.",
+        "S'ancrer à Goma : recrutement local, relations communautaires, autorisations.",
+    ],
+    "equipe": [
+        ("Fabrice Nzarubara Habimana", "Porteur de la solution"),
+        ("LK TECH — informatique", "Application, back-office, cybersécurité"),
+        ("LK TECH — énergie", "Kits solaires des points de collecte et du tri"),
+        ("LK TECH — construction", "Local de tri, bacs, infrastructures"),
+    ],
     "seed": ("150 000 USD", "18 mois de déploiement"),
     "allocation": [
         ("Équipement & logistique", 35),
@@ -131,6 +159,12 @@ DONNEES = {
         "M1–M3 structuration & MVP · M4–M6 pilote 3 quartiers · "
         "M7–M12 18 quartiers & centre de tri · M13–M18 4 000 abonnés"
     ),
+    "risques": [
+        ("Adoption lente des ménages", "Pilote 3 quartiers, ambassadeurs et radio locale ; palier de 4 000 abonnés à M18."),
+        ("Coût par collecte trop élevé", "Tournées optimisées par quartier, tricycles, pesée au point de tri, KPI mensuels."),
+        ("Concurrence informelle", "Intégration des ramasseurs dans les tournées, pas d'affrontement."),
+        ("Accès et saison des pluies", "Mode hors-ligne, tournées planifiées, points relais de dépôt."),
+    ],
     "demande": [
         "Un pilote accompagné de 6 mois sur 3 quartiers, avec mesure d'impact indépendante.",
         "La mise en relation avec les bailleurs et partenaires de l'écosystème.",
@@ -155,6 +189,9 @@ RACINE = Path(__file__).resolve().parent.parent
 SORTIE = RACINE / "SAFISHA_Fiche_Solution.pdf"
 
 POLICE, POLICE_G = "Helvetica", "Helvetica-Bold"
+
+# Nombre de pages du document (structure fixe : voir construire()).
+TOTAL_PAGES = 3
 
 
 def _enregistrer_polices():
@@ -189,6 +226,7 @@ S_SIGNIF = st("signif", 11, ACCENT, interligne=1.2, apres=4)
 S_ACCROCHE = st("accroche", 10.5, colors.white, interligne=1.35, apres=5)
 S_META = st("meta", 8, colors.HexColor("#C7D8D5"), interligne=1.55)
 S_H2 = st("h2", 11, PROFOND, gras=True, interligne=1.15, apres=3, espac=0.5)
+S_CORPS = st("corps", 8.8, ENCRE, interligne=1.42)
 S_PUCE = st("puce", 8.4, ENCRE, interligne=1.4)
 S_PETIT = st("petit", 7.5, GRIS, interligne=1.38)
 S_KPI_N = st("kpin", 17, PROFOND, gras=True, interligne=1.1, apres=1)
@@ -214,7 +252,7 @@ def pied(canvas, doc):
         18 * mm, 10.5 * mm,
         "SAFISHA × LK TECH — Goma, Nord-Kivu — chiffres issus du pitch de novembre 2026, à confirmer en due diligence",
     )
-    canvas.drawRightString(largeur - 18 * mm, 10.5 * mm, f"{doc.page} / 2")
+    canvas.drawRightString(largeur - 18 * mm, 10.5 * mm, f"{doc.page} / {TOTAL_PAGES}")
     canvas.restoreState()
 
 
@@ -234,6 +272,7 @@ def bandeau(largeur_utile):
         Paragraph(DONNEES["signification"], S_SIGNIF),
         Paragraph(DONNEES["accroche"], S_ACCROCHE),
         Paragraph(DONNEES["porteur"], S_META),
+        Paragraph(f"Présenté par <b>{DONNEES['porteur_nom']}</b> — {DONNEES['porteur_role']}", S_META),
         Paragraph(DONNEES["lieu"], S_META),
         Paragraph(f"{DONNEES['tel']} · {DONNEES['email']} · {DONNEES['site']}", S_META),
         Spacer(1, 5 * mm),
@@ -321,6 +360,68 @@ def tableau_simple(lignes, largeurs, entete_sable=True, aligne_droite=False):
         style.append(("ALIGN", (1, 0), (-1, -1), "RIGHT"))
     table.setStyle(TableStyle(style))
     return table
+
+
+
+def bloc_photos(largeur_utile, hauteur_max=78 * mm):
+    """Deux photos de terrain côte à côte, légendées."""
+    from reportlab.platypus import Image
+
+    cellules = []
+    largeur_col = largeur_utile / 2
+    for fichier, titre, legende in DONNEES["photos"]:
+        chemin = RACINE / fichier
+        contenu = []
+        if chemin.exists():
+            image = Image(str(chemin))
+            ratio = image.imageHeight / image.imageWidth
+            largeur_img = largeur_col - 8
+            hauteur_img = largeur_img * ratio
+            if hauteur_img > hauteur_max:
+                hauteur_img = hauteur_max
+                largeur_img = hauteur_img / ratio
+            image.drawWidth, image.drawHeight = largeur_img, hauteur_img
+            image.hAlign = "CENTER"
+            contenu += [image, Spacer(1, 2.5 * mm)]
+        contenu += [
+            Paragraph(f"<b>{titre}</b>", st("legende", 8, PROFOND, gras=True, interligne=1.25, apres=1)),
+            Paragraph(legende, st("legende2", 7.3, GRIS, interligne=1.35)),
+        ]
+        cellules.append(contenu)
+
+    table = Table([[cellules[0], cellules[1]]], colWidths=[largeur_col] * 2)
+    table.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("BACKGROUND", (0, 0), (-1, -1), SABLE),
+        ("LINEBEFORE", (1, 0), (1, 0), 2.4, colors.white),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), 4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+    ]))
+    return [table]
+
+
+def bandeau_cloture(largeur_utile):
+    cloture = [
+        Spacer(1, 4 * mm),
+        Paragraph("« Safisha ! » — nettoyez Goma, un clic à la fois.",
+                  st("cloture", 12, colors.white, gras=True, interligne=1.2, apres=3)),
+        Paragraph(
+            f"{DONNEES['porteur']} · Avenue du Lac, Goma, Nord-Kivu, RDC<br/>"
+            f"{DONNEES['tel']} · {DONNEES['email']} · {DONNEES['site']}",
+            st("cloturemeta", 8.2, colors.HexColor("#C7D8D5"), interligne=1.5)),
+        Spacer(1, 4 * mm),
+    ]
+    bande = Table([[cloture]], colWidths=[largeur_utile])
+    bande.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), PROFOND),
+        ("LEFTPADDING", (0, 0), (-1, -1), 9 * mm),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 9 * mm),
+        ("TOPPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+    ]))
+    return bande
 
 
 def construire():
@@ -454,30 +555,67 @@ def construire():
         ("LINEBEFORE", (1, 0), (1, 0), 0.6, TRAIT),
     ]))
     e.append(table_dem)
-    e.append(Spacer(1, 4 * mm))
+    e.append(Spacer(1, 3 * mm))
     e.append(Paragraph(f"<b>Échéancier 18 mois</b> — {DONNEES['jalons']}", S_PETIT))
-    e.append(Spacer(1, 5 * mm))
 
     # Bandeau de clôture
-    cloture = [
+    e.append(bandeau_cloture(largeur_utile))
+
+    # ---- Page 3 : références terrain ------------------------------------
+    e.append(PageBreak())
+
+    e.append(Paragraph("RÉFÉRENCES TERRAIN ET CAPACITÉ D'EXÉCUTION", S_H2))
+    e.append(Spacer(1, 2 * mm))
+    e.append(Paragraph(
+        "SAFISHA n'est pas un projet sur papier : l'équipe travaille déjà à Goma, sur des sites réels, "
+        "avec des équipes, des engins et des volontaires. Ces références documentent la capacité à "
+        "exécuter un pilote de collecte et de tri.", S_CORPS))
+    e.append(Spacer(1, 4 * mm))
+    e.extend(bloc_photos(largeur_utile))
+    e.append(Spacer(1, 6 * mm))
+
+    gauche = [Paragraph("CE QUE CES RÉFÉRENCES DÉMONTRENT", S_H2)] + puces(DONNEES["capacite"])
+    gauche += [
         Spacer(1, 3 * mm),
-        Paragraph("« Safisha ! » — nettoyez Goma, un clic à la fois.",
-                  st("cloture", 12, colors.white, gras=True, interligne=1.2, apres=3)),
         Paragraph(
-            f"{DONNEES['porteur']} · Avenue du Lac, Goma, Nord-Kivu, RDC<br/>"
-            f"{DONNEES['tel']} · {DONNEES['email']} · {DONNEES['site']}",
-            st("cloturemeta", 8.2, colors.HexColor("#C7D8D5"), interligne=1.5)),
-        Spacer(1, 3 * mm),
+            "Le projet s'appuie sur une entreprise qui construit elle-même ses outils : application, "
+            "back-office et cybersécurité ; kits solaires des points de collecte et du tri ; local de tri, "
+            "bacs et infrastructures. Aucun prestataire critique sur les trois briques du modèle.", S_PETIT),
     ]
-    bande_cloture = Table([[cloture]], colWidths=[largeur_utile])
-    bande_cloture.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), PROFOND),
-        ("LEFTPADDING", (0, 0), (-1, -1), 9 * mm),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 9 * mm),
+
+    lignes_equipe = []
+    for nom, role in DONNEES["equipe"]:
+        lignes_equipe.append([Paragraph(f"<b>{nom}</b>", S_PUCE), Paragraph(role, S_PUCE)])
+    droite = [
+        Paragraph("ÉQUIPE ET GOUVERNANCE", S_H2),
+        tableau_simple(lignes_equipe, [34 * mm, 36 * mm], entete_sable=False),
+        Spacer(1, 3 * mm),
+        Paragraph(
+            "À compléter avant envoi : CV courts, statut juridique de LK TECH (RCCM, ID Nat., NIF), "
+            "dépôt de marque INAPI, lettres d'intention des partenaires pilotes. Les comités FIKIRI et "
+            "les bailleurs évaluent systématiquement la capacité de l'équipe.", S_PETIT),
+    ]
+
+    table_bas = Table([[gauche, droite]], colWidths=[100 * mm, 74 * mm])
+    table_bas.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (0, 0), 0),
+        ("RIGHTPADDING", (0, 0), (0, 0), 6),
+        ("LEFTPADDING", (1, 0), (1, 0), 8),
         ("TOPPADDING", (0, 0), (-1, -1), 0),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+        ("LINEBEFORE", (1, 0), (1, 0), 0.6, TRAIT),
     ]))
-    e.append(bande_cloture)
+    e.append(table_bas)
+    e.append(Spacer(1, 5 * mm))
+
+    lignes = [[Paragraph("<b>Risque</b>", S_PETIT), Paragraph("<b>Réponse prévue</b>", S_PETIT)]]
+    for risque, reponse in DONNEES["risques"]:
+        lignes.append([Paragraph(f"<b>{risque}</b>", S_PUCE), Paragraph(reponse, S_PUCE)])
+    e.append(KeepTogether([
+        Paragraph("RISQUES ET MITIGATION", S_H2),
+        tableau_simple(lignes, [58 * mm, 116 * mm]),
+    ]))
 
     doc.build(e)
     return SORTIE

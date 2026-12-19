@@ -7,8 +7,10 @@ du **PNUD-RDC**.
 | Fichier | Usage |
 | --- | --- |
 | [`SAFISHA_Dossier_Fikiri.md`](SAFISHA_Dossier_Fikiri.md) | Dossier complet : tous les champs du formulaire prêts à copier-coller, pitch 60 s, réponses au comité, e-mails types, check-list |
-| [`SAFISHA_Fiche_Solution.pdf`](SAFISHA_Fiche_Solution.pdf) | Fiche solution 2 pages, à joindre à la soumission |
-| `images/safisha_card.png` | Visuel paysage pour la carte « solution » (à remplacer par une photo de terrain si possible) |
+| [`SAFISHA_Fiche_Solution.pdf`](SAFISHA_Fiche_Solution.pdf) | Fiche solution 3 pages, à joindre à la soumission (accroche & solution / impact & économie / références terrain) |
+| `images/terrain_volontaires.jpg` | Photo de terrain — mobilisation des volontaires (Goma) |
+| `images/chantier_rn2.jpg` | Photo de terrain — chantier de modernisation et asphaltage de la RN2 (116 km) |
+| `images/safisha_card.png` | Illustration de secours, au format paysage (carte + tricycle), sans photo réelle |
 | [`scripts/build_fiche.py`](scripts/build_fiche.py) | Générateur de la fiche PDF (`python3 scripts/build_fiche.py`) |
 
 ---
@@ -101,8 +103,9 @@ python3 -m pip install reportlab     # une seule fois
 python3 scripts/build_fiche.py       # → SAFISHA_Fiche_Solution.pdf
 ```
 
-Le script lit les chiffres directement dans son dictionnaire `DONNEES` : toute mise à jour du
-pitch (montants, cibles, contacts) se fait à un seul endroit.
+Le script lit tout dans son dictionnaire `DONNEES` (chiffres, photos et légendes, équipe, contacts) :
+une mise à jour du pitch se fait à un seul endroit. La fiche fait 3 pages — la constante
+`TOTAL_PAGES` en tête de script doit être ajustée si la structure change.
 
 > **Rappel** : les chiffres proviennent du pitch SAFISHA de novembre 2026 et sont, dans le
 > document d'origine, « à confirmer en due diligence ». La fiche PDF le mentionne en pied de page.
