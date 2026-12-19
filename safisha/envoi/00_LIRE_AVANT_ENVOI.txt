@@ -20,6 +20,7 @@ CONTENU
   12  Plan budgetaire SAFISHA : classeur Excel (36 mois, formules) + synthese PDF.
   13  Demarches administratives : lettre de demande d'extrait RCCM au greffe, dossier
       de marque INAPI (4 classes), carte d'identite nationale.
+  14  Champs du formulaire FIKIRI, en version courte (aide a la saisie sur fikiri.co).
 
 A FAIRE AVANT D'ENVOYER
   [ ] Demander l'extrait RCCM au greffe (lettre prete dans la piece 13)
